@@ -733,8 +733,10 @@
  "bookings_released_by_role": {
   "human": 1
  },
+ "bot_share_all_bookings": 0.1111111111111111,
  "bot_share_initial": 0.11173184357541899,
  "bot_share_released": 0.0,
+ "bot_share_released_contenders": 0.0,
  "by_bucket": {
   "filler:100": {
    "booked": 26,

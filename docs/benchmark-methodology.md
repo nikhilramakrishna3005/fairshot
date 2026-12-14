@@ -52,8 +52,13 @@ Every comparison must hold these constant, and every published result must list 
 |---|---|---|
 | **Booking success rate by network-latency bucket** | For each latency bucket (simulated by controlled client-side delay, §4.2): participants in the bucket who obtained a confirmed booking, divided by participants in the bucket. | Similar across buckets. Under FCFS, success is expected to fall as latency rises. |
 | **Genuine-user success rate** | Genuine participants with a confirmed booking, divided by genuine participants. | Higher than FCFS when bots are present. |
-| **Bot share of initial inventory** | Seats from initial (`AVAILABLE`) inventory booked by bot accounts, divided by all seats booked from initial inventory. | Close to the bots' share of entries (one account per person). |
-| **Bot share of released inventory** | Seats booked from released inventory (through offers in FairShot; through lazy takeover of an expired hold in FCFS), booked by bot accounts, divided by all seats booked from released inventory. | Close to the bots' share of eligible waiting entries. |
+| **Bot share of initial inventory** | Seats from initial (`AVAILABLE`) inventory booked by bot accounts, divided by all seats booked from initial inventory (not by all bookings). | Close to the bots' share of entries (one account per person). |
+| **Bot share of released inventory** | Seats booked from released inventory (through offers in FairShot; through lazy takeover of an expired hold in FCFS), booked by bot accounts, divided by all seats booked from released inventory. Also reported among contenders only, excluding the released-inventory scenario's setup cohort. | Close to the bots' share of eligible waiting entries. |
+| Bot share of all booked seats | Seats booked by bot accounts, divided by all booked seats. Reported for context next to the two shares above. | — |
+
+A seat counts as **released inventory** when another hold held it before the booking's own hold
+(from `bench.seat_event`); otherwise it is initial inventory. Seats that a setup cohort never
+claimed are therefore initial inventory.
 | **Hoarded seat-minutes** | Sum over holds that ended without a booking of `seats × (end − created_at)` in minutes, where `end` is the release time or `expires_at`, whichever came first. | Reported for both; FairShot alone does not reduce it unless cooldowns are implemented. |
 | **False-positive penalties** (only if anti-hoarding cooldowns are implemented) | Genuine participants who received a cooldown, divided by genuine participants; also reported as a count. | As low as possible; reported next to the hoarding reduction it buys. |
 
@@ -120,6 +125,29 @@ conditions.
 - **Bots** join at the first instant, poll at a high fixed rate, retry on every conflict, and in
   FCFS poll the seat map to catch released seats.
 - **Hoarders** hold one seat (the limit under both policies) and let the hold expire.
+
+## 4.4 Reusing workload plans for FairShot
+
+A plan (`plan.json`) is generated from the scenario, the run seed, the seeded accounts and the
+seat count only; the generator takes no policy input, and the plan contains no policy-specific
+field. Regenerating a stored plan from its seed reproduces it byte for byte. A FairShot run *i*
+therefore uses the same plan as FCFS run *i*, with the same participants, roles, start offsets,
+sessions, think, retry and refresh ranges, payment outcomes and per-participant seeds.
+
+A FairShot client must interpret the plan exactly as the FCFS client does: start at
+`t0 + startOffsetMs`, stop at the end of `sessionMs`, wait `latencyMs` before every request, use
+`refreshMs` as its polling interval (for queue position and offers instead of the seat map),
+`thinkMs` before choosing a seat, `payThinkMs` before paying, and the planned payment outcomes.
+Only the protocol differs (join the queue, wait for admission or an offer, then hold and pay).
+
+Caveats to record with FairShot results:
+
+- The released-inventory scenario's setup cohort exhausts the seats at `t0` only because FCFS
+  serves everyone immediately. Under FairShot the same cohort goes through the queue and, if it
+  joins inside the opening window, is ranked in the same draw as the contenders. The demand is
+  identical; whether released inventory is still isolated is part of the result, not assumed.
+- The opening window and allocator interval are policy settings, not plan fields. They must be
+  fixed before the FairShot runs and recorded with the results.
 
 ## 5. Multiple-account experiment (separate)
 

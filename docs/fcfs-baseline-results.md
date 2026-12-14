@@ -41,8 +41,9 @@ hoarders within 0–1.5 s.
 | Human success, 100 ms delay bucket | 19.9% | 19.5%–20.6% |
 | Human success, 250 ms delay bucket | 11.1% | 10.5%–12.6% |
 | Sniper bot success rate | 100% | 100%–100% |
-| Bot share of initial inventory | 44.2% | 39.3%–45.4% |
-| Bot share of released inventory | 18.5% | 14.5%–43.6% |
+| Bot share of all booked seats (of 500) | 40.0% | 40.0%–40.0% |
+| Bot share of initial inventory (of seats booked from the initial inventory, 412–425 per run) | 44.2% | 39.3%–45.4% |
+| Bot share of released inventory (of 75–88 released seats booked per run) | 18.5% | 14.5%–43.6% |
 | Seats booked from released inventory | 81 | 75–88 |
 | Hoarded seat-minutes | 32.0 | 25.8–33.8 |
 | Seconds until every seat had been held once | 6.2 | 5.8–10.4 |
@@ -69,7 +70,8 @@ sniper bots polling from 5 s) compete for those seats.
 
 | Metric | Median | Min–max (5 runs) |
 |---|---|---|
-| Bot share of released inventory | 97.4% | 92.9%–97.9% |
+| Bot share of released inventory among contenders (setup cohort excluded) | 97.9% | 94.4%–99.5% |
+| Bot share of all released seats booked (setup cohort included) | 97.4% | 92.9%–97.9% |
 | Seats booked from released inventory | 194 | 192–198 |
 | Contending human success rate | 0.3% | 0.1%–0.8% |
 | Sniper bot success rate | 100% | 96%–100% |
@@ -80,6 +82,35 @@ sniper bots polling from 5 s) compete for those seats.
 - **Polling wins released seats.** Snipers polling every 0.5 s took almost every seat freed by
   expiring holds, within about 5 s of the expiry (see the cumulative bookings chart). Humans
   refreshing every 3–6 s booked a median of 4 of the 1,300.
+
+## Review corrections (2026-12-14, before merge)
+
+A review of these results checked every share against the raw per-run CSVs. No value was wrong,
+but two labels hid their denominators, and the reports now state them:
+
+- **"Bot share of initial inventory" is not bots' share of all bookings.** Its denominator is the
+  seats booked from the initial inventory only (412–425 per run in the opening drop), because
+  75–88 seats per run were booked from released inventory instead. In the median run, snipers
+  booked 185 of 419 initial-inventory seats (44.2%) and 15 of 81 released seats; their share of
+  all 500 booked seats is 200 / 500 = **40.0% in every opening-drop run**. The reports now also
+  show that share.
+- **Released-inventory denominator.** The original released share counts every released seat,
+  including 1–4 per run booked by the setup cohort (fillers retrying after a failed setup hold).
+  Excluding the setup cohort, snipers took **97.9%** (median, 94.4%–99.5%) of the released seats
+  that contenders booked. Both values are now reported.
+- **Unclaimed setup seats are excluded from released-inventory metrics,** as intended. In the
+  released-inventory scenario, every initial-inventory booking was a seat never held by anyone
+  before (for example 306 of 306 in run 1), and every released-seat booking's previous holder was
+  a hoarder (194 of 194 in run 1; all runs alike). The 8–12 leftover setup seats therefore count
+  as initial inventory.
+- **Raw results.** Every run directory keeps the plan, database exports, invariant output, k6
+  summary and run metadata. k6's raw JSON stream was reduced by design, not kept: every request's
+  time, endpoint, role, status and duration is preserved in `requests.csv.gz`, and response codes
+  and outcomes are aggregated in `responses.csv` and `outcomes.csv`. k6's other per-request timing
+  breakdowns (connect, wait, receive) and byte counts were dropped.
+
+The reports were regenerated from the stored run data by report generator commit `3fe3d83`; the
+run data itself is unchanged.
 
 ## Limitations (read before citing)
 

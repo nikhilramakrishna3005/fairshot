@@ -730,8 +730,10 @@
  },
  "bookings_released": 0,
  "bookings_released_by_role": {},
+ "bot_share_all_bookings": 0.1111111111111111,
  "bot_share_initial": 0.1111111111111111,
  "bot_share_released": null,
+ "bot_share_released_contenders": null,
  "by_bucket": {
   "hoarder:100": {
    "booked": 0,

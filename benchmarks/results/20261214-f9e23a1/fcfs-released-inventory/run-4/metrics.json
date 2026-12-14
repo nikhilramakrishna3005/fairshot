@@ -2014,8 +2014,10 @@
   "human": 11,
   "sniper": 184
  },
+ "bot_share_all_bookings": 0.384,
  "bot_share_initial": 0.026490066225165563,
  "bot_share_released": 0.9292929292929293,
+ "bot_share_released_contenders": 0.9435897435897436,
  "by_bucket": {
   "filler:100": {
    "booked": 104,
