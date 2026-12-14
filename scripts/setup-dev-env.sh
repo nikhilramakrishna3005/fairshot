@@ -86,6 +86,18 @@ fi
 # --- PostgreSQL client ---------------------------------------------------------------------------
 apt_install postgresql-client
 
+# --- Python environment for the benchmark report generator ---------------------------------------
+apt_install python3-venv
+VENV="$ROOT/benchmarks/.venv"
+REQ_STAMP="$VENV/.fairshot-requirements-sha256"
+REQ_SHA="$(sha256sum "$ROOT/benchmarks/requirements.txt" | cut -d' ' -f1)"
+if [ ! -x "$VENV/bin/python" ] || [ ! -f "$REQ_STAMP" ] || [ "$(cat "$REQ_STAMP")" != "$REQ_SHA" ]; then
+    log "Installing benchmark report dependencies into benchmarks/.venv"
+    python3 -m venv "$VENV"
+    "$VENV/bin/pip" install -q --disable-pip-version-check -r "$ROOT/benchmarks/requirements.txt"
+    echo "$REQ_SHA" > "$REQ_STAMP"
+fi
+
 # --- k6 (pinned, checksum-verified) ------------------------------------------------------------
 if [ "$(k6 version 2>/dev/null | awk '{print $2}')" != "v${K6_VERSION}" ]; then
     log "Installing k6 v${K6_VERSION}"
@@ -224,6 +236,7 @@ log "  $(docker --version)"
 log "  $(docker compose version)"
 log "  $(psql --version)"
 log "  k6 $(k6 version | awk '{print $2}')"
+log "  $("$VENV/bin/python" --version) (benchmarks/.venv)"
 if [ "$SKIP_PLAYWRIGHT" = false ]; then
     log "  Playwright $(cd "$ROOT/frontend" && npx playwright --version)"
 fi

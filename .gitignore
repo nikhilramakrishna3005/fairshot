@@ -26,3 +26,7 @@ Thumbs.db
 !.env.example
 *.pem
 *.key
+
+# Benchmark tooling: local Python environment and k6's raw output (reduced files are kept)
+benchmarks/.venv/
+benchmarks/results/**/k6-raw.json
