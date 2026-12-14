@@ -75,14 +75,16 @@ Java packages with clear ownership. Keep it small and explainable.
 |---|---|---|
 | `catalog` | Movies, languages, genres; the showtime search query | — |
 | `theater` | Cities, theaters, screens, seats, showtimes; creates `show_seat` rows for new showtimes | `catalog` |
-| `admission` *(planned)* | Admission queues, queue entries, ranks, the draw, admission IDs | `theater` |
+| `admission` *(approved, not yet created)* | Admission queues, queue entries, ranks, the draw, admission IDs, entry state of offers | `theater` |
 | `booking` | Seat inventory per showtime (including `RELEASED` and `OFFERED`), holds, offers' seat state, the allocator, bookings, outbox events | `theater`, `payment`, `admission` |
 | `payment` | Payment attempts, `SimulatedPaymentProvider` and its ledger | — |
 | `admin` | Theater-admin REST endpoints | `theater`, `security` |
 | `security` | Spring Security config, seeded users, theater-admin assignments | — |
 
-The `admission` package and its placement are a proposal from the fairness model; confirm with
-the human owner before creating it.
+The `admission` package is approved (`docs/fairness-model.md` §5.5). **No circular
+dependencies:** `booking` may call `admission`; `admission` never calls `booking`. Anything that
+changes seat state (allocator, hold creation, offer acceptance, cancellation) lives in `booking`,
+and `admission` methods that lock or change entries join the caller's transaction.
 
 Rules:
 
@@ -123,7 +125,12 @@ Rules:
   first. Use a bounded `lock_timeout`. Do not mark a lock-order conflict as resolved without a
   concurrency test that proves it.
 - **Invariants:** an expired hold is never converted into a booking; admissions and offers are
-  consumed only in the transaction that creates the hold.
+  consumed only in the transaction that creates the hold; on a protected showtime an admission
+  claims only seats whose stored status is `AVAILABLE` (never an expired `HELD`, `RELEASED` or
+  `OFFERED` seat).
+- **Approved MVP parameters** (`docs/fairness-model.md` §2.2) are configuration, not constants:
+  at most 10 outstanding admissions per showtime, admission TTL 120 s, offer TTL 60 s, one seat
+  per offer.
 - No dead code, commented-out code, or speculative abstractions "for later".
 - Comments explain non-obvious constraints and tradeoffs, not what the next line does.
 - Frontend: functional React components; keep API access in one client module; add stable
@@ -202,6 +209,10 @@ Rules:
 - **Demo and synthetic users** (seeded with BCrypt hashes, HTTP Basic) are deliberately public,
   local-only accounts. They must be labeled as such and must never be real credentials. HTTP
   Basic requires HTTPS in any real deployment; the local stack is HTTP only.
+- **Benchmark users** are created only by the benchmark-only seed script (never by a Flyway
+  migration), use a reserved username prefix, and are stored with BCrypt cost-4 hashes. **Never
+  weaken normal authentication:** do not lower the application encoder's cost, rehash demo or
+  Playwright users, or add a profile or flag that does.
 - The React app must not contain credentials, and must not store credentials, tokens or
   admission IDs in `localStorage`, `sessionStorage`, cookies or IndexedDB. Keep them in memory
   only.

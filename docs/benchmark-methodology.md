@@ -93,10 +93,13 @@ are recorded with the results.
 
 ### 4.2 Latency buckets
 
-Real network latency is not reproduced. Each virtual user is assigned a **latency bucket**
-(for example 0, 50, 150 and 400 ms) and adds that delay before every request. This models
-"arrives later" faithfully for FCFS but is not true round-trip latency; using `tc netem` or a
-proxy instead is an open question (§7).
+**These are controlled client-side delays, not actual network latency** (approved, §6.2). Each
+virtual user is assigned a **latency bucket** (for example 0, 50, 150 and 400 ms) and the k6
+script waits that long before sending every request. This models "this client's requests arrive
+later", which is what decides FCFS outcomes, but it does not reproduce round-trip time, jitter,
+packet loss or bandwidth limits, and the server sees every connection as local. Results are
+reported per **delay bucket** and must not be described as measurements under real network
+conditions.
 
 ### 4.3 Behaviors
 
@@ -114,25 +117,53 @@ point. The expected result is that bot share grows roughly in proportion to the 
 entries bots control. This experiment demonstrates the limitation stated in
 [`threat-model.md`](threat-model.md) §1. It is not evidence that FairShot resists bots.
 
-## 6. Known confounders
+## 6. Approved benchmark infrastructure decisions (Task 02 review, 2026-12-14)
 
-- **HTTP Basic with BCrypt on every request.** The backend uses `BCryptPasswordEncoder` with
-  its default cost, so every authenticated request hashes the password. At benchmark rates this
-  can dominate latency and CPU. Both configurations pay it equally, but absolute latency numbers
-  would mostly measure hashing. The benchmark profile's treatment of this (lower cost for
-  synthetic accounts, or another auth mechanism) is an open question (§7) and must be identical
-  across configurations.
+### 6.1 Benchmark-only synthetic users with BCrypt cost 4
+
+- Every authenticated request uses HTTP Basic, so the server verifies a BCrypt hash per request.
+  At the default cost (10) this would dominate benchmark latency and CPU.
+- **Synthetic benchmark users are stored with BCrypt cost-4 hashes.** `BCryptPasswordEncoder`
+  reads the cost from each stored hash, so verifying these users needs **no change to
+  authentication code or configuration**.
+- **Normal authentication is never weakened:** the application's encoder, the demo and
+  Playwright users, and every non-benchmark account keep the default cost. No profile, flag or
+  configuration lowers the cost for anyone else.
+- Cost 4 still costs something; both configurations pay it equally, and it is listed with the
+  recorded settings.
+
+### 6.2 Controlled client-side delays
+
+Latency buckets are client-side delays in the k6 script (§4.2), documented as such in every
+result. `tc netem` and proxies are not used.
+
+### 6.3 Reproducible benchmark-only seed script
+
+- Synthetic accounts are created by a **benchmark-only seed script** under `benchmarks/`, never
+  by a Flyway migration, so they can never reach a normal database through application startup.
+- Given the same parameters (participant count, bot share, accounts per operator, seed), it
+  produces the same usernames, roles and cost-4 hashes every time.
+- Usernames use a reserved prefix (for example `bench.`), so synthetic accounts are
+  distinguishable from demo users and easy to delete.
+- The script refuses to run unless explicitly pointed at a benchmark database (for example a
+  required environment variable naming the target), as a guard against seeding a normal database.
+- Passwords are synthetic, public and local-only, like the demo accounts, and must never be real
+  credentials.
+
+### 6.4 Results location
+
+Results are stored under **`benchmarks/results/`**, one directory per run set, for example
+`benchmarks/results/<date>-<commit>/`, containing the raw k6 output, the settings and seeds, the
+SQL used for every metric and its output, and a summary written from those files without
+extrapolation.
+
+## 7. Known confounders
+
+- **Delays are not network latency** (§4.2, §6.2).
+- **BCrypt cost 4** is still per-request work on the server (§6.1).
 - **Single machine.** k6, the application and PostgreSQL may share one host, so they compete
   for CPU. Results are comparisons between configurations on the same host, not capacity claims.
-- **Clock.** Benchmarks run against the real UTC clock with shortened TTLs; tests use the
-  mutable test clock. TTLs are part of the recorded settings.
+- **Clock and TTLs.** Benchmarks run against the real UTC clock; tests use the mutable test
+  clock. By default benchmarks use the approved TTLs (admission 120 s, offer 60 s) and Cinéva's
+  8-minute hold TTL; any change is applied identically to both configurations and recorded.
 - **Synthetic bots** follow scripts; real operators adapt.
-
-## 7. Open questions
-
-| # | Question |
-|---|---|
-| B1 | How to remove BCrypt cost from benchmark latency without changing the auth path under test. |
-| B2 | Client-side delay versus `tc netem` or a proxy for latency buckets. |
-| B3 | How to seed 1,000+ synthetic accounts reproducibly without adding them to production migrations. |
-| B4 | Where results are stored (proposed: `benchmarks/results/<date>-<commit>/` with raw k6 output, the SQL metric queries and seeds). |

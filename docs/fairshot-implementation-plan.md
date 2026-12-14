@@ -35,7 +35,8 @@ Cinéva's original 10-hour plan is kept as a historical record in
 ### Deferred (not in this MVP)
 
 Redis; microservices; server-sent events (SSE) or other push updates; AIMD or other adaptive
-admission control; inventory types other than showtime seats; real identity verification;
+admission control; party-size declaration in the queue; inventory types other than showtime
+seats; real identity verification;
 advanced dashboards; AI features. Also still deferred from Cinéva: scheduled payment
 reconciliation, Kafka, Solr, real payments, HTTPS and production deployment.
 
@@ -49,6 +50,8 @@ A day's acceptance criteria must pass before the next day starts.
 - Flyway migration: `admission_queue` (one per showtime, opening time, window length,
   status) and `queue_entry` (customer, join time, arrival sequence, band, rank, state,
   admission ID and expiry), with unique, foreign-key and row-shape constraints.
+- The approved `admission` package owns these tables; `booking` may call it, and it never calls
+  `booking` ([`fairness-model.md`](fairness-model.md) §5.5).
 - Join and read-own-entry endpoints; showtimes without a queue keep FCFS behavior.
 - Injected random generator (`SecureRandom` in production, seeded in tests and benchmarks).
 
@@ -60,13 +63,17 @@ inherited tests pass.
 
 - The draw: one random permutation of opening-band ranks after the window closes; late-band
   ordering by arrival.
-- The allocator issues admissions in rank order with expiry; lazy admission expiry.
-- Hold creation on protected showtimes requires an admission, consumed in the same transaction.
+- The allocator issues admissions in rank order: at most 10 outstanding per showtime
+  (configurable), 120-second TTL, lazy expiry; an expired admission forfeits the entry's place.
+- Hold creation on protected showtimes requires an admission, consumed in the same transaction,
+  and may claim only seats whose stored status is `AVAILABLE`.
 
 **Acceptance:** a seeded draw is reproducible and is a permutation (unit test); late arrivals
 always rank after the opening band; a hold without a valid admission is refused; a failed hold
 does not consume the admission; concurrent holds with one admission produce exactly one hold
-(concurrency test); expired admissions are refused at the exact expiry instant.
+(concurrency test); expired admissions are refused at the exact expiry instant and forfeit the
+entry; the outstanding-admission cap holds under concurrent allocator runs; an admitted customer
+cannot hold a seat whose hold expired (it is refused even with nobody waiting).
 
 ### Day 3: Protected release and exclusive offers
 
@@ -74,36 +81,46 @@ does not consume the admission; concurrent holds with one admission produce exac
   `OFFERED`, offer owner and offer expiry.
 - Release, expiry in checkout, and same-customer stale-hold expiry move seats to `RELEASED` on
   protected showtimes; lazy takeover disabled there.
-- Allocator: expire holds, make offers in rank order, pass expired offers on, return seats to
-  `AVAILABLE` when nobody is eligible.
-- Offer acceptance: offer check, hold creation and entry update in one transaction.
+- Allocator: expire holds, make one-seat offers (60-second TTL) in rank order, pass expired
+  offers on (the previous entry forfeits), return seats to `AVAILABLE` when nobody is eligible.
+- Offer acceptance: offer check, one-seat hold creation and entry update in one transaction.
+- No second turn: an entry whose hold is released or expires without a booking stays `CONSUMED`.
 
-**Acceptance:** an expired or released seat cannot be held directly while an eligible customer
-waits (concurrency test with many clients racing the offer owner); accepting an offer is atomic
+**Acceptance:** an expired or released seat cannot be held directly by any admission (concurrency
+test with many admitted clients racing the offer owner); accepting an offer is atomic
 (fault-injection test rolls back all three changes); an expired offer passes to the next eligible
-entry; FCFS showtimes behave exactly as before.
+entry and the previous entry is `FORFEITED`; an abandoned hold does not re-queue its entry; FCFS
+showtimes behave exactly as before.
 
 ### Day 4: Payments, cancellation and lock order
 
 - Tests that late capture after reallocation is voided and the next customer's hold is
   unaffected; idempotent replay still charges once.
-- Cancellation closes the queue and handles admissions, offers and the new seat states.
+- Cancellation of a protected showtime is rejected while live admissions, live offers or any
+  existing blocker (bookings, in-flight payments, live holds) remain; otherwise it closes the
+  queue and resets the new seat states ([`fairness-model.md`](fairness-model.md) §6.6).
 - Seat map, admin schedule and catalog readers handle every state.
 - Resolve and test each conflict in [`fairness-model.md`](fairness-model.md) §7.3.
 
 **Acceptance:** latch-driven races of allocator against offer acceptance, release, checkout
 confirmation and cancellation complete with no deadlock (`40P01`) and only expected conflicts;
-each §7.3 row is marked verified with the test that proves it, or remains open with a reason.
+each of the eight §7.3 conflicts is marked verified only with the test that proves it named in
+the table; any conflict without such a test stays unresolved, with a reason.
 
 ### Day 5: Benchmark harness
 
-- k6 scenarios for genuine users, bots and hoarders with latency buckets and seeds.
-- Reproducible fixture seeding for synthetic accounts, outside production migrations.
+- k6 scenarios for genuine users, bots and hoarders with controlled client-side delay buckets
+  (documented as not real network latency) and seeds.
+- A reproducible, benchmark-only seed script under `benchmarks/` for synthetic accounts with
+  BCrypt cost-4 hashes; no Flyway migration and no change to normal authentication.
 - SQL queries for every metric in [`benchmark-methodology.md`](benchmark-methodology.md) §3.
-- A script that resets state, runs one configuration with one seed and stores raw output.
+- A script that resets state, runs one configuration with one seed and stores raw output under
+  `benchmarks/results/`.
 
 **Acceptance:** two runs with the same seed and configuration produce the same workload
-(same participants, schedule and payment outcomes); correctness checks run automatically after
+(same participants, schedule and payment outcomes); the seed script produces identical accounts
+for identical parameters and refuses to run without an explicit benchmark target; demo users and
+the application's password encoder are unchanged; correctness checks run automatically after
 every run.
 
 ### Day 6: Benchmark runs
@@ -130,7 +147,7 @@ is labeled; the full test suite passes.
 | Day 3 offers | Day 2 allocator and admission consumption |
 | Day 4 conflict verification | Days 2–3 transactions |
 | Day 5 metrics | Provenance data from Days 2–3 (initial vs released seats, release time, hold-to-entry link) |
-| Day 6 runs | Day 5 harness; benchmark auth decision (methodology B1) |
+| Day 6 runs | Day 5 harness and seed script |
 | Optional UI | Days 1–3 endpoints |
 | Optional cooldowns | Day 3; adds the false-positive metric |
 
@@ -153,5 +170,6 @@ If a mandatory item cannot be finished, it is reported as incomplete; it is not 
 |---|---|
 | Lock-order conflicts (§7.3) cause deadlocks under load | Day 4 races before any benchmark; benchmarks report `SEATS_BUSY` counts. |
 | Allocator liveness gaps leave released seats idle | Correctness is unaffected; idle time is measured. |
-| BCrypt per request dominates benchmark latency | Decide methodology B1 before Day 6; same treatment for both configurations. |
+| BCrypt per request dominates benchmark latency | Benchmark-only users with cost-4 hashes (methodology §6.1); normal authentication unchanged. |
+| Remaining fairness ambiguities (fairness model §10, A1–A7) block Days 2–3 | Proposed defaults apply unless the owner decides otherwise before that day; each choice is recorded. |
 | Seven days is tight for mandatory scope | Cut list above; optional work starts only after Day 4 acceptance. |
