@@ -1,8 +1,10 @@
 # FairShot benchmark methodology and metrics
 
-- **Status:** Methodology only (Task 02, 2026-12-14). **No benchmark has been run and no results
-  exist.** Results will be added to this repository with their seeds and raw data when
-  measured; until then, nothing here is a claim about FairShot's performance or fairness.
+- **Status:** Methodology (Task 02, 2026-12-14). The benchmark environment, synthetic data and
+  correctness checker exist since Task 03 ([`benchmark-environment.md`](benchmark-environment.md));
+  the k6 workload simulator does not yet. **No benchmark has been run and no results exist.**
+  Results will be added to this repository with their seeds and raw data when measured; until
+  then, nothing here is a claim about FairShot's performance or fairness.
 - **Related:** [`fairness-model.md`](fairness-model.md), [`threat-model.md`](threat-model.md),
   [ADR 0004](decisions/0004-postgresql-admission-and-k6-workloads.md).
 
@@ -87,23 +89,24 @@ A run that violates any of these is reported as a **failed run**, not averaged a
 ### 4.1 Population
 
 Each run simulates one protected showtime (or one FCFS showtime) with far more demand than
-seats. The defaults below are starting values for the first benchmark task. Their final values
-are recorded with the results.
+seats. The values below are the seed script's defaults (Task 03); they are configurable, and the
+values used are recorded with the results.
 
-| Parameter | Starting value |
+| Parameter | Default |
 |---|---|
-| Seats | 100 |
-| Participants | 1,000 (900 genuine, 100 bots) |
+| Seats | 500 (one high-demand showtime) |
+| Synthetic customers | 2,000: 1,600 humans, 200 sniper bots, 200 hoarders |
 | Accounts per participant | 1 (primary experiment) |
-| Opening window | 60 s |
+| Opening window | 60 s (FairShot runs; set when the queue exists) |
 | Seats per hold | 1, under both policies (D30) |
-| Hoarders | 10% of participants hold and never pay |
+| Hold TTL / minimum time left to pay | 15 s / 5 s (benchmark stack only) |
 | Payment outcomes | Mix of success, decline and timeout, from the run seed |
 
 ### 4.2 Latency buckets
 
 **These are controlled client-side delays, not actual network latency** (approved, §6.2). Each
-virtual user is assigned a **latency bucket** (for example 0, 50, 150 and 400 ms) and the k6
+virtual user is assigned a **latency bucket**: humans and hoarders 20, 100 or 250 ms (spread
+evenly by the seed script), sniper bots 0 ms. The k6
 script waits that long before sending every request. This models "this client's requests arrive
 later", which is what decides FCFS outcomes, but it does not reproduce round-trip time, jitter,
 packet loss or bandwidth limits, and the server sees every connection as local. Results are
@@ -148,14 +151,17 @@ result. `tc netem` and proxies are not used.
 
 ### 6.3 Reproducible benchmark-only seed script
 
+Implemented in Task 03 as `benchmarks/seed.sh` ([`benchmark-environment.md`](benchmark-environment.md) §3).
+
 - Synthetic accounts are created by a **benchmark-only seed script** under `benchmarks/`, never
   by a Flyway migration, so they can never reach a normal database through application startup.
 - Given the same parameters (participant count, bot share, accounts per operator, seed), it
   produces the same usernames, roles and cost-4 hashes every time.
-- Usernames use a reserved prefix (for example `bench.`), so synthetic accounts are
-  distinguishable from demo users and easy to delete.
-- The script refuses to run unless explicitly pointed at a benchmark database (for example a
-  required environment variable naming the target), as a guard against seeding a normal database.
+- Usernames use the reserved prefix `bench.` (`bench.u0001` …) and carry no workload label, so
+  synthetic accounts are distinguishable from demo users while the application cannot tell bots
+  from humans. Labels live only in the benchmark-only `bench` schema.
+- The script runs only against the isolated benchmark stack, and its SQL refuses any database
+  whose name does not end in `_bench`, as a guard against seeding a normal database.
 - Passwords are synthetic, public and local-only, like the demo accounts, and must never be real
   credentials.
 
@@ -170,6 +176,9 @@ extrapolation.
 
 - **Delays are not network latency** (§4.2, §6.2).
 - **BCrypt cost 4** is still per-request work on the server (§6.1).
+- **Seat-event trigger.** The benchmark database records every seat ownership change in
+  `bench.seat_event` (one extra insert per seat change), identically for both policies
+  ([`benchmark-environment.md`](benchmark-environment.md) §4).
 - **Single machine.** k6, the application and PostgreSQL may share one host, so they compete
   for CPU. Results are comparisons between configurations on the same host, not capacity claims.
 - **Clock and TTLs.** Benchmarks run against the real UTC clock; tests use the mutable test

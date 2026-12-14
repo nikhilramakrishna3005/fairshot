@@ -1,7 +1,10 @@
 # FairShot implementation plan (seven-day MVP)
 
-- **Status:** Approved plan (Task 02 brief, 2026-12-14). No day of this plan has started; Task 02
-  produced documentation only.
+- **Status:** Approved plan (Task 02 brief, 2026-12-14). Task 02 produced documentation. Task 03
+  delivered the Day 5 groundwork: environment setup, the isolated benchmark stack, the
+  reproducible seed script and the correctness checker
+  ([`benchmark-environment.md`](benchmark-environment.md)). The k6 scenarios, metric queries and
+  run script remain, as do Days 1–4, 6 and 7.
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of
   Cinéva, with correctness proven by tests and fairness measured by reproducible benchmarks.
 - **Specifications:** [`fairness-model.md`](fairness-model.md),

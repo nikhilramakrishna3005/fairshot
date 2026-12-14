@@ -33,6 +33,7 @@ Key documents:
 | `docs/fairness-model.md` | Approved fairness decisions, seat and queue states, global lock order, open conflicts |
 | `docs/threat-model.md` | What FairShot protects against and what it does not |
 | `docs/benchmark-methodology.md` | Fairness, performance and correctness metrics; how FCFS and FairShot are compared |
+| `docs/benchmark-environment.md` | Environment setup script, isolated benchmark stack, synthetic data, invariant checker |
 | `docs/fairshot-implementation-plan.md` | Seven-day plan, acceptance criteria, dependencies, scope cuts |
 | `docs/decisions/` | Architecture Decision Records (ADRs 0001–0004) |
 | `docs/architecture.md`, `docs/data-model.md`, `docs/api.md`, `docs/test-strategy.md` | The implemented Cinéva system FairShot builds on |
@@ -160,7 +161,12 @@ Rules:
   bookings, queue entries, admissions and offers (404 otherwise); theater-scoped admin access
   (403).
 - **Benchmarks** follow `docs/benchmark-methodology.md`: identical workloads, five runs per
-  configuration, recorded seeds and settings, correctness checks after every run.
+  configuration, recorded seeds and settings, correctness checks after every run
+  (`benchmarks/check-invariants.sh`; a run with a violation is a failed run).
+- **Benchmark isolation:** benchmark scripts run only against the `fairshot-bench` Compose
+  project and databases named `*_bench`; never weaken or bypass their guards
+  (`docs/benchmark-environment.md` §2.1). Application code and migrations never reference the
+  benchmark-only `bench` schema, where workload labels live (`BenchmarkIsolationTest`).
 - Tests must be deterministic. Control time with a mutable test `Clock`, randomness with a seeded
   generator, and start concurrent threads with latches. Do not use wall-clock sleeps.
 - A failing test is never deleted or disabled to make a build pass without a human's explicit
@@ -213,8 +219,9 @@ Rules:
 - **Demo and synthetic users** (seeded with BCrypt hashes, HTTP Basic) are deliberately public,
   local-only accounts. They must be labeled as such and must never be real credentials. HTTP
   Basic requires HTTPS in any real deployment; the local stack is HTTP only.
-- **Benchmark users** are created only by the benchmark-only seed script (never by a Flyway
-  migration), use a reserved username prefix, and are stored with BCrypt cost-4 hashes. **Never
+- **Benchmark users** are created only by the benchmark-only seed script (`benchmarks/seed.sh`,
+  never by a Flyway migration), use the reserved username prefix `bench.`, and are stored with
+  BCrypt cost-4 hashes. **Never
   weaken normal authentication:** do not lower the application encoder's cost, rehash demo or
   Playwright users, or add a profile or flag that does.
 - The React app must not contain credentials, and must not store credentials, tokens or
