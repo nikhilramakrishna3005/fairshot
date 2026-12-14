@@ -5,29 +5,42 @@ Read this file in full before making changes.
 
 ## 1. Project goals
 
-This repository is a take-home engineering assessment for the Copart SDET Internship:
-a **Movie Ticket Booking System** (similar to BookMyShow / Fandango).
+**FairShot — Fair Access Infrastructure for Scarce Reservations** is an independent engineering
+project. It extends **Cinéva**, a movie ticket booking system originally built as a take-home
+engineering assessment, with fair allocation of scarce inventory: a protected admission queue,
+randomized ranking, admission-gated holds and exclusive reallocation of released seats.
 
-It is an **engineering assessment, not a production deployment**. In priority order:
+It is a **showcase engineering project, not a production deployment**. In priority order:
 
-1. **Correctness** — above all, no seat may ever be sold twice, and an expired hold is never
-   converted into a booking.
-2. **Testability** — behavior is proven by automated tests, especially concurrency tests.
-3. **Explicit tradeoffs** — every simplification is written down, not hidden.
-4. **Clear ownership** — module boundaries are respected; each change has an obvious owner and reviewer.
+1. **Correctness:** no seat is ever sold twice; an expired hold is never converted into a
+   booking; an admission or offer is consumed only together with the hold it creates; released
+   seats never reach a direct hold request while eligible customers are waiting.
+2. **Fairness, measured:** claims about fairness are backed by reproducible benchmarks with
+   recorded seeds, never by assertion.
+3. **Testability:** behavior is proven by automated tests, especially concurrency tests.
+4. **Explicit tradeoffs and limits:** every simplification and every limitation (including what
+   FairShot does *not* protect against) is written down.
+5. **Clear ownership:** module boundaries are respected; each change has an obvious owner and
+   reviewer.
 
-The total development budget is **10 engineering hours** (see `docs/implementation-plan.md`).
+The MVP is planned as **seven days of work** ([`docs/fairshot-implementation-plan.md`](docs/fairshot-implementation-plan.md)).
 Scope is cut before quality is cut.
 
-Planning documents:
+Key documents:
 
 | Document | Purpose |
 |---|---|
-| `docs/product-scope.md` | Roles, MVP workflows, non-goals, acceptance criteria |
-| `docs/architecture.md` | Modular monolith design, booking flow, consistency boundaries |
-| `docs/implementation-plan.md` | Phased 10-hour plan with verification checkpoints |
-| `docs/ai-workflow.md` | How AI assistance is used and reviewed |
-| `docs/decisions/` | Architecture Decision Records (ADRs) |
+| `docs/fairness-model.md` | Approved fairness decisions, seat and queue states, global lock order, open conflicts |
+| `docs/threat-model.md` | What FairShot protects against and what it does not |
+| `docs/benchmark-methodology.md` | Fairness, performance and correctness metrics; how FCFS and FairShot are compared |
+| `docs/fairshot-implementation-plan.md` | Seven-day plan, acceptance criteria, dependencies, scope cuts |
+| `docs/decisions/` | Architecture Decision Records (ADRs 0001–0004) |
+| `docs/architecture.md`, `docs/data-model.md`, `docs/api.md`, `docs/test-strategy.md` | The implemented Cinéva system FairShot builds on |
+| `docs/ai-workflow.md` | How AI assistance was used and reviewed |
+
+`docs/product-scope.md`, `docs/implementation-plan.md`, `docs/requirements-checklist.md` and
+`docs/deferred-scope.md` describe Cinéva's original assessment and are kept as a historical
+record. Where they conflict with this file or the FairShot documents, this file wins.
 
 ## 2. Technology constraints
 
@@ -35,34 +48,41 @@ Use only the following unless an ADR in `docs/decisions/` approves otherwise:
 
 | Area | Technology |
 |---|---|
-| Backend | Java 17+, Spring Boot, REST (JSON) |
-| Database | PostgreSQL (authoritative source of seat ownership) |
+| Backend | Java 21, Spring Boot, REST (JSON) |
+| Database | PostgreSQL: authoritative for seat ownership **and** for queue, admission and offer state (ADR 0004) |
 | Schema migrations | Flyway (no `ddl-auto` schema generation) |
-| Frontend | React |
-| Local runtime | Docker Compose (the whole system must run locally with no cloud dependencies) |
+| Frontend | React with TypeScript |
+| Local runtime | Docker Compose (the whole system runs locally with no cloud dependencies) |
 | Backend tests | JUnit 5, Spring Boot integration tests, Testcontainers (real PostgreSQL) |
-| UI end-to-end tests | Playwright (at least 2 tests) |
-| Payments | Simulated in-process provider (success, failure, timeout) — no real payment provider |
-| Auth | Spring Security, HTTP Basic, seeded demo users (local-only assessment auth) |
+| UI end-to-end tests | Playwright |
+| Workload simulation | k6 scripts in the repository, run outside the application (ADR 0004) |
+| Payments | Simulated in-process provider (success, decline, timeout); no real payment provider |
+| Auth | Spring Security, HTTP Basic, seeded local accounts (no real identity verification) |
 | Time | Injectable `java.time.Clock` (UTC) for all expiry logic |
+| Randomness | Injectable random generator: `SecureRandom` in production; seeded only in test and benchmark profiles |
 
-Redis, Kafka, and Apache Solr are **deferred** (see ADRs 0001–0003). Do not add them,
-or any other infrastructure, without a new or updated ADR accepted by a human reviewer.
+Redis, Kafka and Apache Solr remain **deferred** (ADRs 0001–0003). Microservices, SSE, adaptive
+admission (AIMD), other inventory types, real identity verification, advanced dashboards and AI
+features are **out of scope for the MVP**. Do not add them, or any other infrastructure, without
+a new or updated ADR accepted by the human owner.
 
 ## 3. Module boundaries
 
-The backend is a **modular monolith**: one deployable Spring Boot application, split into
-plain Java packages with clear ownership. Keep it small and explainable: a reviewer must be
-able to modify it live during a review session.
+The backend is a **modular monolith**: one deployable Spring Boot application, split into plain
+Java packages with clear ownership. Keep it small and explainable.
 
 | Package | Owns | May call |
 |---|---|---|
 | `catalog` | Movies, languages, genres; the showtime search query | — |
 | `theater` | Cities, theaters, screens, seats, showtimes; creates `show_seat` rows for new showtimes | `catalog` |
-| `booking` | Seat inventory per showtime, holds, bookings, outbox events | `theater`, `payment` |
+| `admission` *(planned)* | Admission queues, queue entries, ranks, the draw, admission IDs | `theater` |
+| `booking` | Seat inventory per showtime (including `RELEASED` and `OFFERED`), holds, offers' seat state, the allocator, bookings, outbox events | `theater`, `payment`, `admission` |
 | `payment` | Payment attempts, `SimulatedPaymentProvider` and its ledger | — |
 | `admin` | Theater-admin REST endpoints | `theater`, `security` |
 | `security` | Spring Security config, seeded users, theater-admin assignments | — |
+
+The `admission` package and its placement are a proposal from the fairness model; confirm with
+the human owner before creating it.
 
 Rules:
 
@@ -70,32 +90,40 @@ Rules:
   ports/adapters, mappers-for-mappers, or extra layers. Introduce an interface only when there
   are two real implementations.
 - Other packages call a package's **concrete service classes**, not its repositories.
-- A package writes only its own tables. The documented exceptions are the read-only search
-  query in `catalog` and the payment-attempt update inside the booking confirmation
-  transaction (`docs/architecture.md` §3).
-- Only `booking` changes seat ownership state.
-- `SimulatedPaymentProvider` is never called inside a database transaction. It enforces
-  this with a guard.
-- Boundaries are enforced by convention and review. No ArchUnit or Spring Modulith test is
-  planned unless the human owner asks for one.
+- A package writes only its own tables. Documented exceptions are the read-only search query in
+  `catalog` and the payment-attempt update inside the booking confirmation transaction
+  (`docs/architecture.md` §3).
+- Only `booking` changes seat ownership state, including `RELEASED` and `OFFERED`.
+- `SimulatedPaymentProvider` is never called inside a database transaction. It enforces this
+  with a guard.
+- Showtimes without a queue keep Cinéva's first-come-first-served behavior unchanged; it is the
+  benchmark baseline.
+- Boundaries are enforced by convention and review.
 
 ## 4. Coding standards
 
-- Follow standard Java conventions; prefer constructor injection, immutable DTOs (records),
-  and small, focused classes.
+- Follow standard Java conventions; prefer constructor injection, immutable DTOs (records), and
+  small, focused classes.
 - Keep controllers thin: validation and mapping only; business rules live in services.
-- Transactions are declared at the service layer and kept short. No network calls, sleeps,
-  or payment calls inside a transaction.
+- Transactions are declared at the service layer and kept short. No network calls, sleeps, or
+  payment calls inside a transaction.
 - Every schema change is a new Flyway migration. Never edit a migration that has been committed.
 - Use database constraints (unique, foreign key, check) as a backstop for invariants, not only
   application code.
-- **Time:** use the injected `java.time.Clock` bean (UTC) for every expiry calculation and
-  check. Pass the current instant into SQL as a parameter. Do **not** use `NOW()`,
-  `CURRENT_TIMESTAMP`, or time-based column defaults in business logic. Do not call
-  `Instant.now()` / `LocalDateTime.now()` without the clock.
-- **Locking:** follow the global lock order (`seat_hold` rows, then `show_seat` rows ordered by
-  `seat_id`) and use a bounded `lock_timeout` (`docs/architecture.md` §5).
-- **Invariant:** an expired hold is never converted into a booking.
+- **Time:** use the injected `java.time.Clock` bean (UTC) for every expiry calculation and check.
+  Pass the current instant into SQL as a parameter. Do **not** use `NOW()`, `CURRENT_TIMESTAMP`,
+  or time-based column defaults in business logic. Do not call `Instant.now()` /
+  `LocalDateTime.now()` without the clock.
+- **Randomness:** use the injected random generator for ranks and admission IDs. Never use SQL
+  `random()`, `Math.random()` or an unseeded `new Random()` in business logic. A seeded generator
+  must never be enabled outside test and benchmark profiles.
+- **Locking:** follow the global lock order in `docs/fairness-model.md` §7: `showtime`, then
+  `admission_queue`, then `queue_entry` rows by id, then `seat_hold` rows by id, then `show_seat`
+  rows by `seat_id`. A transaction that locks more than one queue entry must hold the queue row
+  first. Use a bounded `lock_timeout`. Do not mark a lock-order conflict as resolved without a
+  concurrency test that proves it.
+- **Invariants:** an expired hold is never converted into a booking; admissions and offers are
+  consumed only in the transaction that creates the hold.
 - No dead code, commented-out code, or speculative abstractions "for later".
 - Comments explain non-obvious constraints and tradeoffs, not what the next line does.
 - Frontend: functional React components; keep API access in one client module; add stable
@@ -103,21 +131,27 @@ Rules:
 
 ## 5. Test expectations
 
-- **Unit tests (JUnit 5)** for pure business rules (hold validity, pricing, state transitions).
-- **Integration tests (Spring Boot + Testcontainers PostgreSQL)** for anything that touches
-  the database, transactions, or locking. Do not use H2 or another substitute for PostgreSQL.
-- **Concurrency tests** are mandatory for seat holds and booking confirmation: many threads
-  competing for the same seats must result in exactly one winner per seat.
-- **Payment scenarios**: success, failure (decline), and timeout must each have an automated test.
-- **Playwright**: at least 2 end-to-end tests against the Docker Compose stack
-  (minimum: successful booking; and a failure path such as payment decline or seat conflict).
-- **Payment states**: tests must cover idempotent replay (the provider charge count stays 1),
-  unknown outcomes (never treated as declined by default), and late capture after hold expiry
-  (voided, no booking).
-- **Authorization**: tests cover 401 (no credentials), customer hold ownership (404 for
-  others' holds), and theater-scoped admin access (403).
-- Tests must be deterministic. Control time with a mutable test `Clock` and start concurrent
-  threads with latches. Do not use wall-clock sleeps.
+- **Existing tests must remain green.** Every change runs the inherited Cinéva suites; a change
+  that breaks one is not finished.
+- **New behavior requires automated tests.** No feature, rule or bug fix is merged without a test
+  that fails without it.
+- **Unit tests (JUnit 5)** for pure rules: hold validity, ranking and the draw, admission and
+  offer expiry, state transitions.
+- **Integration tests (Spring Boot + Testcontainers PostgreSQL)** for anything that touches the
+  database, transactions or locking. Do not use H2 or another substitute for PostgreSQL.
+- **Concurrency tests** are mandatory for seat holds, admission consumption, offer acceptance,
+  protected release, the allocator and booking confirmation: many threads competing must produce
+  exactly one winner per seat, per admission and per offer, with no deadlock.
+- **Payments:** success, decline and timeout; idempotent replay (provider charge count stays 1);
+  unknown outcomes never treated as declined; late capture after hold expiry voided, including
+  after the seats were reallocated to another customer.
+- **Authorization:** 401 without credentials; customers see only their own holds, payments,
+  bookings, queue entries, admissions and offers (404 otherwise); theater-scoped admin access
+  (403).
+- **Benchmarks** follow `docs/benchmark-methodology.md`: identical workloads, five runs per
+  configuration, recorded seeds and settings, correctness checks after every run.
+- Tests must be deterministic. Control time with a mutable test `Clock`, randomness with a seeded
+  generator, and start concurrent threads with latches. Do not use wall-clock sleeps.
 - A failing test is never deleted or disabled to make a build pass without a human's explicit
   approval and a written reason.
 
@@ -125,43 +159,49 @@ Rules:
 
 ### Task size and reporting
 
-- Work in **small, reviewable tasks**. One task = one logical change that a human can review
-  in a single sitting. If a task grows, stop and propose a split.
-- Do not work beyond the task you were given. Do not start the next phase without human approval.
+- **One task at a time.** One task = one logical change that a human can review in a single
+  sitting. If a task grows, stop and propose a split.
+- Do not work beyond the task you were given. Do not start the next task or plan day without
+  human approval.
 - At the end of every task, report:
   1. **Every file created, modified, or deleted**, with a one-line explanation of why.
-  2. **Tests actually executed** — the exact commands and their actual results (pass/fail counts).
+  2. **Tests actually executed:** the exact commands and their actual results (pass/fail counts).
      If no tests were run, say "No tests were run" explicitly.
   3. Assumptions made and open questions.
-  4. Any Git commits, branches, or pushes performed.
+  4. Any Git commits, branches, pushes and pull requests.
 
 ### Honesty
 
-- **Never claim that unverified code works.** "Implemented" is not "verified".
-  Use precise language: "written, not run", "compiles", "tests pass (N/N)", "manually verified in browser".
-- Never invent test results, review findings, benchmarks, or implementation outcomes.
+- **Never claim that unverified code works.** "Implemented" is not "verified". Use precise
+  language: "written, not run", "compiles", "tests pass (N/N)", "manually verified in browser".
+- Never invent test results, review findings, benchmark results or implementation outcomes.
 - Never describe proposed features as implemented. Documentation must label status explicitly.
+- Never present FairShot as eliminating bots or fake identities; it reduces speed-based advantage
+  only (`docs/threat-model.md`).
 
 ### Git
 
-- **Never push to `main`. Never merge into `main`.** All work happens on feature branches and
-  is merged only by a human after review.
-- **Never squash, rebase, amend, or force-push.** Review changes are added as new commits on
-  the same feature branch.
-  Commit history must remain an honest record of the work.
-- Do not create unnecessary commits (e.g. "fix typo" chains for your own unpushed work —
-  get it right before committing). One commit per logical change.
+- **Never push to `main`. Never merge into `main`.** All work happens on feature branches and is
+  merged only by a human after review.
+- **No destructive Git operations:** never squash, rebase, amend, force-push, reset shared
+  branches or delete branches you did not create. Review changes are added as new commits on the
+  same feature branch. Commit history must remain an honest record of the work.
+- Do not create unnecessary commits (for example "fix typo" chains for your own unpushed work).
+  One commit per logical change.
 - Write descriptive commit messages explaining what changed and why.
+- This repository is independent of the original Cinéva repository. Never push to Cinéva.
 
 ### Secrets and configuration
 
-- **Keep secrets out of the repository.** No real credentials, tokens, or keys in code,
-  config, tests, fixtures, or docs.
-- Local-only development credentials (e.g. the Docker Compose PostgreSQL password) are supplied
-  through environment variables with a committed `.env.example` containing placeholder values only.
+- **Keep secrets out of the repository.** No real credentials, tokens or keys in code, config,
+  tests, fixtures, benchmark scripts or docs.
+- Local-only development credentials (for example the Docker Compose PostgreSQL password) are
+  supplied through environment variables with a committed `.env.example` containing placeholder
+  values only.
 - `.env` and other local secret files must be git-ignored.
-- **Demo users** (seeded by Flyway with BCrypt hashes, HTTP Basic) are deliberately public,
-  local-only demo accounts. They must be labeled as such in the README and must never be real
-  credentials. HTTP Basic requires HTTPS in any real deployment; the local stack is HTTP only.
-- The React app must not contain credentials, and must not store credentials or tokens in
-  `localStorage`, `sessionStorage`, cookies, or IndexedDB. Keep them in memory only.
+- **Demo and synthetic users** (seeded with BCrypt hashes, HTTP Basic) are deliberately public,
+  local-only accounts. They must be labeled as such and must never be real credentials. HTTP
+  Basic requires HTTPS in any real deployment; the local stack is HTTP only.
+- The React app must not contain credentials, and must not store credentials, tokens or
+  admission IDs in `localStorage`, `sessionStorage`, cookies or IndexedDB. Keep them in memory
+  only.
