@@ -1,0 +1,17 @@
+endpoint,role,status,code,count
+hold,filler,201,,297
+hold,filler,409,SEATS_UNAVAILABLE,112
+hold,hoarder,201,,198
+hold,hoarder,409,SEATS_UNAVAILABLE,71
+hold,human,201,,11
+hold,human,409,SEATS_UNAVAILABLE,680
+hold,sniper,201,,192
+hold,sniper,409,SEATS_UNAVAILABLE,448
+pay,filler,201,,297
+pay,human,201,,11
+pay,human,402,PAYMENT_DECLINED,1
+pay,sniper,201,,192
+seat_map,filler,200,,476
+seat_map,hoarder,200,,285
+seat_map,human,200,,9271
+seat_map,sniper,200,,5056

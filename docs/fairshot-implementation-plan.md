@@ -3,8 +3,10 @@
 - **Status:** Approved plan (Task 02 brief, 2026-12-14). Task 02 produced documentation. Task 03
   delivered the Day 5 groundwork: environment setup, the isolated benchmark stack, the
   reproducible seed script and the correctness checker
-  ([`benchmark-environment.md`](benchmark-environment.md)). The k6 scenarios, metric queries and
-  run script remain, as do Days 1–4, 6 and 7.
+  ([`benchmark-environment.md`](benchmark-environment.md)). Task 04 completed the rest of Day 5
+  (k6 scenarios, plan generator, runner, report generator) and the FCFS half of Day 6
+  ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)). Days 1–4, the FairShot half of Day 6
+  and Day 7 remain.
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of
   Cinéva, with correctness proven by tests and fairness measured by reproducible benchmarks.
 - **Specifications:** [`fairness-model.md`](fairness-model.md),

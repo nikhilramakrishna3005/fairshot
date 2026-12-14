@@ -170,7 +170,9 @@ flowchart LR
 | FairShot specification (fairness model, threat model, benchmark method, ADR 0004, plan) | Written (Task 02), under review |
 | Environment setup script, isolated benchmark stack, synthetic data, invariant checker | Implemented and tested (Task 03) |
 | Admission queue, protected release, offers | Not started |
-| k6 workload simulator and benchmark runs | Not started; no results |
+| k6 workload simulator, runner and report generator | Implemented (Task 04) |
+| FCFS baseline experiments | Measured: 5 runs each of the opening-drop and released-inventory scenarios ([results](docs/fcfs-baseline-results.md)) |
+| FairShot experiments and comparison | Not started; no FairShot results |
 
 **Inherited test results on this repository** (2026-12-14, Linux cloud VM, JDK 21, before any
 FairShot code): backend unit tests **66/66 passed**, backend integration tests (Testcontainers
@@ -239,7 +241,8 @@ working rules for agents are in [`AGENTS.md`](AGENTS.md).
 | [`docs/fairness-model.md`](docs/fairness-model.md) | Approved decisions, queue and seat states, global lock order, unresolved lock-order conflicts |
 | [`docs/threat-model.md`](docs/threat-model.md) | Assets, actors, threats, and what FairShot does not protect against |
 | [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
-| [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data and the invariant checker |
+| [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
+| [`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md) | Measured FCFS baseline results and their limitations |
 | [`docs/fairshot-implementation-plan.md`](docs/fairshot-implementation-plan.md) | Seven-day plan, acceptance criteria, dependencies and scope cuts |
 | [`docs/decisions/`](docs/decisions/) | ADRs 0001–0003 (Redis, Kafka, Solr deferred) and 0004 (PostgreSQL admission, k6) |
 | [`docs/architecture.md`](docs/architecture.md) | The implemented Cinéva system: locking, payment states, time, auth, outbox |

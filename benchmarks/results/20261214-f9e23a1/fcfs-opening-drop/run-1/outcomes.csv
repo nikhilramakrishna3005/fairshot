@@ -1,0 +1,7 @@
+role,outcome,count
+hoarder,held_without_paying,102
+hoarder,no_hold,98
+human,booked,300
+human,no_hold,1299
+human,pay_error_HOLD_TOO_CLOSE_TO_EXPIRY,1
+sniper,booked,200

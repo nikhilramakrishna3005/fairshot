@@ -1,0 +1,5798 @@
+{
+ "description": "All participants compete for the initial inventory when sales open.",
+ "generatorVersion": 1,
+ "humanPayments": [
+  {
+   "attempts": [
+    "SUCCESS"
+   ],
+   "probability": 0.9
+  },
+  {
+   "attempts": [
+    "DECLINE",
+    "SUCCESS"
+   ],
+   "probability": 0.05
+  },
+  {
+   "attempts": [
+    "TIMEOUT"
+   ],
+   "probability": 0.05
+  }
+ ],
+ "participants": [
+  {
+   "latencyMs": 250,
+   "ordinal": 45,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 825575566,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1765,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0045",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 62,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "DECLINE",
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3242999520,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1355,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0062",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 63,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 840793122,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1823,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0063",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 74,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3167195021,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 938,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0074",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 78,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 1940994645,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0078",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 90,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2858269185,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 912,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0090",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 91,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 1142515666,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0091",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 105,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1239023347,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 298,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0105",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 109,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 373456029,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 945,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0109",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 110,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 983686117,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0110",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 111,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2081943026,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 33,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0111",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 122,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 3597639426,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 1098,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0122",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 123,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4147924324,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1056,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0123",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 125,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "TIMEOUT"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 403037248,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 925,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0125",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 130,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3205207364,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1413,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0130",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 132,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2394279485,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2033,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0132",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 138,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 3661455902,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0138",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 184,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 1412782792,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0184",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 213,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3496428030,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2919,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0213",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 225,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3178517685,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 122,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0225",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 229,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 3700233582,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0229",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 231,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1143304351,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 105,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0231",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 246,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3591840008,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2061,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0246",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 256,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3522020588,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2909,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0256",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 257,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 1675661091,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0257",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 264,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 238091605,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2846,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0264",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 272,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 4099104980,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0272",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 273,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 929474068,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 258,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0273",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 276,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1008229506,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2538,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0276",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 294,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1695459,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1367,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0294",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 305,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1012320424,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1770,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0305",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 308,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 798380282,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1369,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0308",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 313,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2875405937,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1263,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0313",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 343,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2326709175,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1309,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0343",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 358,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1850471925,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 367,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0358",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 369,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4213216073,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1050,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0369",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 380,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2701975825,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2663,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0380",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 383,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 4217659099,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0383",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 393,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2583651171,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2576,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0393",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 395,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3027124263,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1380,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0395",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 400,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 1448794462,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 1038,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0400",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 402,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2319712690,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1119,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0402",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 406,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "DECLINE",
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4233947188,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 627,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0406",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 417,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3625105864,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2853,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0417",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 431,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2479898783,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1019,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0431",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 438,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4077415418,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2498,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0438",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 440,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3291918673,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 840,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0440",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 476,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 948234137,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2749,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0476",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 528,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1313772052,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2891,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0528",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 529,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1507588853,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 228,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0529",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 536,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2029986814,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1440,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0536",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 537,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "DECLINE",
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3695168532,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2603,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0537",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 549,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 380796995,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0549",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 555,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1611782517,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2745,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0555",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 563,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 923257452,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 178,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0563",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 573,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3612158440,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2352,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0573",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 608,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1022591083,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1477,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0608",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 611,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3896182046,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2732,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0611",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 615,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 27351284,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 557,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0615",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 625,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2735896376,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2426,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0625",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 640,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2173518494,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1393,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0640",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 643,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3633137211,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2280,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0643",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 661,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "DECLINE",
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3913020201,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1446,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0661",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 674,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "TIMEOUT"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 957209495,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2149,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0674",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 680,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 88027427,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2829,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0680",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 683,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2968027438,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1273,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0683",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 695,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 843991133,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 416,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0695",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 704,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1973022782,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2099,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0704",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 737,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 424817946,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2600,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0737",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 739,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1435485748,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 794,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0739",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 751,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2987398925,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2444,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0751",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 758,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3790630086,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1567,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0758",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 775,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2386402539,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2443,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0775",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 780,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 153650425,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2055,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0780",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 787,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 2455641179,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 969,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0787",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 788,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 4072251769,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 4,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0788",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 793,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 3143400435,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 1261,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0793",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 797,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2410334710,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2873,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0797",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 802,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 910323952,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1379,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0802",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 830,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1866899868,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 195,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0830",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 832,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 2758386998,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 796,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0832",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 835,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 3921108839,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 156,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0835",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 847,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1397399266,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 440,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0847",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 851,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3321842772,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2688,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0851",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 857,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1485284393,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1672,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0857",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 862,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4259549811,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1131,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0862",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 867,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 1213228669,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u0867",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 882,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 540118180,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 739,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0882",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 883,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2476144847,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 801,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0883",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 885,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1472617801,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1540,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0885",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 897,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 741435008,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1158,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0897",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 910,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 31143719,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 258,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0910",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 934,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1859468640,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1398,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0934",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 939,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1896591530,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2923,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0939",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 941,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2015652262,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1811,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0941",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 950,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3760996078,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1866,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0950",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 956,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3624647716,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2835,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0956",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 971,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 2580631322,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 53,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u0971",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 996,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2584053333,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2322,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0996",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 999,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 210793573,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 951,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u0999",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1007,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2200968895,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1116,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1007",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1021,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3932398496,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1298,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1021",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1043,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 187621508,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1664,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1043",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1048,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1872532333,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2635,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1048",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1054,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1938572511,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1113,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1054",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1059,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1368833203,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1024,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1059",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1062,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3252301628,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1120,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1062",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1069,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2765510318,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2093,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1069",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1071,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 891517272,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 6,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1071",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1118,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 2219786717,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 1409,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1118",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1130,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 655650316,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2676,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1130",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1135,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1576950316,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 171,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1135",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1148,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4055418913,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1013,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1148",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1151,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3901739553,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2150,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1151",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1155,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2178892133,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1308,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1155",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1160,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4428767,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2949,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1160",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1161,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 2283177287,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1161",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1170,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3799885963,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2567,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1170",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1172,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2673170761,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 382,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1172",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1186,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 3749291037,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1186",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1188,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 2359968296,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1188",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1198,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "DECLINE",
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2469724537,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1834,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1198",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1226,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2588490516,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2360,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1226",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1266,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3512964433,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1061,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1266",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1276,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2542525098,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 37,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1276",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1284,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 3050417498,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 1434,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1284",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1313,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 224880474,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 430,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1313",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1317,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3955507166,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 573,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1317",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1335,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1269224724,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2920,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1335",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1343,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3424148008,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1369,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1343",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1349,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2992820183,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 964,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1349",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1362,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 3238010271,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1362",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1377,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4161600186,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1322,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1377",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1385,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1278882801,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2512,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1385",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1386,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 888905046,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 624,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1386",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1406,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 815604532,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1870,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1406",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1418,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4167334006,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1479,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1418",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1423,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 715185220,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1423",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1427,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 641736402,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2438,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1427",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1428,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1188770465,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1903,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1428",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1429,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1960712010,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 416,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1429",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1430,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1972507615,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1597,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1430",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1436,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 338081554,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 956,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1436",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1440,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "DECLINE",
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1466668177,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2510,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1440",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1445,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2843441371,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2162,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1445",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1450,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1903571528,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2331,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1450",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1464,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2597765234,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1026,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1464",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1466,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 918283612,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2702,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1466",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1476,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 793037150,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1476",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1482,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2609258439,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2961,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1482",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1492,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2560883645,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 642,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1492",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1501,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "DECLINE",
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1137673345,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1864,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1501",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1525,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2898359522,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 892,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1525",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1559,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1480748252,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2828,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1559",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1561,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "TIMEOUT"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 793593548,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1875,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1561",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1562,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 506065135,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1671,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1562",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1576,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "TIMEOUT"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1265610435,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2072,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1576",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1578,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "TIMEOUT"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 785757469,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1641,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1578",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1585,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 794857313,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1585",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1596,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 1865290805,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1596",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1632,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 777020020,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 1335,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1632",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1635,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1176640786,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 602,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1635",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 0,
+   "ordinal": 1638,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    500,
+    500
+   ],
+   "retryMs": [
+    0,
+    0
+   ],
+   "rngSeed": 1995613160,
+   "role": "sniper",
+   "sessionMs": 90000,
+   "startOffsetMs": 0,
+   "thinkMs": [
+    0,
+    0
+   ],
+   "username": "bench.u1638",
+   "workloadClass": "SNIPER_BOT"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1649,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 755339568,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 772,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1649",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1657,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1618099227,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1178,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1657",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1662,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3278910896,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 623,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1662",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1686,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 548562405,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2516,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1686",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1694,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 754754769,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 796,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1694",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1697,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1692671762,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1042,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1697",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1702,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1582077621,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 256,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1702",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1704,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3818259371,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2527,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1704",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1722,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2616755824,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2717,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1722",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1724,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 767030432,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1724",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1731,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1317524606,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2382,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1731",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1760,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 1060023555,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 904,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1760",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1761,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1889773031,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 940,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1761",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1794,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 177865109,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 579,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1794",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1810,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2857722612,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1191,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1810",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1823,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2019421738,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1379,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1823",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1828,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 2026343931,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 1188,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1828",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1829,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 4270477122,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2739,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1829",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1837,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 635097620,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2959,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1837",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1844,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 730804937,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 132,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1844",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1862,
+   "payThinkMs": [
+    0,
+    0
+   ],
+   "payments": [],
+   "refreshMs": [
+    1000,
+    2000
+   ],
+   "retryMs": [
+    300,
+    800
+   ],
+   "rngSeed": 3757090566,
+   "role": "hoarder",
+   "sessionMs": 30000,
+   "startOffsetMs": 146,
+   "thinkMs": [
+    200,
+    600
+   ],
+   "username": "bench.u1862",
+   "workloadClass": "HOARDER"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1877,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2401477242,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2835,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1877",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1878,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 885219127,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 344,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1878",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1884,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1213120613,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 565,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1884",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1885,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2929816866,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 687,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1885",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1886,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2689539183,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 869,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1886",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1898,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 507691878,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2128,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1898",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1900,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1978872338,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 783,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1900",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1904,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2078793177,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1863,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1904",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1921,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 281739232,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2909,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1921",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1928,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3225752349,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2598,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1928",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1943,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "TIMEOUT"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 3152672,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1090,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1943",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1961,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1622845406,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 925,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1961",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 250,
+   "ordinal": 1964,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1476530471,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 1363,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1964",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 100,
+   "ordinal": 1981,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2634766863,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2030,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1981",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1989,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 2561278173,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 888,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1989",
+   "workloadClass": "HUMAN"
+  },
+  {
+   "latencyMs": 20,
+   "ordinal": 1998,
+   "payThinkMs": [
+    2000,
+    5000
+   ],
+   "payments": [
+    "SUCCESS"
+   ],
+   "refreshMs": [
+    3000,
+    6000
+   ],
+   "retryMs": [
+    1000,
+    2000
+   ],
+   "rngSeed": 1459905232,
+   "role": "human",
+   "sessionMs": 60000,
+   "startOffsetMs": 2830,
+   "thinkMs": [
+    500,
+    1500
+   ],
+   "username": "bench.u1998",
+   "workloadClass": "HUMAN"
+  }
+ ],
+ "scenario": "opening-drop",
+ "seatCount": 500,
+ "seatsPerHold": 1,
+ "seed": "opening-drop-smoke"
+}
