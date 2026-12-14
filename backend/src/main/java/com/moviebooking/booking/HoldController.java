@@ -39,7 +39,7 @@ public class HoldController {
     @ResponseStatus(HttpStatus.CREATED)
     public HoldResult createHold(@AuthenticationPrincipal AuthenticatedUser customer,
             @PathVariable long showtimeId, @RequestBody CreateHoldRequest request) {
-        return holdService.createHold(customer, showtimeId, request.seatIds());
+        return holdService.createHold(customer, showtimeId, request.seatIds(), request.admissionId());
     }
 
     @GetMapping("/holds/{holdId}")
@@ -53,7 +53,10 @@ public class HoldController {
         holdService.releaseHold(customer, holdId);
     }
 
-    /** Size and duplicate rules are enforced by {@link HoldService} so they hold for every caller. */
-    public record CreateHoldRequest(List<Long> seatIds) {
+    /**
+     * Size and duplicate rules are enforced by {@link HoldService} so they hold for every caller.
+     * {@code admissionId} is required on protected sales and refused elsewhere.
+     */
+    public record CreateHoldRequest(List<Long> seatIds, UUID admissionId) {
     }
 }

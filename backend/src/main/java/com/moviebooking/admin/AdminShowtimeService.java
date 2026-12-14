@@ -1,10 +1,13 @@
 package com.moviebooking.admin;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
+import com.moviebooking.admission.AdmissionService.QueueView;
+import com.moviebooking.booking.ProtectedSaleService;
 import com.moviebooking.booking.ShowtimeCancellationService;
 import com.moviebooking.config.ApiException;
 import com.moviebooking.config.ResourceNotFoundException;
@@ -18,18 +21,21 @@ import com.moviebooking.theater.Showtime;
 import com.moviebooking.theater.TheaterService;
 
 /**
- * Theater-scoped admin actions. Owns no tables; theater creates showtimes and booking cancels
- * them, because only booking may inspect holds, payments and seat ownership.
+ * Theater-scoped admin actions. Owns no tables; theater creates showtimes, and booking cancels
+ * and protects them, because only booking may inspect holds, payments and seat ownership.
  */
 @Service
 public class AdminShowtimeService {
 
     private final TheaterService theaterService;
     private final ShowtimeCancellationService cancellation;
+    private final ProtectedSaleService protectedSales;
 
-    public AdminShowtimeService(TheaterService theaterService, ShowtimeCancellationService cancellation) {
+    public AdminShowtimeService(TheaterService theaterService, ShowtimeCancellationService cancellation,
+            ProtectedSaleService protectedSales) {
         this.theaterService = theaterService;
         this.cancellation = cancellation;
+        this.protectedSales = protectedSales;
     }
 
     /**
@@ -54,11 +60,25 @@ public class AdminShowtimeService {
      * Assignment is checked before the cancelling transaction so a foreign theater is never locked.
      */
     public CancelledShowtime cancelShowtime(AuthenticatedUser admin, long showtimeId) {
+        requireAssignedShowtime(admin, showtimeId);
+        return cancellation.cancel(showtimeId);
+    }
+
+    /** Same scoping as cancellation: 404 for an unknown showtime, 403 for another theater's. */
+    public QueueView protectShowtime(AuthenticatedUser admin, long showtimeId, ProtectShowtimeRequest request) {
+        List<String> invalid = request.invalidFields();
+        if (!invalid.isEmpty()) {
+            throw ApiException.badRequest("INVALID_REQUEST", "Missing or invalid fields", Map.of("fields", invalid));
+        }
+        requireAssignedShowtime(admin, showtimeId);
+        return protectedSales.protect(showtimeId, request.opensAt(), Duration.ofSeconds(request.openingWindowSeconds()));
+    }
+
+    private void requireAssignedShowtime(AuthenticatedUser admin, long showtimeId) {
         Showtime showtime = theaterService.getShowtime(showtimeId);
         long theaterId = theaterService.findScreen(showtime.getScreenId())
                 .orElseThrow(ResourceNotFoundException::new)
                 .getTheaterId();
         AccessPolicy.requireAssignedTheater(admin, theaterId);
-        return cancellation.cancel(showtimeId);
     }
 }

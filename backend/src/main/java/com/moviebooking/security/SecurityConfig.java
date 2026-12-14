@@ -54,11 +54,13 @@ public class SecurityConfig {
                         // Browsing is anonymous (docs/architecture.md §8.1). These patterns match single
                         // path segments only, so nothing below /api/showtimes/{id}/seats is opened.
                         .requestMatchers(HttpMethod.GET, "/api/cities", "/api/movies", "/api/languages", "/api/showtimes",
-                                "/api/showtimes/*", "/api/showtimes/*/seats").permitAll()
+                                "/api/showtimes/*", "/api/showtimes/*/seats", "/api/showtimes/*/queue").permitAll()
                         .requestMatchers("/api/admin/**").hasRole(Role.THEATER_ADMIN.name())
-                        .requestMatchers(HttpMethod.POST, "/api/showtimes/*/holds").hasRole(Role.CUSTOMER.name())
+                        .requestMatchers(HttpMethod.POST, "/api/showtimes/*/holds", "/api/showtimes/*/queue")
+                        .hasRole(Role.CUSTOMER.name())
+                        .requestMatchers(HttpMethod.GET, "/api/showtimes/*/queue/me").hasRole(Role.CUSTOMER.name())
                         .requestMatchers("/api/holds/**", "/api/payments/**", "/api/bookings/**",
-                                "/api/notifications/**")
+                                "/api/notifications/**", "/api/admissions/**")
                         .hasRole(Role.CUSTOMER.name())
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().denyAll());

@@ -33,6 +33,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.moviebooking.admission.AdmissionQueueRepository;
+import com.moviebooking.admission.QueueEntryRepository;
 import com.moviebooking.booking.BookingRepository;
 import com.moviebooking.booking.BookingSeatRepository;
 import com.moviebooking.booking.NotificationInboxRepository;
@@ -66,7 +68,7 @@ import com.moviebooking.theater.TheaterRepository;
 @MockitoBean(types = { BookingRepository.class, BookingSeatRepository.class, NotificationInboxRepository.class,
         OutboxEventRepository.class,
         MovieRepository.class, LanguageRepository.class, CatalogQueryRepository.class, CityRepository.class,
-        ScreenRepository.class, TheaterRepository.class })
+        ScreenRepository.class, TheaterRepository.class, AdmissionQueueRepository.class, QueueEntryRepository.class })
 class ApplicationContextWithoutDatabaseTest {
 
     private static final String PASSWORD = "test-only-password";

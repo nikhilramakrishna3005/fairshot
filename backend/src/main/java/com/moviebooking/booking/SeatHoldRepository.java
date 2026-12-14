@@ -10,6 +10,8 @@ import org.springframework.data.repository.query.Param;
 
 public interface SeatHoldRepository extends JpaRepository<SeatHold, UUID> {
 
+    boolean existsByShowtimeId(long showtimeId);
+
     /** The partial unique index guarantees at most one ACTIVE hold per customer and showtime. */
     @Query(value = """
             SELECT * FROM seat_hold

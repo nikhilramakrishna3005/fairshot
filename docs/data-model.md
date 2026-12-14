@@ -1,7 +1,7 @@
 # Data Model
 
 > **Status: IMPLEMENTED.** This document describes the schema created by the committed Flyway
-> migrations `V1`–`V13` in `backend/src/main/resources/db/migration/`. It was written from those
+> migrations `V1`–`V15` in `backend/src/main/resources/db/migration/`. It was written from those
 > files; if they disagree, the migrations are authoritative. Hibernate runs with
 > `ddl-auto: validate`, so the JPA entities must match this schema at startup.
 
@@ -20,6 +20,8 @@
 | `V11__e2e_test_users.sql` | Playwright-only customers `e2e.alice` and `e2e.bob` (BCrypt hashes); Alice and Bob are unchanged |
 | `V12__outbox_relay_and_notification_inbox.sql` | Outbox claim/retry columns (`claimed_until`, `next_attempt_at`, `attempt_count`, `last_error`); `notification_inbox` keyed by `event_id` |
 | `V13__outbox_claim_token.sql` | `outbox_event.claim_token` so ack and failure apply only while that claim still owns the row |
+| `V14__admission_queue.sql` | `admission_queue` (one per showtime) and `queue_entry` (one per customer per queue), plus `queue_entry_arrival_seq` |
+| `V15__protected_hold_admission_link.sql` | `seat_hold.queue_entry_id`, unique, composite foreign key to `queue_entry`. NULL on a first-come-first-served hold |
 
 ## Entity-relationship diagram
 
@@ -214,6 +216,13 @@ Testcontainers PostgreSQL 16).
 | A held seat references a hold of the same showtime | `show_seat_hold_fk (hold_id, showtime_id) → seat_hold` |
 | Scheduled showtimes on a screen never overlap | `showtime_no_overlap_ex EXCLUDE USING gist (screen_id WITH =, tstzrange(starts_at, ends_at) WITH &&) WHERE status = 'SCHEDULED'` |
 | Only theater admins can be assigned to theaters | `theater_admin_assignment_user_fk (user_id, user_role) → app_user (id, role)` with `user_role = 'THEATER_ADMIN'` |
+| One queue per showtime | `admission_queue_showtime_uk UNIQUE (showtime_id)` |
+| One entry per customer per queue, ever | `queue_entry_customer_uk UNIQUE (queue_id, customer_id)` |
+| One rank and one admission id per entry | `queue_entry_rank_uk`, `queue_entry_admission_uk` |
+| A queue entry belongs to its queue's showtime | `queue_entry_queue_fk (queue_id, showtime_id) → admission_queue` |
+| An entry's columns match its status | `queue_entry_shape_ck` |
+| A draw is recorded only after the opening window | `admission_queue_drawn_ck` |
+| One hold per admission, for the same customer and showtime | `seat_hold_queue_entry_uk` and `seat_hold_queue_entry_fk (queue_entry_id, customer_id, showtime_id) → queue_entry` |
 
 Timestamps have no database defaults. The application sets them from the injected UTC `Clock`
 (`docs/architecture.md` §7). The one default in V9 (`city.time_zone`) backfills existing rows

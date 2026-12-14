@@ -5,8 +5,11 @@
   pull request is merged.
 - **Date:** 2026-12-14
 - **Deciders:** human engineering owner
-- **Implementation note:** not implemented. No queue tables, admission code or k6 scripts exist
-  yet. ADR 0001 (Redis deferred) remains in force.
+- **Implementation note (Task 05, 2026-12-14):** queue and admission tables exist
+  (`V14__admission_queue.sql`, `V15__protected_hold_admission_link.sql`) and the admission
+  package issues admissions in PostgreSQL. Offer tables do not exist. k6 scripts exist for the
+  FCFS baseline (Task 04); no FairShot workload has been run. ADR 0001 (Redis deferred) remains
+  in force.
 
 ## Context
 

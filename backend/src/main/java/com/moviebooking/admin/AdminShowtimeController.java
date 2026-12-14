@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.moviebooking.admission.AdmissionService.QueueView;
 import com.moviebooking.security.AuthenticatedUser;
 import com.moviebooking.theater.CancelledShowtime;
 import com.moviebooking.theater.CreatedShowtime;
@@ -36,5 +37,12 @@ public class AdminShowtimeController {
     public CancelledShowtime cancelShowtime(@AuthenticationPrincipal AuthenticatedUser admin,
             @PathVariable long showtimeId) {
         return adminShowtimeService.cancelShowtime(admin, showtimeId);
+    }
+
+    @PostMapping("/showtimes/{showtimeId}/admission-queue")
+    @ResponseStatus(HttpStatus.CREATED)
+    public QueueView protectShowtime(@AuthenticationPrincipal AuthenticatedUser admin, @PathVariable long showtimeId,
+            @RequestBody ProtectShowtimeRequest request) {
+        return adminShowtimeService.protectShowtime(admin, showtimeId, request);
     }
 }

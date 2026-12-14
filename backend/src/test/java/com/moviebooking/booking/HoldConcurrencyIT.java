@@ -90,7 +90,7 @@ class HoldConcurrencyIT {
         List<AuthenticatedUser> customers = db.createCustomers(40);
 
         List<Outcome> outcomes = runTogether(customers.stream()
-                .<Callable<HoldResult>>map(customer -> () -> holdService.createHold(customer, showtime, List.of(seat)))
+                .<Callable<HoldResult>>map(customer -> () -> holdService.createHold(customer, showtime, List.of(seat), null))
                 .toList());
 
         List<HoldResult> winners = successes(outcomes);
@@ -109,8 +109,8 @@ class HoldConcurrencyIT {
             long seat = db.seatIds(showtime, 1).getFirst();
 
             List<Outcome> outcomes = runTogether(List.of(
-                    () -> holdService.createHold(alice, showtime, List.of(seat)),
-                    () -> holdService.createHold(bob, showtime, List.of(seat))));
+                    () -> holdService.createHold(alice, showtime, List.of(seat), null),
+                    () -> holdService.createHold(bob, showtime, List.of(seat), null)));
 
             List<HoldResult> winners = successes(outcomes);
             assertThat(winners).as("showtime %d", showtime).hasSize(1);
@@ -134,7 +134,7 @@ class HoldConcurrencyIT {
             Collections.shuffle(seats, random);
             List<Long> request = List.copyOf(seats.subList(0, 2 + random.nextInt(3)));
             requests.add(request);
-            tasks.add(() -> holdService.createHold(customer, showtime, request));
+            tasks.add(() -> holdService.createHold(customer, showtime, request, null));
         }
 
         List<Outcome> outcomes = runTogether(tasks);
@@ -166,8 +166,8 @@ class HoldConcurrencyIT {
             List<Long> seats = db.seatIds(showtime, 2);
 
             List<Outcome> outcomes = runTogether(List.of(
-                    () -> holdService.createHold(alice, showtime, List.of(seats.get(0))),
-                    () -> holdService.createHold(alice, showtime, List.of(seats.get(1)))));
+                    () -> holdService.createHold(alice, showtime, List.of(seats.get(0)), null),
+                    () -> holdService.createHold(alice, showtime, List.of(seats.get(1)), null)));
 
             assertThat(successes(outcomes)).as("showtime %d", showtime).hasSize(1);
             Outcome loser = outcomes.stream().filter(o -> o.error() != null).findFirst().orElseThrow();
@@ -215,7 +215,7 @@ class HoldConcurrencyIT {
             executor.shutdownNow();
         }
 
-        assertThat(holdService.createHold(db.principal("alice"), showtime, seats).seatIds())
+        assertThat(holdService.createHold(db.principal("alice"), showtime, seats, null).seatIds())
                 .as("the seats are holdable once the other transaction ends")
                 .containsExactlyElementsOf(seats);
     }

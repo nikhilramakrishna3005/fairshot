@@ -340,7 +340,7 @@ class OutboxDeliveryIT {
     private UUID hold(RequestPostProcessor user, Long... seatIds) throws Exception {
         String body = mockMvc.perform(post("/api/showtimes/{id}/holds", showtime).with(user)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new HoldController.CreateHoldRequest(List.of(seatIds)))))
+                        .content(objectMapper.writeValueAsString(new HoldController.CreateHoldRequest(List.of(seatIds), null))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         try {

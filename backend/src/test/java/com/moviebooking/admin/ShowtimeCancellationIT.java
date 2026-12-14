@@ -171,7 +171,7 @@ class ShowtimeCancellationIT {
 
     @Test
     void expiredHoldIsSweptAndDoesNotBlockCancellation() throws Exception {
-        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0))).holdId();
+        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0)), null).holdId();
         clock.advance(TTL);
 
         cancel(starlightShow, DALLAS_ADMIN)
@@ -185,7 +185,7 @@ class ShowtimeCancellationIT {
 
     @Test
     void activeHoldBlocksCancellationAndLeavesTheHold() throws Exception {
-        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0), seats.get(1))).holdId();
+        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0), seats.get(1)), null).holdId();
 
         cancel(starlightShow, DALLAS_ADMIN)
                 .andExpect(status().isConflict())
@@ -199,7 +199,7 @@ class ShowtimeCancellationIT {
 
     @Test
     void confirmedBookingBlocksCancellationAndIsNotDeleted() throws Exception {
-        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0))).holdId();
+        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0)), null).holdId();
         PaymentOutcome booked = checkoutService.pay(alice, holdId, "cancel-booked", PaymentScenario.SUCCESS);
         UUID bookingId = booked.booking().bookingId();
 
@@ -227,7 +227,7 @@ class ShowtimeCancellationIT {
             return invocation.callRealMethod();
         }).when(provider).charge(anyString(), any(), any());
 
-        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0))).holdId();
+        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0)), null).holdId();
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
             Future<PaymentOutcome> inFlight = executor.submit(
@@ -273,7 +273,7 @@ class ShowtimeCancellationIT {
     void cancelRacingAHoldLeavesEitherAHoldOnAScheduledShowOrACancelledShowWithNoHold() throws Exception {
         List<Outcome<Object>> outcomes = runTogether(List.of(
                 () -> adminShowtimeService.cancelShowtime(dallasAdmin, starlightShow),
-                () -> holdService.createHold(alice, starlightShow, List.of(seats.get(0)))));
+                () -> holdService.createHold(alice, starlightShow, List.of(seats.get(0)), null)));
 
         Outcome<Object> cancel = outcomes.get(0);
         Outcome<Object> hold = outcomes.get(1);
@@ -297,7 +297,7 @@ class ShowtimeCancellationIT {
 
     @Test
     void cancelRacingAPaymentNeverCancelsASoldShowAndNeverVoidsACapture() throws Exception {
-        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0))).holdId();
+        UUID holdId = holdService.createHold(alice, starlightShow, List.of(seats.get(0)), null).holdId();
         List<Outcome<Object>> outcomes = runTogether(List.of(
                 () -> adminShowtimeService.cancelShowtime(dallasAdmin, starlightShow),
                 () -> checkoutService.pay(alice, holdId, "cancel-race-pay", PaymentScenario.SUCCESS)));
@@ -323,7 +323,7 @@ class ShowtimeCancellationIT {
 
     private void holdServiceCreateClosed() {
         try {
-            holdService.createHold(alice, starlightShow, List.of(seats.get(0)));
+            holdService.createHold(alice, starlightShow, List.of(seats.get(0)), null);
             throw new AssertionError("hold on a cancelled showtime should fail");
         } catch (ApiException ex) {
             assertThat(ex.code()).isEqualTo("SHOWTIME_CLOSED");

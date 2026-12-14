@@ -20,11 +20,13 @@ public final class ShowtimeFixtures {
         this.jdbc = jdbc;
     }
 
-    /** Removes every non-seed showtime with its inventory and holds; deletes follow the foreign keys. */
+    /** Removes every non-seed showtime with its inventory, holds and queue; deletes follow the foreign keys. */
     public void deleteNonSeedShowtimes() {
         String nonSeed = "SELECT id FROM showtime WHERE created_at <> ?";
         jdbc.update("DELETE FROM show_seat WHERE showtime_id IN (" + nonSeed + ")", SEED_CREATED_AT);
         jdbc.update("DELETE FROM seat_hold WHERE showtime_id IN (" + nonSeed + ")", SEED_CREATED_AT);
+        jdbc.update("DELETE FROM queue_entry WHERE showtime_id IN (" + nonSeed + ")", SEED_CREATED_AT);
+        jdbc.update("DELETE FROM admission_queue WHERE showtime_id IN (" + nonSeed + ")", SEED_CREATED_AT);
         jdbc.update("DELETE FROM showtime WHERE created_at <> ?", SEED_CREATED_AT);
     }
 

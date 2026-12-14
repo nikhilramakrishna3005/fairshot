@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.moviebooking.admission.AdmissionService;
 import com.moviebooking.config.ApiException;
 import com.moviebooking.payment.PaymentAttemptService;
 import com.moviebooking.theater.CancelledShowtime;
@@ -38,16 +39,18 @@ public class ShowtimeCancellationService {
     private final SeatHoldRepository holds;
     private final ShowSeatRepository showSeats;
     private final PaymentAttemptService payments;
+    private final AdmissionService admissions;
     private final Clock clock;
     private final String lockTimeout;
 
     public ShowtimeCancellationService(TheaterService theaterService, SeatHoldRepository holds,
-            ShowSeatRepository showSeats, PaymentAttemptService payments, Clock clock,
+            ShowSeatRepository showSeats, PaymentAttemptService payments, AdmissionService admissions, Clock clock,
             @Value("${booking.lock-timeout}") Duration lockTimeout) {
         this.theaterService = theaterService;
         this.holds = holds;
         this.showSeats = showSeats;
         this.payments = payments;
+        this.admissions = admissions;
         this.clock = clock;
         this.lockTimeout = lockTimeout.toMillis() + "ms";
     }
@@ -60,6 +63,12 @@ public class ShowtimeCancellationService {
         Showtime showtime = theaterService.lockShowtime(showtimeId);
         if (showtime.getStatus() == ShowtimeStatus.CANCELLED) {
             return theaterService.cancelledView(showtime);
+        }
+        // Fail closed until cancellation can close the queue and its admissions (fairness model
+        // §6.6, conflict C4); the existing path would also reset protected seats to AVAILABLE.
+        if (admissions.isProtected(showtimeId)) {
+            throw ApiException.conflict("PROTECTED_SHOWTIME_CANCELLATION_NOT_SUPPORTED",
+                    "Protected sales cannot be cancelled yet", Map.of("showtimeId", showtimeId));
         }
 
         List<SeatHold> lockedHolds = holds.lockAllForShowtime(showtimeId);
