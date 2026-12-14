@@ -104,7 +104,7 @@ Planned for a seven-day MVP ([`docs/fairshot-implementation-plan.md`](docs/fairs
 | Randomized admission queue (one per showtime, one entry per customer, draw plus arrival order) | Mandatory |
 | Admission-gated holds; admission consumed in the hold transaction | Mandatory |
 | Protected release (`RELEASED` seat state) | Mandatory |
-| Exclusive, expiring offers of released seats (`OFFERED` seat state) | Mandatory |
+| Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory |
 | Correctness tests for every new rule and lock-order conflict | Mandatory |
 | Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory |
 | Minimal queue and offer UI | Optional |
@@ -171,9 +171,8 @@ flowchart LR
 **Inherited test results on this repository** (2026-12-14, Linux cloud VM, JDK 21, before any
 FairShot code): backend unit tests **66/66 passed**, backend integration tests (Testcontainers
 PostgreSQL 16) **186/186 passed**, via `cd backend && ./mvnw -B clean verify`; frontend unit
-tests **54/54 passed**, via `cd frontend && npm ci && npm test`. The 12 Playwright tests were last
-recorded passing in Cinéva on 2026-11-03 ([`docs/test-strategy.md`](docs/test-strategy.md)) and
-have not yet been rerun in this repository.
+tests **54/54 passed**, via `cd frontend && npm ci && npm test`; Playwright end-to-end tests
+(Chromium) **12/12 passed** against the Docker Compose stack, via `cd frontend && npx playwright test`.
 
 ### Running the inherited system locally
 
