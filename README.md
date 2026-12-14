@@ -168,8 +168,9 @@ flowchart LR
 |---|---|
 | Cinéva booking system | Implemented and tested (inherited) |
 | FairShot specification (fairness model, threat model, benchmark method, ADR 0004, plan) | Written (Task 02), under review |
+| Environment setup script, isolated benchmark stack, synthetic data, invariant checker | Implemented and tested (Task 03) |
 | Admission queue, protected release, offers | Not started |
-| Benchmarks | Not started; no results |
+| k6 workload simulator and benchmark runs | Not started; no results |
 
 **Inherited test results on this repository** (2026-12-14, Linux cloud VM, JDK 21, before any
 FairShot code): backend unit tests **66/66 passed**, backend integration tests (Testcontainers
@@ -180,7 +181,9 @@ tests **54/54 passed**, via `cd frontend && npm ci && npm test`; Playwright end-
 ### Running the inherited system locally
 
 **Prerequisites:** Docker with the Compose v2 plugin. Running tests on the host also needs
-JDK 21+ and Node 22.18+.
+JDK 21+ and Node 22.18+. On a fresh Ubuntu VM (for example a Cursor Cloud Agent),
+`scripts/setup-dev-env.sh` installs and verifies everything, including k6 and Playwright Chromium
+([`docs/benchmark-environment.md`](docs/benchmark-environment.md)).
 
 ```bash
 cp .env.example .env && docker compose up --build -d --wait
@@ -236,6 +239,7 @@ working rules for agents are in [`AGENTS.md`](AGENTS.md).
 | [`docs/fairness-model.md`](docs/fairness-model.md) | Approved decisions, queue and seat states, global lock order, unresolved lock-order conflicts |
 | [`docs/threat-model.md`](docs/threat-model.md) | Assets, actors, threats, and what FairShot does not protect against |
 | [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
+| [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data and the invariant checker |
 | [`docs/fairshot-implementation-plan.md`](docs/fairshot-implementation-plan.md) | Seven-day plan, acceptance criteria, dependencies and scope cuts |
 | [`docs/decisions/`](docs/decisions/) | ADRs 0001–0003 (Redis, Kafka, Solr deferred) and 0004 (PostgreSQL admission, k6) |
 | [`docs/architecture.md`](docs/architecture.md) | The implemented Cinéva system: locking, payment states, time, auth, outbox |
