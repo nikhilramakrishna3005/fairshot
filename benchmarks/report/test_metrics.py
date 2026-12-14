@@ -63,6 +63,18 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(self.result["bot_share_initial"], 0.0)
         self.assertEqual(self.result["bot_share_released"], 1.0)
 
+    def test_bot_share_denominators_are_explicit(self):
+        self.assertEqual(self.result["bot_share_all_bookings"], 0.5)
+
+    def test_contender_share_excludes_the_setup_cohort_from_the_denominator(self):
+        run = run_fixture()
+        run["plan"]["participants"][1]["role"] = "filler"
+        run["bookings"].append({"booking_id": "b3", "user_id": "102", "hold_id": "h-rel", "seat_id": "3",
+                                "created_ms": str(run["t0_ms"] + 25000), "from_released": "t"})
+        result = metrics.compute(run)
+        self.assertAlmostEqual(result["bot_share_released"], 0.5)
+        self.assertEqual(result["bot_share_released_contenders"], 1.0)
+
     def test_hoarded_seat_minutes_end_at_expiry_or_owner_change_whichever_is_first(self):
         # Expired hold: 0 to 15 s (taken over later, at 20 s). Released hold: 2 s to 8 s.
         self.assertAlmostEqual(self.result["hoarded_seat_minutes"], (15 + 6) / 60)

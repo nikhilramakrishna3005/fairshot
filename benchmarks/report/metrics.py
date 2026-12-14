@@ -153,8 +153,16 @@ def compute(run):
         "bookings_released_by_role": dict(released_by_role),
         "bookings_initial": initial_total,
         "bookings_released": released_total,
+        # Denominator: seats booked from the initial inventory only (not all 500 bookings).
         "bot_share_initial": rate(initial_by_role["sniper"], initial_total),
+        # Denominator: every seat booked from released inventory, including the setup cohort.
         "bot_share_released": rate(released_by_role["sniper"], released_total),
+        # Denominator: released seats booked by contenders, excluding the setup cohort (fillers).
+        "bot_share_released_contenders": rate(released_by_role["sniper"],
+                                              released_total - released_by_role["filler"]),
+        # Denominator: every booked seat.
+        "bot_share_all_bookings": rate(initial_by_role["sniper"] + released_by_role["sniper"],
+                                       initial_total + released_total),
         "hoarded_seat_minutes": hoarded_total,
         "hoarded_seat_minutes_by_role": dict(hoarded_by_role),
         "false_positive_penalties": None,
