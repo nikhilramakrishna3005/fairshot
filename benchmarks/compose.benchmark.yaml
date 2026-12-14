@@ -1,0 +1,12 @@
+# Overlay on ../docker-compose.yml for the isolated benchmark stack. Never use it directly: run
+# benchmarks/bench-env.sh, which always sets the separate project name (fairshot-bench), so the
+# benchmark gets its own containers, network and database volume, and the normal stack's demo
+# data cannot be touched.
+#
+# Only the settings below differ from the normal stack; application defaults are unchanged.
+services:
+  backend:
+    environment:
+      # Spring maps BOOKING_HOLD_TTL to booking.hold-ttl, and so on.
+      BOOKING_HOLD_TTL: ${BENCH_HOLD_TTL:?set BENCH_HOLD_TTL in benchmarks/bench.env}
+      BOOKING_PAYMENT_MIN_REMAINING: ${BENCH_PAYMENT_MIN_REMAINING:?set BENCH_PAYMENT_MIN_REMAINING in benchmarks/bench.env}
