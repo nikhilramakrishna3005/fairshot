@@ -125,12 +125,16 @@ Rules:
   first. Use a bounded `lock_timeout`. Do not mark a lock-order conflict as resolved without a
   concurrency test that proves it.
 - **Invariants:** an expired hold is never converted into a booking; admissions and offers are
-  consumed only in the transaction that creates the hold; on a protected showtime an admission
-  claims only seats whose stored status is `AVAILABLE` (never an expired `HELD`, `RELEASED` or
-  `OFFERED` seat).
-- **Approved MVP parameters** (`docs/fairness-model.md` §2.2) are configuration, not constants:
-  at most 10 outstanding admissions per showtime, admission TTL 120 s, offer TTL 60 s, one seat
-  per offer.
+  consumed only in the transaction that creates the hold; an entry never uses both an admission
+  and an offer; on a protected showtime an admission claims only a seat whose stored status is
+  `AVAILABLE` (never an expired `HELD`, `RELEASED` or `OFFERED` seat); `RELEASED` and `OFFERED`
+  seats are never publicly available.
+- **Approved MVP parameters** (`docs/fairness-model.md` §2.2–§2.3). Values are configuration,
+  not constants: outstanding admissions limited to `min(10, AVAILABLE seats)` counting those
+  already outstanding, admission TTL 120 s, offer TTL 60 s, allocator interval 1 s. Rules are
+  fixed: one seat per offer, one seat per hold on protected showtimes (unprotected showtimes keep
+  Cinéva's 10), no rejoining after forfeiture in the same drop, first admissions only after the
+  draw.
 - No dead code, commented-out code, or speculative abstractions "for later".
 - Comments explain non-obvious constraints and tradeoffs, not what the next line does.
 - Frontend: functional React components; keep API access in one client module; add stable

@@ -63,17 +63,22 @@ inherited tests pass.
 
 - The draw: one random permutation of opening-band ranks after the window closes; late-band
   ordering by arrival.
-- The allocator issues admissions in rank order: at most 10 outstanding per showtime
-  (configurable), 120-second TTL, lazy expiry; an expired admission forfeits the entry's place.
+- The allocator (scheduled, 1 s default interval, configurable) performs the draw, then issues
+  admissions in rank order: at most `min(10 − outstanding, AVAILABLE seats − outstanding)` new
+  admissions per run (cap configurable), 120-second TTL, lazy expiry; no admission before the
+  draw.
 - Hold creation on protected showtimes requires an admission, consumed in the same transaction,
-  and may claim only seats whose stored status is `AVAILABLE`.
+  takes exactly one seat, and may claim only a seat whose stored status is `AVAILABLE`.
+  Unprotected showtimes keep the 10-seat limit.
 
-**Acceptance:** a seeded draw is reproducible and is a permutation (unit test); late arrivals
-always rank after the opening band; a hold without a valid admission is refused; a failed hold
-does not consume the admission; concurrent holds with one admission produce exactly one hold
-(concurrency test); expired admissions are refused at the exact expiry instant and forfeit the
-entry; the outstanding-admission cap holds under concurrent allocator runs; an admitted customer
-cannot hold a seat whose hold expired (it is refused even with nobody waiting).
+**Acceptance:** a seeded draw is reproducible and is a permutation (unit test); no admission
+exists before the draw completes; late arrivals always rank after the opening band; a hold
+without a valid admission is refused; a protected hold of two or more seats is refused while an
+FCFS hold of up to 10 still succeeds; a failed hold does not consume the admission; concurrent
+holds with one admission produce exactly one hold (concurrency test); expired admissions are
+refused at the exact expiry instant; outstanding admissions never exceed `min(cap, AVAILABLE
+seats)` under concurrent allocator runs and holds; an admitted customer cannot hold a seat whose
+hold expired (refused even with nobody waiting); a forfeited customer cannot rejoin the drop.
 
 ### Day 3: Protected release and exclusive offers
 
@@ -82,15 +87,22 @@ cannot hold a seat whose hold expired (it is refused even with nobody waiting).
 - Release, expiry in checkout, and same-customer stale-hold expiry move seats to `RELEASED` on
   protected showtimes; lazy takeover disabled there.
 - Allocator: expire holds, make one-seat offers (60-second TTL) in rank order, pass expired
-  offers on (the previous entry forfeits), return seats to `AVAILABLE` when nobody is eligible.
+  offers on (a previously `OFFERED` entry forfeits; an `ADMITTED` entry forfeits only once its
+  admission has also expired), return seats to `AVAILABLE` when nobody is eligible.
+- Fallback offers to admitted entries that cannot obtain a seat, by original rank, until their
+  admission expires; using the admission or the offer ends the other in the same transaction
+  ([`fairness-model.md`](fairness-model.md) §5.7).
 - Offer acceptance: offer check, one-seat hold creation and entry update in one transaction.
 - No second turn: an entry whose hold is released or expires without a booking stays `CONSUMED`.
 
 **Acceptance:** an expired or released seat cannot be held directly by any admission (concurrency
 test with many admitted clients racing the offer owner); accepting an offer is atomic
-(fault-injection test rolls back all three changes); an expired offer passes to the next eligible
-entry and the previous entry is `FORFEITED`; an abandoned hold does not re-queue its entry; FCFS
-showtimes behave exactly as before.
+(fault-injection test rolls back all of its changes); an expired offer passes to the next
+eligible entry, the previously `OFFERED` entry is `FORFEITED`, and an `ADMITTED` entry with a live
+admission stays `ADMITTED` after its fallback offer expires; an admitted entry in a fixture with no
+`AVAILABLE` seat receives a fallback offer ahead of lower-ranked waiting entries; concurrent use
+of one entry's admission and offer yields exactly one hold; an abandoned hold does not re-queue
+its entry; FCFS showtimes behave exactly as before.
 
 ### Day 4: Payments, cancellation and lock order
 
@@ -99,7 +111,8 @@ showtimes behave exactly as before.
 - Cancellation of a protected showtime is rejected while live admissions, live offers or any
   existing blocker (bookings, in-flight payments, live holds) remain; otherwise it closes the
   queue and resets the new seat states ([`fairness-model.md`](fairness-model.md) §6.6).
-- Seat map, admin schedule and catalog readers handle every state.
+- Seat map, admin schedule and catalog readers handle every state; `RELEASED`, `OFFERED` and
+  expired `HELD` seats on protected showtimes are never shown as available.
 - Resolve and test each conflict in [`fairness-model.md`](fairness-model.md) §7.3.
 
 **Acceptance:** latch-driven races of allocator against offer acceptance, release, checkout
@@ -110,7 +123,8 @@ the table; any conflict without such a test stays unresolved, with a reason.
 ### Day 5: Benchmark harness
 
 - k6 scenarios for genuine users, bots and hoarders with controlled client-side delay buckets
-  (documented as not real network latency) and seeds.
+  (documented as not real network latency) and seeds; every hold requests exactly one seat under
+  both policies.
 - A reproducible, benchmark-only seed script under `benchmarks/` for synthetic accounts with
   BCrypt cost-4 hashes; no Flyway migration and no change to normal authentication.
 - SQL queries for every metric in [`benchmark-methodology.md`](benchmark-methodology.md) §3.
@@ -118,7 +132,8 @@ the table; any conflict without such a test stays unresolved, with a reason.
   `benchmarks/results/`.
 
 **Acceptance:** two runs with the same seed and configuration produce the same workload
-(same participants, schedule and payment outcomes); the seed script produces identical accounts
+(same participants, schedule and payment outcomes); the post-run check confirms one seat per
+hold under both policies; the seed script produces identical accounts
 for identical parameters and refuses to run without an explicit benchmark target; demo users and
 the application's password encoder are unchanged; correctness checks run automatically after
 every run.
@@ -171,5 +186,5 @@ If a mandatory item cannot be finished, it is reported as incomplete; it is not 
 | Lock-order conflicts (§7.3) cause deadlocks under load | Day 4 races before any benchmark; benchmarks report `SEATS_BUSY` counts. |
 | Allocator liveness gaps leave released seats idle | Correctness is unaffected; idle time is measured. |
 | BCrypt per request dominates benchmark latency | Benchmark-only users with cost-4 hashes (methodology §6.1); normal authentication unchanged. |
-| Remaining fairness ambiguities (fairness model §10, A1–A7) block Days 2–3 | Proposed defaults apply unless the owner decides otherwise before that day; each choice is recorded. |
+| A new fairness ambiguity is found during implementation | Stop and ask the owner; record the decision in the fairness model before coding it (all earlier ambiguities are decided, §10). |
 | Seven days is tight for mandatory scope | Cut list above; optional work starts only after Day 4 acceptance. |

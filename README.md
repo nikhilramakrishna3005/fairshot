@@ -48,8 +48,9 @@ FairShot keeps the correctness guarantees of a careful booking system and change
 2. **Randomized ranking within an opening window.** Everyone who joins during the window is
    ranked by a random draw after it closes, so joining in the first millisecond is no better than
    joining in the last. Later arrivals queue behind them in arrival order.
-3. **Time-limited, unpredictable admissions.** Customers are admitted in rank order. An admission
-   allows one hold and is consumed only when that hold succeeds, in the same database transaction.
+3. **Time-limited, unpredictable admissions.** After the draw, customers are admitted in rank
+   order, never more at once than 10 or the seats still available. An admission allows one
+   one-seat hold and is consumed only when that hold succeeds, in the same database transaction.
 4. **Protected release.** Seats that come back from an expired or released hold are not open to
    whoever asks first while eligible customers are still waiting.
 5. **Exclusive offers.** Released seats are offered to the next eligible customer for a limited
@@ -102,7 +103,7 @@ Planned for a seven-day MVP ([`docs/fairshot-implementation-plan.md`](docs/fairs
 | Capability | Priority |
 |---|---|
 | Randomized admission queue (one per showtime, one entry per customer, draw plus arrival order) | Mandatory |
-| Admission-gated holds; admission consumed in the hold transaction | Mandatory |
+| Admission-gated one-seat holds; admission consumed in the hold transaction (unprotected showtimes keep the 10-seat limit) | Mandatory |
 | Protected release (`RELEASED` seat state) | Mandatory |
 | Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory |
 | Correctness tests for every new rule and lock-order conflict | Mandatory |
@@ -139,7 +140,8 @@ flowchart LR
   never converted, and late captures are voided. There is no payment grace period, and scheduled
   payment reconciliation remains deferred.
 - **Showtimes without a queue** keep Cinéva's first-come-first-served behavior, which is the
-  benchmark baseline.
+  benchmark baseline. In benchmarks, both policies are driven with one seat per hold so they face
+  identical demand.
 
 ## Benchmark methodology
 
@@ -148,7 +150,8 @@ flowchart LR
 
 - FCFS and FairShot run on **identical synthetic workloads** generated with k6: genuine users,
   speed bots and hoarders, assigned to network-latency buckets.
-- **Five runs per configuration**, each with a recorded seed, on identical settings.
+- **Five runs per configuration**, each with a recorded seed, on identical settings, with the
+  same one-seat-per-hold limit for both policies.
 - **Fairness metrics:** booking success rate by latency bucket, genuine-user success rate, bot
   share of initial and released inventory, hoarded seat-minutes, and false-positive penalties if
   cooldowns are built.
@@ -230,7 +233,7 @@ working rules for agents are in [`AGENTS.md`](AGENTS.md).
 
 | Document | Contents |
 |---|---|
-| [`docs/fairness-model.md`](docs/fairness-model.md) | Approved decisions, queue and seat states, global lock order, open conflicts and questions |
+| [`docs/fairness-model.md`](docs/fairness-model.md) | Approved decisions, queue and seat states, global lock order, unresolved lock-order conflicts |
 | [`docs/threat-model.md`](docs/threat-model.md) | Assets, actors, threats, and what FairShot does not protect against |
 | [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
 | [`docs/fairshot-implementation-plan.md`](docs/fairshot-implementation-plan.md) | Seven-day plan, acceptance criteria, dependencies and scope cuts |

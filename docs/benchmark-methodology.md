@@ -25,12 +25,17 @@ Every comparison must hold these constant, and every published result must list 
 - **Identical synthetic workload** for both configurations: the same participant population,
   behaviors, latency buckets, arrival schedule and payment-outcome mix, generated from the
   same seed.
+- **Identical one-seat purchasing limit (D30).** FairShot allows one seat per hold on protected
+  showtimes. The FCFS application path still accepts up to 10 seats, so the benchmark workload
+  requests **exactly one seat per hold under both policies**, and the post-run checks (§3.3)
+  verify it. Without this, FCFS participants could take up to 10 seats per hold and the policies
+  would not face identical demand. The application's FCFS limit is not changed.
 - **Five repeated runs per configuration.** Each run's seed is recorded. Runs use seeds
   `s1…s5`, and run *i* of FCFS and run *i* of FairShot use the same seed `si`.
 - **Identical benchmark settings:** hardware and VM size, Docker Compose stack, PostgreSQL
   version and settings, JVM settings, connection-pool size, hold TTL, admission and offer TTLs,
-  `lock_timeout`, seats per showtime, BCrypt cost of synthetic accounts, k6 version and script
-  version (Git commit).
+  outstanding-admission cap, allocator interval, `lock_timeout`, seats per showtime, seats per
+  hold (1), BCrypt cost of synthetic accounts, k6 version and script version (Git commit).
 - **Fresh state per run:** the database is reset and the same fixtures are seeded before each
   run, so runs are independent.
 - **Reporting:** for each metric, the median and the minimum–maximum range over the five runs,
@@ -43,7 +48,7 @@ Every comparison must hold these constant, and every published result must list 
 
 | Metric | Definition | Expected direction for FairShot |
 |---|---|---|
-| **Booking success rate by network-latency bucket** | For each latency bucket (§4.2): participants in the bucket who obtained a confirmed booking, divided by participants in the bucket. | Similar across buckets. Under FCFS, success is expected to fall as latency rises. |
+| **Booking success rate by network-latency bucket** | For each latency bucket (simulated by controlled client-side delay, §4.2): participants in the bucket who obtained a confirmed booking, divided by participants in the bucket. | Similar across buckets. Under FCFS, success is expected to fall as latency rises. |
 | **Genuine-user success rate** | Genuine participants with a confirmed booking, divided by genuine participants. | Higher than FCFS when bots are present. |
 | **Bot share of initial inventory** | Seats from initial (`AVAILABLE`) inventory booked by bot accounts, divided by all seats booked from initial inventory. | Close to the bots' share of entries (one account per person). |
 | **Bot share of released inventory** | Seats booked from released inventory (through offers in FairShot; through lazy takeover of an expired hold in FCFS), booked by bot accounts, divided by all seats booked from released inventory. | Close to the bots' share of eligible waiting entries. |
@@ -73,6 +78,9 @@ A run that violates any of these is reported as a **failed run**, not averaged a
 | **Unresolved outcomes are listed** | Attempts still `PENDING` or `UNKNOWN` at the end of the run are counted and listed with their ledger status and amount, never counted as declined. Scheduled reconciliation is deferred, so the harness polls each unresolved attempt once after the load ends and reports both the before and after counts. |
 | **Expired holds never converted** | No booking whose hold had `expires_at <=` the booking's `created_at`. |
 | **Offer exclusivity** (FairShot) | No hold contains a seat that was offered to a different entry at the hold's creation time. |
+| **No bypass of reallocation** (FairShot) | No admission-created hold contains a seat that was `RELEASED`, `OFFERED` or an expired `HELD` seat when the hold was created. |
+| **Admission bound** (FairShot) | Outstanding admissions never exceeded `min(cap, AVAILABLE seats)`; any fallback offer to an admitted entry (fairness model §5.7) is counted and listed. |
+| **One seat per hold** (both policies) | Every hold created during the run contains exactly one seat (D30). A violation means the workload was not identical and the run is invalid. |
 
 ## 4. Workload
 
@@ -88,6 +96,7 @@ are recorded with the results.
 | Participants | 1,000 (900 genuine, 100 bots) |
 | Accounts per participant | 1 (primary experiment) |
 | Opening window | 60 s |
+| Seats per hold | 1, under both policies (D30) |
 | Hoarders | 10% of participants hold and never pay |
 | Payment outcomes | Mix of success, decline and timeout, from the run seed |
 
@@ -104,10 +113,10 @@ conditions.
 ### 4.3 Behaviors
 
 - **Genuine users** join once at a random time inside the opening window, wait for admission
-  or an offer, pick seats, and pay.
+  or an offer, pick one seat, and pay.
 - **Bots** join at the first instant, poll at a high fixed rate, retry on every conflict, and in
   FCFS poll the seat map to catch released seats.
-- **Hoarders** hold the maximum seats and let the hold expire.
+- **Hoarders** hold one seat (the limit under both policies) and let the hold expire.
 
 ## 5. Multiple-account experiment (separate)
 
@@ -166,4 +175,9 @@ extrapolation.
 - **Clock and TTLs.** Benchmarks run against the real UTC clock; tests use the mutable test
   clock. By default benchmarks use the approved TTLs (admission 120 s, offer 60 s) and Cinéva's
   8-minute hold TTL; any change is applied identically to both configurations and recorded.
+- **Allocator interval.** FairShot reallocates released seats on the allocator's schedule (1 s
+  by default), while FCFS releases them implicitly at hold expiry. The interval is recorded, and
+  idle time of released seats is part of the comparison, not hidden.
+- **One-seat limit.** Limiting FCFS to one seat per hold in the workload (D30) makes demand
+  identical but is not how Cinéva is normally used; results describe one-seat demand only.
 - **Synthetic bots** follow scripts; real operators adapt.
