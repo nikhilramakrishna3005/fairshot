@@ -1,10 +1,10 @@
 # FairShot benchmark methodology and metrics
 
 - **Status:** Methodology (Task 02, 2026-12-14). The benchmark environment, synthetic data and
-  correctness checker exist since Task 03 ([`benchmark-environment.md`](benchmark-environment.md));
-  the k6 workload simulator does not yet. **No benchmark has been run and no results exist.**
-  Results will be added to this repository with their seeds and raw data when measured; until
-  then, nothing here is a claim about FairShot's performance or fairness.
+  correctness checker exist since Task 03, and the k6 workload simulator, runner and report
+  generator since Task 04 ([`benchmark-environment.md`](benchmark-environment.md)). **Only FCFS
+  baseline results exist** ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)); FairShot is
+  not implemented, so nothing here is yet a claim about FairShot's performance or fairness.
 - **Related:** [`fairness-model.md`](fairness-model.md), [`threat-model.md`](threat-model.md),
   [ADR 0004](decisions/0004-postgresql-admission-and-k6-workloads.md).
 

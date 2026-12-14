@@ -33,7 +33,8 @@ Key documents:
 | `docs/fairness-model.md` | Approved fairness decisions, seat and queue states, global lock order, open conflicts |
 | `docs/threat-model.md` | What FairShot protects against and what it does not |
 | `docs/benchmark-methodology.md` | Fairness, performance and correctness metrics; how FCFS and FairShot are compared |
-| `docs/benchmark-environment.md` | Environment setup script, isolated benchmark stack, synthetic data, invariant checker |
+| `docs/benchmark-environment.md` | Environment setup script, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
+| `docs/fcfs-baseline-results.md` | Measured FCFS baseline results and limitations |
 | `docs/fairshot-implementation-plan.md` | Seven-day plan, acceptance criteria, dependencies, scope cuts |
 | `docs/decisions/` | Architecture Decision Records (ADRs 0001–0004) |
 | `docs/architecture.md`, `docs/data-model.md`, `docs/api.md`, `docs/test-strategy.md` | The implemented Cinéva system FairShot builds on |

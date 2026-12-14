@@ -172,8 +172,51 @@ payments listed separately, and each invariant group fails on deliberately broke
 booking is impossible while `booking_seat_showtime_seat_uk` exists, so that test drops the
 constraint in its throwaway database to prove the checker detects it independently.
 
-## 5. Not yet implemented
+## 5. Running experiments (Task 04)
 
-- The k6 workload simulator, metric queries and run orchestration (plan Day 5).
-- Queues, admissions, offers and anti-hoarding (plan Days 1–3).
-- Any benchmark run or result.
+```bash
+benchmarks/run-experiment.sh --scenario opening-drop --smoke     # ~200 participants, checks the harness
+benchmarks/run-experiment.sh --scenario opening-drop --runs 5    # seeds opening-drop-s1 ... -s5
+benchmarks/run-experiment.sh --scenario released-inventory --runs 5
+```
+
+Each run, without manual steps:
+
+1. `reset-run-state` clears holds, bookings, payments, the ledger and seat events.
+2. `seed.sh` verifies the seed data (a no-op when it matches).
+3. [`workload/generate_plan.py`](../benchmarks/workload/generate_plan.py) writes `plan.json` from the
+   run seed: every participant's role, start offset, session length, payment outcomes and a
+   per-participant seed for the client's think times and seat picks. Same seed, same plan.
+4. k6 runs [`k6/fcfs-client.js`](../benchmarks/k6/fcfs-client.js): one virtual user per
+   participant, starting relative to the drop time `t0` chosen in k6's `setup()`.
+5. After a 6-second settle (longer than the 5-second payment timeout), every `PENDING` or
+   `UNKNOWN` attempt is polled once as its owner; counts before and after are recorded.
+6. `check-invariants.sh` runs; a violation marks the run failed (it is still reported).
+7. Holds, bookings (with initial or released provenance), payments and seat events are exported
+   as CSV; k6's raw output is reduced to `requests.csv.gz`, `responses.csv`, `outcomes.csv` and
+   `drop.json`; `run.json` records the commit, seed, settings, versions and host.
+
+After the repetitions, [`report/generate_report.py`](../benchmarks/report/generate_report.py)
+writes `metrics.json` per run and `report.md` plus charts per scenario, using every run. Results
+live in `benchmarks/results/<date>-<commit>/<policy>-<scenario>/`. The runner refuses to start
+when harness or backend files have uncommitted changes, so every result names the code that
+produced it.
+
+**Scenarios** (participants want exactly one seat; seat maps are read anonymously; holds and
+payments use HTTP Basic):
+
+| Scenario | Who | When (after `t0`) | Behavior |
+|---|---|---|---|
+| `opening-drop` | 200 sniper bots | 0 s | No think time, immediate retries, seat map every 0.5 s when sold out, 90 s session |
+| | 1,600 humans | 0–3 s | 0.5–1.5 s think, 1–2 s retry wait, 3–6 s refresh when sold out, 60 s session; payments 90% approve, 5% decline then approve, 5% timeout |
+| | 200 hoarders | 0–1.5 s | Hold one seat, never pay, 30 s session |
+| `released-inventory` | 300 fillers (seeded subset of humans) + 200 hoarders | 0–3 s / 0–1 s | Fillers buy immediately; with the hoarders they exhaust all 500 seats. Hoarder holds expire after 15 s and are the released inventory |
+| | 200 sniper bots | 5 s | As above, 55 s session |
+| | 1,300 remaining humans | 5–35 s | As above, 30 s session |
+
+Python tests: `cd benchmarks/workload && ../.venv/bin/python -m unittest` and
+`cd benchmarks/report && ../.venv/bin/python -m unittest`.
+
+## 6. Not yet implemented
+
+- Queues, admissions, offers and anti-hoarding (plan Days 1–3), and therefore any FairShot run.
