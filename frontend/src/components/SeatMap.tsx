@@ -26,10 +26,35 @@ export function seatRows(seats: SeatMapEntry[]): Row[] {
 
 function seatClass(seat: SeatMapEntry, isSelected: boolean): string {
   if (isSelected) return 'bg-violet-500 border-violet-300 text-white shadow-glow';
-  if (seat.status !== 'AVAILABLE') return 'cursor-not-allowed border-white/5 bg-ink-700/70 text-mist-500/70';
+  // RELEASED / OFFERED: unavailable, visually distinct from a live HELD or BOOKED seat.
+  if (seat.status === 'RELEASED' || seat.status === 'OFFERED') {
+    return 'cursor-not-allowed border-warning-400/25 bg-ink-800/80 text-warning-400/50';
+  }
+  if (seat.status === 'BOOKED') {
+    return 'cursor-not-allowed border-white/5 bg-ink-700/90 text-mist-500/50';
+  }
+  if (seat.status === 'HELD') {
+    return 'cursor-not-allowed border-white/5 bg-ink-700/70 text-mist-500/70';
+  }
   return seat.category === 'PREMIUM'
     ? 'border-gold-300/45 bg-gold-300/8 text-gold-300/80 hover:bg-gold-300/20 hover:text-gold-300'
     : 'border-violet-400/35 bg-violet-400/6 text-violet-300/70 hover:bg-violet-400/20 hover:text-violet-300';
+}
+
+function seatAriaState(seat: SeatMapEntry, isSelected: boolean): string {
+  if (isSelected) return 'selected';
+  switch (seat.status) {
+    case 'AVAILABLE':
+      return 'available';
+    case 'BOOKED':
+      return 'booked';
+    case 'HELD':
+      return 'held';
+    case 'RELEASED':
+      return 'released';
+    case 'OFFERED':
+      return 'offered';
+  }
 }
 
 /**
@@ -76,7 +101,7 @@ export function SeatMap({ seats, selected, onToggle, disabled }: SeatMapProps) {
                 {row.seats.map((seat, colIndex) => {
                   const isSelected = selected.has(seat.seatId);
                   const unavailable = seat.status !== 'AVAILABLE';
-                  const state = isSelected ? 'selected' : unavailable ? (seat.status === 'BOOKED' ? 'booked' : 'held') : 'available';
+                  const state = seatAriaState(seat, isSelected);
                   return (
                     <span key={seat.seatId} className={`flex ${colIndex === aisleAfter ? 'ml-3 sm:ml-6' : ''}`}>
                       <button
@@ -129,7 +154,13 @@ export function SeatLegend({ prices }: { prices: Array<{ category: string; price
         <span className={`${swatch} border-violet-300 bg-violet-500`} aria-hidden /> Selected
       </li>
       <li className="flex items-center gap-2">
-        <span className={`${swatch} grid place-items-center border-white/5 bg-ink-700/70 text-[0.6rem] leading-none text-mist-500/70`} aria-hidden>×</span> Unavailable
+        <span className={`${swatch} grid place-items-center border-white/5 bg-ink-700/70 text-[0.6rem] leading-none text-mist-500/70`} aria-hidden>×</span> Held
+      </li>
+      <li className="flex items-center gap-2">
+        <span className={`${swatch} grid place-items-center border-white/5 bg-ink-700/90 text-[0.6rem] leading-none text-mist-500/50`} aria-hidden>×</span> Booked
+      </li>
+      <li className="flex items-center gap-2">
+        <span className={`${swatch} grid place-items-center border-warning-400/25 bg-ink-800/80 text-[0.6rem] leading-none text-warning-400/50`} aria-hidden>×</span> Released / offered
       </li>
     </ul>
   );

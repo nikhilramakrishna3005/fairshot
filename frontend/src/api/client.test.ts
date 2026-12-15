@@ -204,4 +204,157 @@ describe('api client', () => {
     assert.equal(calls[0]!.url, '/api/admin/showtimes/9/cancel');
     assert.equal(calls[0]!.init.method, 'POST');
   });
+
+  it('loads a protected queue and retries GET after a gateway error', async () => {
+    const body = {
+      showtimeId: 1081,
+      opensAt: '2026-11-02T12:00:00Z',
+      windowClosesAt: '2026-11-02T12:01:00Z',
+      drawCompleted: false,
+    };
+    const { calls, impl } = fakeFetch([
+      json(503, { code: 'HTTP_503', message: 'busy', details: null }),
+      json(200, body),
+    ]);
+    const api = createApiClient({ fetch: impl, getCredentials: () => null, sleep: noSleep });
+
+    assert.deepEqual(await api.queue(1081), body);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0]!.url, '/api/showtimes/1081/queue');
+  });
+
+  it('lets a missing queue 404 bubble so the caller can treat it as unprotected', async () => {
+    const { impl } = fakeFetch([json(404, { code: 'NOT_FOUND', message: 'Not found', details: null })]);
+    const api = createApiClient({ fetch: impl, getCredentials: () => null });
+
+    await assert.rejects(api.queue(99), { code: 'NOT_FOUND', status: 404 });
+  });
+
+  it('joins the queue without retrying and returns the entry ApiResponse', async () => {
+    const entry = {
+      showtimeId: 1081,
+      status: 'WAITING',
+      band: 'OPENING',
+      rank: null,
+      position: null,
+      joinedAt: '2026-11-02T12:00:00Z',
+      drawCompleted: false,
+      admission: null,
+    };
+    const { calls, impl } = fakeFetch([new TypeError('x'), json(201, entry)]);
+    const api = createApiClient({ fetch: impl, getCredentials: () => ({ username: 'alice', password: 'pw' }), sleep: noSleep });
+
+    await assert.rejects(api.joinQueue(1081), { code: 'NETWORK_ERROR' });
+    assert.equal(calls.length, 1);
+
+    const { calls: calls2, impl: impl2 } = fakeFetch([json(201, entry)]);
+    const api2 = createApiClient({ fetch: impl2, getCredentials: () => ({ username: 'alice', password: 'pw' }) });
+    const response = await api2.joinQueue(1081);
+    assert.equal(response.status, 201);
+    assert.equal(response.data.status, 'WAITING');
+    assert.equal(calls2[0]!.url, '/api/showtimes/1081/queue');
+    assert.equal(calls2[0]!.init.method, 'POST');
+    assert.equal(calls2[0]!.init.body, undefined);
+  });
+
+  it('loads own queue entry, admission and offer', async () => {
+    const entry = {
+      showtimeId: 1081,
+      status: 'ADMITTED',
+      band: 'OPENING',
+      rank: 3,
+      position: null,
+      joinedAt: '2026-11-02T12:00:04Z',
+      drawCompleted: true,
+      admission: { admissionId: 'a1', expiresAt: '2026-11-02T12:03:00Z' },
+    };
+    const admission = {
+      admissionId: 'a1',
+      showtimeId: 1081,
+      status: 'ADMITTED',
+      expiresAt: '2026-11-02T12:03:00Z',
+    };
+    const offerBody = {
+      showtimeId: 1081,
+      seatId: 261,
+      expiresAt: '2026-11-02T12:02:00Z',
+      entryStatus: 'OFFERED',
+    };
+    const { calls, impl } = fakeFetch([json(200, entry), json(200, admission), json(200, offerBody)]);
+    const api = createApiClient({ fetch: impl, getCredentials: () => ({ username: 'alice', password: 'pw' }) });
+
+    assert.deepEqual(await api.myQueueEntry(1081), entry);
+    assert.deepEqual(await api.admission('a1'), admission);
+    assert.deepEqual(await api.offer(1081), offerBody);
+    assert.deepEqual(calls.map((call) => call.url), [
+      '/api/showtimes/1081/queue/me',
+      '/api/admissions/a1',
+      '/api/showtimes/1081/offer',
+    ]);
+  });
+
+  it('accepts an offer without retrying and returns a hold', async () => {
+    const hold = { holdId: 'h1', showtimeId: 1081, seatIds: [261], status: 'ACTIVE', expiresAt: '2026-11-02T12:10:00Z' };
+    const { calls, impl } = fakeFetch([new TypeError('x')]);
+    const api = createApiClient({ fetch: impl, getCredentials: () => ({ username: 'alice', password: 'pw' }), sleep: noSleep });
+
+    await assert.rejects(api.acceptOffer(1081), { code: 'NETWORK_ERROR' });
+    assert.equal(calls.length, 1);
+
+    const { calls: calls2, impl: impl2 } = fakeFetch([json(201, hold)]);
+    const api2 = createApiClient({ fetch: impl2, getCredentials: () => ({ username: 'alice', password: 'pw' }) });
+    const response = await api2.acceptOffer(1081);
+    assert.equal(response.status, 201);
+    assert.equal(response.data.holdId, 'h1');
+    assert.equal(calls2[0]!.url, '/api/showtimes/1081/offer');
+    assert.equal(calls2[0]!.init.method, 'POST');
+  });
+
+  it('includes admissionId on createHold only when provided', async () => {
+    const hold = { holdId: 'h1', showtimeId: 1081, seatIds: [261], status: 'ACTIVE', expiresAt: '2026-11-02T12:10:00Z' };
+    const { calls, impl } = fakeFetch([json(201, hold), json(201, hold)]);
+    const api = createApiClient({ fetch: impl, getCredentials: () => ({ username: 'alice', password: 'pw' }) });
+
+    await api.createHold(1081, [261, 262]);
+    await api.createHold(1081, [261], 'a1');
+
+    assert.equal(calls[0]!.init.body, JSON.stringify({ seatIds: [261, 262] }));
+    assert.equal(calls[1]!.init.body, JSON.stringify({ seatIds: [261], admissionId: 'a1' }));
+  });
+
+  it('protects a showtime without retrying', async () => {
+    const queueBody = {
+      showtimeId: 1081,
+      opensAt: '2026-11-02T12:00:00Z',
+      windowClosesAt: '2026-11-02T12:01:00Z',
+      drawCompleted: false,
+    };
+    const { calls, impl } = fakeFetch([new TypeError('x')]);
+    const api = createApiClient({
+      fetch: impl,
+      getCredentials: () => ({ username: 'admin.dallas', password: 'pw' }),
+      sleep: noSleep,
+    });
+
+    await assert.rejects(
+      api.protectShowtime(1081, { opensAt: '2026-11-02T12:00:00Z', openingWindowSeconds: 60 }),
+      { code: 'NETWORK_ERROR' },
+    );
+    assert.equal(calls.length, 1);
+
+    const { calls: calls2, impl: impl2 } = fakeFetch([json(201, queueBody)]);
+    const api2 = createApiClient({ fetch: impl2, getCredentials: () => ({ username: 'admin.dallas', password: 'pw' }) });
+    const response = await api2.protectShowtime(1081, {
+      opensAt: '2026-11-02T12:00:00Z',
+      openingWindowSeconds: 60,
+    });
+    assert.equal(response.status, 201);
+    assert.deepEqual(response.data, queueBody);
+    assert.equal(calls2[0]!.url, '/api/admin/showtimes/1081/admission-queue');
+    assert.equal(calls2[0]!.init.method, 'POST');
+    assert.equal(
+      calls2[0]!.init.body,
+      JSON.stringify({ opensAt: '2026-11-02T12:00:00Z', openingWindowSeconds: 60 }),
+    );
+  });
 });
