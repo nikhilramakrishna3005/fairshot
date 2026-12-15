@@ -239,7 +239,8 @@ test.describe('FairShot protected sales', () => {
     }
     await expect(page.getByTestId('waiting-room')).toHaveAttribute('data-state', 'admitted', { timeout: 15_000 });
 
-    // Docker compose sets FAIRSHOT_ADMISSION_TTL≈25s; allocator forfeits after expiry.
+    // Requires the e2e Compose override (admission TTL 25s). Default stack keeps 120s.
+    //   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build -d --wait
     await expect(page.getByTestId('waiting-room')).toHaveAttribute('data-state', 'offer_or_admission_expired', {
       timeout: 45_000,
     });

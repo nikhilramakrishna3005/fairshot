@@ -218,7 +218,9 @@ describe('api client', () => {
     ]);
     const api = createApiClient({ fetch: impl, getCredentials: () => null, sleep: noSleep });
 
-    assert.deepEqual(await api.queue(1081), body);
+    const queueResponse = await api.queue(1081);
+    assert.equal(queueResponse.status, 200);
+    assert.deepEqual(queueResponse.data, body);
     assert.equal(calls.length, 2);
     assert.equal(calls[0]!.url, '/api/showtimes/1081/queue');
   });
@@ -283,9 +285,9 @@ describe('api client', () => {
     const { calls, impl } = fakeFetch([json(200, entry), json(200, admission), json(200, offerBody)]);
     const api = createApiClient({ fetch: impl, getCredentials: () => ({ username: 'alice', password: 'pw' }) });
 
-    assert.deepEqual(await api.myQueueEntry(1081), entry);
+    assert.deepEqual((await api.myQueueEntry(1081)).data, entry);
     assert.deepEqual(await api.admission('a1'), admission);
-    assert.deepEqual(await api.offer(1081), offerBody);
+    assert.deepEqual((await api.offer(1081)).data, offerBody);
     assert.deepEqual(calls.map((call) => call.url), [
       '/api/showtimes/1081/queue/me',
       '/api/admissions/a1',

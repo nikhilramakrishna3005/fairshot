@@ -188,15 +188,19 @@ export function createApiClient(options: ApiClientOptions) {
     seatMap: (showtimeId: number) => get<SeatMap>(`/api/showtimes/${showtimeId}/seats`),
     /**
      * Protected-sale queue summary. 404 means the showtime is unprotected (FCFS); callers treat
-     * that as null rather than an error. Retryable: GET is idempotent.
+     * that as null rather than an error. Retryable: GET is idempotent. Returns ApiResponse so
+     * callers can correct admission/offer countdowns with the Date header.
      */
-    queue: (showtimeId: number) => get<QueueView>(`/api/showtimes/${showtimeId}/queue`),
+    queue: (showtimeId: number) =>
+      request<QueueView>(`/api/showtimes/${showtimeId}/queue`, { retryable: true }),
     /** Not retried: a lost response may have created the entry. */
     joinQueue: (showtimeId: number) =>
       request<EntryView>(`/api/showtimes/${showtimeId}/queue`, { method: 'POST', retryable: false }),
-    myQueueEntry: (showtimeId: number) => get<EntryView>(`/api/showtimes/${showtimeId}/queue/me`),
+    myQueueEntry: (showtimeId: number) =>
+      request<EntryView>(`/api/showtimes/${showtimeId}/queue/me`, { retryable: true }),
     admission: (admissionId: string) => get<AdmissionView>(`/api/admissions/${admissionId}`),
-    offer: (showtimeId: number) => get<OfferView>(`/api/showtimes/${showtimeId}/offer`),
+    offer: (showtimeId: number) =>
+      request<OfferView>(`/api/showtimes/${showtimeId}/offer`, { retryable: true }),
     /** Not retried: accepting twice would race the same offer. Returns the created hold. */
     acceptOffer: (showtimeId: number) =>
       request<Hold>(`/api/showtimes/${showtimeId}/offer`, { method: 'POST', retryable: false }),

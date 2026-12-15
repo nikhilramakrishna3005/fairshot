@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ApiError, type ApiClient } from '../api/client.ts';
+import { ApiError, type ApiClient, type ApiResponse } from '../api/client.ts';
 import type { CurrentUser, EntryView, OfferView, QueueView } from '../api/types.ts';
 import {
   deriveQueueUiState,
@@ -36,13 +36,18 @@ export interface ProtectedSaleState {
   error: string | null;
 }
 
-async function readOptional<T>(load: () => Promise<T>): Promise<T | null> {
+async function readOptional<T>(load: () => Promise<ApiResponse<T>>): Promise<ApiResponse<T> | null> {
   try {
     return await load();
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
+}
+
+/** Same midpoint formula as hold countdowns in SeatsPage / CheckoutPage. */
+function skewFrom(serverDate: Date | null, sentAt: number, receivedAt: number): number {
+  return serverDate ? serverDate.getTime() + 500 - (sentAt + receivedAt) / 2 : 0;
 }
 
 /**
@@ -63,10 +68,16 @@ export function useProtectedSale({
   const [error, setError] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
   const [tabVisible, setTabVisible] = useState(isDocumentVisible);
+  const [skewMs, setSkewMs] = useState(0);
   const generation = useRef(0);
 
   const nowMs = useNow(1000, protectedSale === true);
-  const now = useMemo(() => new Date(nowMs), [nowMs]);
+  // Bake skew into `now` so remainingSeconds / deriveQueueUiState stay aligned with the server clock.
+  const now = useMemo(() => new Date(nowMs + skewMs), [nowMs, skewMs]);
+
+  const noteSkew = (response: ApiResponse<unknown>, sentAt: number, receivedAt: number) => {
+    if (response.serverDate) setSkewMs(skewFrom(response.serverDate, sentAt, receivedAt));
+  };
 
   const reload = useCallback(() => {
     const current = ++generation.current;
@@ -74,7 +85,9 @@ export function useProtectedSale({
     setProtectedSale(null);
     void (async () => {
       try {
+        const sentAt = Date.now();
         const nextQueue = await readOptional(() => api.queue(showtimeId));
+        const receivedAt = Date.now();
         if (current !== generation.current) return;
         if (nextQueue === null) {
           setQueue(null);
@@ -83,7 +96,8 @@ export function useProtectedSale({
           setProtectedSale(false);
           return;
         }
-        setQueue(nextQueue);
+        noteSkew(nextQueue, sentAt, receivedAt);
+        setQueue(nextQueue.data);
         setProtectedSale(true);
 
         const customer = user?.role === 'CUSTOMER' ? user : null;
@@ -92,13 +106,17 @@ export function useProtectedSale({
           setOffer(null);
           return;
         }
+        const entrySent = Date.now();
         const [nextEntry, nextOffer] = await Promise.all([
           readOptional(() => api.myQueueEntry(showtimeId)),
           readOptional(() => api.offer(showtimeId)),
         ]);
+        const entryReceived = Date.now();
         if (current !== generation.current) return;
-        setEntry(nextEntry);
-        setOffer(nextOffer);
+        if (nextEntry) noteSkew(nextEntry, entrySent, entryReceived);
+        else if (nextOffer) noteSkew(nextOffer, entrySent, entryReceived);
+        setEntry(nextEntry?.data ?? null);
+        setOffer(nextOffer?.data ?? null);
       } catch (caught) {
         if (current !== generation.current) return;
         setError(describeError(caught));
@@ -130,13 +148,17 @@ export function useProtectedSale({
     const tick = async () => {
       if (cancelled || !isDocumentVisible()) return;
       try {
+        const sentAt = Date.now();
         const [nextEntry, nextOffer] = await Promise.all([
           readOptional(() => api.myQueueEntry(showtimeId)),
           readOptional(() => api.offer(showtimeId)),
         ]);
+        const receivedAt = Date.now();
         if (cancelled) return;
-        setEntry(nextEntry);
-        setOffer(nextOffer);
+        if (nextEntry) noteSkew(nextEntry, sentAt, receivedAt);
+        else if (nextOffer) noteSkew(nextOffer, sentAt, receivedAt);
+        setEntry(nextEntry?.data ?? null);
+        setOffer(nextOffer?.data ?? null);
         setError(null);
       } catch (caught) {
         if (cancelled) return;
@@ -166,7 +188,9 @@ export function useProtectedSale({
     }
     setJoining(true);
     try {
+      const sentAt = Date.now();
       const response = await api.joinQueue(showtimeId);
+      noteSkew(response, sentAt, Date.now());
       setEntry(response.data);
       setOffer(null);
       return 'joined';
@@ -175,7 +199,9 @@ export function useProtectedSale({
         const again = await requestLogin();
         if (!again) return 'needLogin';
         try {
+          const sentAt = Date.now();
           const response = await api.joinQueue(showtimeId);
+          noteSkew(response, sentAt, Date.now());
           setEntry(response.data);
           setOffer(null);
           return 'joined';

@@ -1,0 +1,8 @@
+# Optional override for Playwright expiry paths. Does not change application.yml defaults.
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build
+services:
+  backend:
+    environment:
+      FAIRSHOT_ADMISSION_TTL: 25s
+      FAIRSHOT_OFFER_TTL: 20s
+      FAIRSHOT_ALLOCATOR_INTERVAL: 1s

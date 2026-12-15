@@ -30,11 +30,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
-      # Local demo / Playwright: shorter than application.yml defaults so expiry paths are observable.
-      # Spring relaxed binding for fairshot.admission.ttl / fairshot.offer.ttl / fairshot.allocator.interval.
-      FAIRSHOT_ADMISSION_TTL: ${FAIRSHOT_ADMISSION_TTL:-25s}
-      FAIRSHOT_OFFER_TTL: ${FAIRSHOT_OFFER_TTL:-20s}
-      FAIRSHOT_ALLOCATOR_INTERVAL: ${FAIRSHOT_ALLOCATOR_INTERVAL:-1s}
+      # TTLs come from application.yml (admission 120s, offer 60s, allocator 1s). For Playwright expiry
+      # paths only, start with the e2e override: docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build
     # No published port: the backend trusts X-Forwarded-* headers (server.forward-headers-strategy),
     # so it must only be reachable through the frontend proxy.
     expose:

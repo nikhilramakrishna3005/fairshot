@@ -73,15 +73,31 @@ function Panel({
       data-testid="waiting-room"
       data-state={kind}
       className="surface p-5"
-      role="status"
     >
       <p className="eyebrow flex items-center gap-2">
         {icon}
         Fair sale
       </p>
-      <h2 className="mt-2 font-display text-xl font-semibold text-mist-50">{title}</h2>
+      {/* Announce state changes, not the ticking countdown (HoldCountdown pattern). */}
+      <h2 className="mt-2 font-display text-xl font-semibold text-mist-50" aria-live="polite">
+        {title}
+      </h2>
       {children}
     </motion.div>
+  );
+}
+
+function Countdown({ testId, label, expiresAt, now }: { testId: string; label: string; expiresAt: string; now: Date }) {
+  const left = remainingSeconds(expiresAt, now);
+  const display = formatMmSs(left);
+  return (
+    <p
+      data-testid={testId}
+      className="mt-3 font-display text-3xl font-semibold tabular-nums text-mist-50"
+      aria-label={`${label} ${display}`}
+    >
+      {display}
+    </p>
   );
 }
 
@@ -105,7 +121,9 @@ export function WaitingRoom({
 
       {ui.kind === 'error' && (
         <Panel kind="error" title="Waiting room unavailable" icon={<ShieldCheck className="size-3.5 text-danger-400" aria-hidden />}>
-          <p className="mt-2 text-sm text-mist-400">{ui.message}</p>
+          <p className="mt-2 text-sm text-mist-400" role="alert">
+            {ui.message}
+          </p>
           {onRetry && (
             <Button size="sm" className="mt-4" onClick={onRetry} data-testid="waiting-room-retry">
               Try again
@@ -122,7 +140,11 @@ export function WaitingRoom({
             Join the waiting room when registration opens at <span className="text-mist-200">{opensLabel(ui.opensAt)}</span>.
           </p>
           <FairnessNote />
-          {error && <p className="mt-3 text-sm text-danger-400">{error}</p>}
+          {error && (
+            <p className="mt-3 text-sm text-danger-400" role="alert">
+              {error}
+            </p>
+          )}
         </Panel>
       )}
 
@@ -133,7 +155,11 @@ export function WaitingRoom({
             <span className="text-mist-200">{opensLabel(ui.windowClosesAt)}</span>.
           </p>
           <FairnessNote />
-          {error && <p className="mt-3 text-sm text-danger-400">{error}</p>}
+          {error && (
+            <p className="mt-3 text-sm text-danger-400" role="alert">
+              {error}
+            </p>
+          )}
           {onJoin && (
             <Button size="sm" className="mt-4" loading={joining} onClick={onJoin} data-testid="join-queue">
               Join queue
@@ -175,9 +201,7 @@ export function WaitingRoom({
       {ui.kind === 'admitted' && (
         <Panel kind="admitted" title="You are admitted — pick a seat" icon={<Ticket className="size-3.5 text-teal-500" aria-hidden />}>
           <p className="mt-2 text-sm text-mist-400">Choose one available seat before your admission expires.</p>
-          <p data-testid="admission-countdown" className="mt-3 font-display text-3xl font-semibold tabular-nums text-mist-50">
-            {formatMmSs(remainingSeconds(ui.expiresAt, now))}
-          </p>
+          <Countdown testId="admission-countdown" label="Admission expires in" expiresAt={ui.expiresAt} now={now} />
           <FairnessNote />
         </Panel>
       )}
@@ -187,10 +211,12 @@ export function WaitingRoom({
           <p className="mt-2 text-sm text-mist-400">
             A released seat is reserved for you alone. Accept before the offer expires.
           </p>
-          <p data-testid="offer-countdown" className="mt-3 font-display text-3xl font-semibold tabular-nums text-mist-50">
-            {formatMmSs(remainingSeconds(ui.expiresAt, now))}
-          </p>
-          {error && <p className="mt-3 text-sm text-danger-400">{error}</p>}
+          <Countdown testId="offer-countdown" label="Offer expires in" expiresAt={ui.expiresAt} now={now} />
+          {error && (
+            <p className="mt-3 text-sm text-danger-400" role="alert">
+              {error}
+            </p>
+          )}
           {onAcceptOffer && (
             <Button
               size="sm"
