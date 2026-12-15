@@ -96,8 +96,12 @@ export interface ShowtimeDetail {
   prices: PriceTier[];
 }
 
-/** Effective status: a hold past its expiry is already reported as AVAILABLE by the server. */
-export type SeatStatus = 'AVAILABLE' | 'HELD' | 'BOOKED';
+/**
+ * Effective seat status. On unprotected showtimes a hold past its expiry is reported as
+ * AVAILABLE. On protected sales the stored status is shown: RELEASED and OFFERED are never
+ * holdable until the allocator returns them to AVAILABLE.
+ */
+export type SeatStatus = 'AVAILABLE' | 'HELD' | 'BOOKED' | 'RELEASED' | 'OFFERED';
 
 export interface SeatMapEntry {
   seatId: number;
@@ -309,4 +313,57 @@ export interface NotificationPage {
   size: number;
   totalItems: number;
   totalPages: number;
+}
+
+/** Mirrors com.moviebooking.admission.EntryStatus. */
+export type EntryStatus = 'WAITING' | 'ADMITTED' | 'OFFERED' | 'CONSUMED' | 'FORFEITED' | 'CLOSED';
+
+/** Mirrors com.moviebooking.admission.EntryBand (JSON field {@code band}). */
+export type QueueBand = 'OPENING' | 'LATE';
+
+/** GET /api/showtimes/{id}/queue and POST /api/admin/showtimes/{id}/admission-queue. */
+export interface QueueView {
+  showtimeId: number;
+  opensAt: string;
+  windowClosesAt: string;
+  drawCompleted: boolean;
+}
+
+export interface AdmissionGrant {
+  admissionId: string;
+  expiresAt: string;
+}
+
+/** GET/POST queue entry body. {@code position} is null before the draw ranks the entry. */
+export interface EntryView {
+  showtimeId: number;
+  status: EntryStatus;
+  band: QueueBand;
+  rank: number | null;
+  position: number | null;
+  joinedAt: string;
+  drawCompleted: boolean;
+  admission: AdmissionGrant | null;
+}
+
+/** GET /api/admissions/{admissionId}. */
+export interface AdmissionView {
+  admissionId: string;
+  showtimeId: number;
+  status: EntryStatus;
+  expiresAt: string;
+}
+
+/** GET /api/showtimes/{id}/offer. */
+export interface OfferView {
+  showtimeId: number;
+  seatId: number;
+  expiresAt: string;
+  entryStatus: EntryStatus;
+}
+
+/** Body of POST /api/admin/showtimes/{id}/admission-queue. */
+export interface ProtectShowtimeRequest {
+  opensAt: string;
+  openingWindowSeconds: number;
 }

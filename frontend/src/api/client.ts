@@ -1,4 +1,5 @@
 import type {
+  AdmissionView,
   ApiErrorBody,
   BookingConfirmation,
   BookingHistoryPage,
@@ -6,13 +7,17 @@ import type {
   City,
   CreatedShowtime,
   CurrentUser,
+  EntryView,
   Hold,
   Language,
   Movie,
   NotificationPage,
   NewShowtimeRequest,
+  OfferView,
   PaymentResponse,
   PaymentScenario,
+  ProtectShowtimeRequest,
+  QueueView,
   ScreenDetail,
   SeatLayoutRow,
   SeatMap,
@@ -181,9 +186,34 @@ export function createApiClient(options: ApiClientOptions) {
     searchShowtimes: (params: ShowtimeSearchParams) => get<ShowtimePage>(`/api/showtimes${toQuery(params)}`),
     showtime: (showtimeId: number) => get<ShowtimeDetail>(`/api/showtimes/${showtimeId}`),
     seatMap: (showtimeId: number) => get<SeatMap>(`/api/showtimes/${showtimeId}/seats`),
-    /** Not retried: a lost response could leave a hold that a resend would collide with. */
-    createHold: (showtimeId: number, seatIds: number[]) =>
-      request<Hold>(`/api/showtimes/${showtimeId}/holds`, { method: 'POST', body: { seatIds }, retryable: false }),
+    /**
+     * Protected-sale queue summary. 404 means the showtime is unprotected (FCFS); callers treat
+     * that as null rather than an error. Retryable: GET is idempotent. Returns ApiResponse so
+     * callers can correct admission/offer countdowns with the Date header.
+     */
+    queue: (showtimeId: number) =>
+      request<QueueView>(`/api/showtimes/${showtimeId}/queue`, { retryable: true }),
+    /** Not retried: a lost response may have created the entry. */
+    joinQueue: (showtimeId: number) =>
+      request<EntryView>(`/api/showtimes/${showtimeId}/queue`, { method: 'POST', retryable: false }),
+    myQueueEntry: (showtimeId: number) =>
+      request<EntryView>(`/api/showtimes/${showtimeId}/queue/me`, { retryable: true }),
+    admission: (admissionId: string) => get<AdmissionView>(`/api/admissions/${admissionId}`),
+    offer: (showtimeId: number) =>
+      request<OfferView>(`/api/showtimes/${showtimeId}/offer`, { retryable: true }),
+    /** Not retried: accepting twice would race the same offer. Returns the created hold. */
+    acceptOffer: (showtimeId: number) =>
+      request<Hold>(`/api/showtimes/${showtimeId}/offer`, { method: 'POST', retryable: false }),
+    /**
+     * Not retried: a lost response could leave a hold that a resend would collide with.
+     * {@code admissionId} is sent only when provided (required on protected sales).
+     */
+    createHold: (showtimeId: number, seatIds: number[], admissionId?: string) =>
+      request<Hold>(`/api/showtimes/${showtimeId}/holds`, {
+        method: 'POST',
+        body: admissionId !== undefined ? { seatIds, admissionId } : { seatIds },
+        retryable: false,
+      }),
     releaseHold: async (holdId: string): Promise<void> => {
       await request<void>(`/api/holds/${holdId}`, { method: 'DELETE', retryable: true });
     },
@@ -224,6 +254,13 @@ export function createApiClient(options: ApiClientOptions) {
     /** Idempotent: cancelling an already cancelled showtime returns the same body. */
     cancelShowtime: (showtimeId: number) =>
       request<CancelledShowtime>(`/api/admin/showtimes/${showtimeId}/cancel`, { method: 'POST', retryable: true }),
+    /** Not retried: a lost response may have protected the showtime. */
+    protectShowtime: (showtimeId: number, body: ProtectShowtimeRequest) =>
+      request<QueueView>(`/api/admin/showtimes/${showtimeId}/admission-queue`, {
+        method: 'POST',
+        body,
+        retryable: false,
+      }),
   };
 }
 

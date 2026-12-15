@@ -7,9 +7,11 @@
   (k6 scenarios, plan generator, runner, report generator) and the FCFS half of Day 6
   ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)). Task 05 implemented Day 1 and the
   admission half of Day 2. Task 06 implemented Day 3 (protected release and exclusive offers)
-  and the cancellation part of Day 4. The FairShot half of Day 6 and Day 7 remain. Lock-order
-  conflicts C1, C6 and C7 in [`fairness-model.md`](fairness-model.md) §7.3 are verified; C5
-  stays unmeasured until benchmarking.
+  and the cancellation part of Day 4. Task 07 delivered the customer FairShot UI (waiting room,
+  protected holds, exclusive offers, minimal admin protect). The FairShot half of Day 6
+  benchmarking and Day 7 documentation polish remain. Lock-order conflicts C1, C6 and C7 in
+  [`fairness-model.md`](fairness-model.md) §7.3 are verified; C5 stays unmeasured until
+  benchmarking.
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of
   Cinéva, with correctness proven by tests and fairness measured by reproducible benchmarks.
 - **Specifications:** [`fairness-model.md`](fairness-model.md),
@@ -132,7 +134,8 @@ creates the hold and consumes the entry in one transaction. Using an admission r
 fallback offer to `RELEASED` in that same transaction. Cancellation follows D21
 (`SHOWTIME_HAS_LIVE_ADMISSIONS`, `SHOWTIME_HAS_LIVE_OFFERS`) instead of refusing every protected
 showtime. C1–C4 and C6–C8 are verified by the tests named in the fairness model. C5 stays
-unmeasured until benchmarking. No UI and no FairShot benchmark run.
+unmeasured until benchmarking. Task 07 added the FairShot customer UI and Playwright coverage
+for protected sales; FairShot benchmark runs remain.
 
 ### Day 4: Payments, cancellation and lock order
 

@@ -30,6 +30,8 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
       DB_USERNAME: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      # TTLs come from application.yml (admission 120s, offer 60s, allocator 1s). For Playwright expiry
+      # paths only, start with the e2e override: docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build
     # No published port: the backend trusts X-Forwarded-* headers (server.forward-headers-strategy),
     # so it must only be reachable through the frontend proxy.
     expose:

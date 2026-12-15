@@ -7,17 +7,37 @@ import { localTime } from '../lib/dates.ts';
 import { duration } from '../lib/format.ts';
 import { Poster } from './Poster.tsx';
 
-export function ShowtimeChip({ showtime, showTheater = true }: { showtime: ShowtimeSearchResult; showTheater?: boolean }) {
+export function ShowtimeChip({
+  showtime,
+  showTheater = true,
+  protectedSale = false,
+}: {
+  showtime: ShowtimeSearchResult;
+  showTheater?: boolean;
+  /** When true, shows a Fair sale badge (caller probes GET /queue; 404 means FCFS). */
+  protectedSale?: boolean;
+}) {
   return (
     <Link
       to={`/showtimes/${showtime.showtimeId}/seats`}
       data-testid="showtime-chip"
       data-showtime-id={showtime.showtimeId}
-      className="group flex flex-col rounded-xl border border-white/8 bg-ink-850 px-3 py-2 transition-colors hover:border-violet-400/50 hover:bg-violet-500/10"
-      aria-label={`${showtime.movieTitle}, ${localTime(showtime.localStartTime)} at ${showtime.theaterName}, ${showtime.screenName}, ${showtime.language.name}`}
+      data-protected={protectedSale || undefined}
+      className="group flex flex-col rounded-xl border border-ink-700 bg-ink-900 px-3 py-2 transition-colors hover:border-teal-400/60 hover:bg-teal-500/8"
+      aria-label={`${showtime.movieTitle}, ${localTime(showtime.localStartTime)} at ${showtime.theaterName}, ${showtime.screenName}, ${showtime.language.name}${protectedSale ? ', Fair sale' : ''}`}
     >
-      <span className="text-sm font-semibold text-mist-50 group-hover:text-violet-300">
-        {localTime(showtime.localStartTime)}
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-mist-50 group-hover:text-teal-500">
+          {localTime(showtime.localStartTime)}
+        </span>
+        {protectedSale && (
+          <span
+            data-testid="protected-badge"
+            className="rounded border border-teal-500/35 bg-teal-500/10 px-1.5 py-px text-[0.65rem] font-semibold tracking-wide text-teal-400"
+          >
+            Fair sale
+          </span>
+        )}
       </span>
       <span className="truncate text-[0.7rem] text-mist-500">
         {showTheater ? showtime.theaterName : showtime.screenName} · {showtime.language.code.toUpperCase()}
@@ -53,14 +73,14 @@ export function MovieCard({ group, index, search }: { group: MovieShowtimes; ind
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="font-display text-xl leading-tight font-semibold text-mist-50">
-              <Link to={`/movies/${group.movieId}${search}`} className="rounded hover:text-violet-300">
+              <Link to={`/movies/${group.movieId}${search}`} className="rounded hover:text-teal-500">
                 {title}
               </Link>
             </h3>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-mist-400">
               {movie && (
                 <>
-                  <span className="rounded border border-white/12 px-1.5 py-px font-semibold text-mist-200">
+                  <span className="rounded border border-ink-700 px-1.5 py-px font-semibold text-mist-200">
                     {movie.certification}
                   </span>
                   <span className="flex items-center gap-1">
@@ -80,7 +100,7 @@ export function MovieCard({ group, index, search }: { group: MovieShowtimes; ind
         </div>
         <Link
           to={`/movies/${group.movieId}${search}`}
-          className="mt-4 inline-flex items-center gap-1.5 self-start rounded text-sm font-medium text-violet-300 hover:text-violet-400"
+          className="mt-4 inline-flex items-center gap-1.5 self-start rounded text-sm font-medium text-teal-500 hover:text-teal-400"
         >
           {hidden > 0 ? `All ${showtimes.length} showtimes` : 'Details and theaters'}
           <ArrowRight className="size-4" aria-hidden />

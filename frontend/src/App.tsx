@@ -29,7 +29,7 @@ function ScrollToTop() {
 function Layout() {
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only z-50 rounded-lg bg-violet-500 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
+      <a href="#main" className="sr-only z-50 rounded-lg bg-teal-500 px-4 py-2 text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Skip to content
       </a>
       <ScrollToTop />
@@ -37,8 +37,8 @@ function Layout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t border-white/5 py-8 text-center text-xs text-mist-500">
-        Cinéva is a local demo. Payments are simulated and no real money moves.
+      <footer className="border-t border-ink-700/70 py-8 text-center text-xs text-mist-500">
+        FairShot is a local demo. Payments are simulated and no real money moves.
       </footer>
       <LoginDialog />
     </div>

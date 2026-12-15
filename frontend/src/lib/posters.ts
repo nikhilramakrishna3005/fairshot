@@ -14,13 +14,13 @@ export interface PosterSpec {
 }
 
 const PALETTES: ReadonlyArray<Omit<PosterSpec, 'motif' | 'angle'>> = [
-  { from: '#1a1033', to: '#4c2a85', accent: '#c4b5fd' },
+  { from: '#0f1720', to: '#0f766e', accent: '#14b8a6' },
   { from: '#0b1d2a', to: '#1f4e5f', accent: '#7dd3fc' },
-  { from: '#2a0f16', to: '#7a2433', accent: '#fda4af' },
+  { from: '#1a1512', to: '#7a2433', accent: '#fda4af' },
   { from: '#14140f', to: '#5a4a1f', accent: '#fcd34d' },
   { from: '#0e1a14', to: '#245143', accent: '#6ee7b7' },
-  { from: '#1c1124', to: '#6b2f63', accent: '#f0abfc' },
-  { from: '#101522', to: '#33416b', accent: '#a5b4fc' },
+  { from: '#152028', to: '#334155', accent: '#94a3b8' },
+  { from: '#101522', to: '#1e3a5f', accent: '#67e8f9' },
   { from: '#1f130c', to: '#7c3f1d', accent: '#fdba74' },
 ];
 

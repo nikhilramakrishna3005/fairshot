@@ -4,7 +4,7 @@ import { CircleCheck, Info, TriangleAlert } from 'lucide-react';
 type Tone = 'info' | 'error' | 'success' | 'warning';
 
 const tones: Record<Tone, { icon: ReactNode; ring: string }> = {
-  info: { icon: <Info className="size-5 text-violet-300" aria-hidden />, ring: 'border-white/8' },
+  info: { icon: <Info className="size-5 text-teal-500" aria-hidden />, ring: 'border-ink-700' },
   error: { icon: <TriangleAlert className="size-5 text-danger-400" aria-hidden />, ring: 'border-danger-400/25' },
   warning: { icon: <TriangleAlert className="size-5 text-warning-400" aria-hidden />, ring: 'border-warning-400/25' },
   success: { icon: <CircleCheck className="size-5 text-success-400" aria-hidden />, ring: 'border-success-400/25' },
@@ -26,11 +26,11 @@ export function StateMessage({ tone = 'info', title, children, action, testId, b
     <div
       data-testid={testId}
       role={tone === 'error' || tone === 'warning' ? 'alert' : 'status'}
-      className={`rounded-2xl border bg-ink-900/70 ${ring} ${
+      className={`rounded-2xl border bg-ink-850 ${ring} ${
         block ? 'flex flex-col items-center px-6 py-14 text-center' : 'flex gap-3 p-4'
       }`}
     >
-      <div className={block ? 'mb-4 grid size-12 place-items-center rounded-full bg-white/5' : 'mt-0.5 shrink-0'}>
+      <div className={block ? 'mb-4 grid size-12 place-items-center rounded-full bg-ink-800' : 'mt-0.5 shrink-0'}>
         {icon}
       </div>
       <div className={block ? 'max-w-md' : 'min-w-0 flex-1'}>

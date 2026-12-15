@@ -16,6 +16,9 @@ done
 
 curl -fsS "$BASE_URL/actuator/health" | grep -q '"status":"UP"' \
   || fail "the Compose stack is not healthy at $BASE_URL; run 'docker compose up --build -d --wait' first"
+# Fair-sale expiry Playwright coverage expects the e2e TTL override (25s/20s). Prefer:
+#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build -d --wait
+# Plain `docker compose up` keeps production-like 120s/60s defaults and will time out that one test.
 
 # The surefire/failsafe summary, node:test summary and Playwright list summary each print a
 # skipped count; any non-zero count fails the run. node:test prints "# skipped N" with the TAP

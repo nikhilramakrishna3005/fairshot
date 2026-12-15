@@ -207,6 +207,14 @@ cp .env.example .env && docker compose up --build -d --wait
 Then open <http://localhost:3000>. `./run-tests.sh` runs every test suite against the running
 stack. `docker compose down -v` resets the database, deleting all bookings.
 
+Application defaults keep FairShot admission TTL at 120s and offer TTL at 60s. For Playwright
+expiry coverage only, start with the short-TTL override (does not change `application.yml`
+defaults when the override file is omitted):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build -d --wait
+```
+
 > **Demo accounts are fictional, intentionally public and for local use only.** They are seeded
 > by Flyway with BCrypt hashes and are never real credentials. Authentication is HTTP Basic over
 > plain HTTP on `127.0.0.1`; any real deployment would need HTTPS and real identity management.
