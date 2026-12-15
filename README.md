@@ -204,16 +204,25 @@ JDK 21+ and Node 22.18+. On a fresh Ubuntu VM (for example a Cursor Cloud Agent)
 cp .env.example .env && docker compose up --build -d --wait
 ```
 
-Then open <http://localhost:3000>. `./run-tests.sh` runs every test suite against the running
-stack. `docker compose down -v` resets the database, deleting all bookings.
+Then open <http://localhost:3000>. This main stack is for demos and manual use; automated tests
+never run against it. `docker compose down -v` resets its database, deleting all bookings.
+Application defaults keep FairShot admission TTL at 120s and offer TTL at 60s.
 
-Application defaults keep FairShot admission TTL at 120s and offer TTL at 60s. For Playwright
-expiry coverage only, start with the short-TTL override (does not change `application.yml`
-defaults when the override file is omitted):
+Playwright runs against a separate, isolated stack (Compose project `fairshot-e2e`, database
+`fairshot_e2e`, its own volume, frontend on <http://localhost:3200>, PostgreSQL on 5434) with
+the short-TTL override `docker-compose.e2e.yml` (admission 25s, offer 20s):
 
 ```bash
-docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build -d --wait
+scripts/e2e-stack.sh up       # or: reset (fresh volume), down
+cd frontend && npx playwright test --forbid-only
 ```
+
+`./run-tests.sh` runs every suite and targets that stack by default (`E2E_BASE_URL` overrides
+it). Visa specs schedule and protect their own appointment slots through the admin API as
+`e2e.visa-admin`, an account that Playwright's global setup creates only in the `fairshot_e2e`
+database (`scripts/sql/visa-test-admin.sql` refuses any other database). Specs never use
+seeded slots, so reruns on the same database keep working. A repeatable visa walkthrough is in
+[`docs/visa-demo.md`](docs/visa-demo.md).
 
 > **Demo accounts are fictional, intentionally public and for local use only.** They are seeded
 > by Flyway with BCrypt hashes and are never real credentials. Authentication is HTTP Basic over

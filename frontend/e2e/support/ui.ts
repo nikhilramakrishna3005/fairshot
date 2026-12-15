@@ -64,3 +64,26 @@ export async function chooseScenario(page: Page, scenario: 'SUCCESS' | 'DECLINE'
   await page.locator('label').filter({ has: radio }).click();
   await expect(radio).toBeChecked();
 }
+
+export async function signInFromHeader(page: Page, user: DemoUser) {
+  await page.getByTestId('nav-login-button').click();
+  await submitLogin(page, user);
+}
+
+/** Visa pages must never fall back to cinema vocabulary. */
+export async function expectNoCinemaWording(page: Page) {
+  const text = await page.locator('main').innerText();
+  expect(text).not.toMatch(/\b(seats?|tickets?|showtimes?|screen|movie|admit \d)\b/i);
+}
+
+/** Picks the first open interview slot in the reservation panel and reserves it; returns its name. */
+export async function reserveFirstOpenUnit(page: Page): Promise<string> {
+  const unit = page.locator('[data-testid="appointment-unit"][data-status="AVAILABLE"]').first();
+  await expect(unit).toBeVisible();
+  const name = (await unit.locator('span.block').first().textContent())!;
+  await unit.click();
+  await expect(page.getByTestId('reserve-appointment')).toHaveText(new RegExp(`^Reserve ${name} · \\$185\\.00$`));
+  await page.getByTestId('reserve-appointment').click();
+  await expect(page.getByTestId('checkout-page')).toHaveAttribute('data-domain', 'VISA');
+  return name;
+}

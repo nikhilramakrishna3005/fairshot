@@ -1,5 +1,5 @@
-# Optional override for Playwright expiry paths. Does not change application.yml defaults.
-#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build
+# Short fair-sale TTLs for the isolated Playwright stack (scripts/e2e-stack.sh applies this file
+# to the fairshot-e2e project). Does not change application.yml defaults.
 services:
   backend:
     environment:

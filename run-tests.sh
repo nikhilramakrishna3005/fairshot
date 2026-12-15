@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Runs every automated test suite: backend unit + integration (Testcontainers), frontend unit,
-# and Playwright E2E against the already running Docker Compose stack.
+# and Playwright E2E against the isolated E2E Compose stack (scripts/e2e-stack.sh), never the
+# demo stack on port 3000.
 # Exits non-zero on the first failing suite, and also fails if any suite reports skipped tests.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BASE_URL="${E2E_BASE_URL:-http://localhost:3000}"
+BASE_URL="${E2E_BASE_URL:-$("$ROOT/scripts/e2e-stack.sh" url)}"
 LOG_DIR="$(mktemp -d)"
 
 fail() { echo "run-tests: $*" >&2; exit 1; }
@@ -15,10 +16,7 @@ for cmd in docker java node npm curl; do
 done
 
 curl -fsS "$BASE_URL/actuator/health" | grep -q '"status":"UP"' \
-  || fail "the Compose stack is not healthy at $BASE_URL; run 'docker compose up --build -d --wait' first"
-# Fair-sale expiry Playwright coverage expects the e2e TTL override (25s/20s). Prefer:
-#   docker compose -f docker-compose.yml -f docker-compose.e2e.yml up --build -d --wait
-# Plain `docker compose up` keeps production-like 120s/60s defaults and will time out that one test.
+  || fail "the E2E stack is not healthy at $BASE_URL; run 'scripts/e2e-stack.sh up' first"
 
 # The surefire/failsafe summary, node:test summary and Playwright list summary each print a
 # skipped count; any non-zero count fails the run. node:test prints "# skipped N" with the TAP

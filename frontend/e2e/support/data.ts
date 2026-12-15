@@ -10,6 +10,8 @@ export const USERS = {
   e2eAlice: { username: 'e2e.alice', password: 'e2e-alice-demo-pass' },
   e2eBob: { username: 'e2e.bob', password: 'e2e-bob-demo-pass' },
   dallasAdmin: { username: 'admin.dallas', password: 'dallas-admin-demo' },
+  /** Exists only in the isolated E2E database (e2e/global-setup.ts); same demo password as admin.dallas. */
+  visaAdmin: { username: 'e2e.visa-admin', password: 'dallas-admin-demo' },
 } as const;
 
 export type DemoUser = (typeof USERS)[keyof typeof USERS];
