@@ -133,6 +133,46 @@ class VisaDemoSeederIT {
     }
 
     @Test
+    void rollingSlotsStayIdempotentAcrossRepeatedStartupsOnDifferentDates() {
+        Instant later = TestClockConfiguration.START.plus(java.time.Duration.ofDays(9));
+        clock.set(later);
+        seeder.run(null);
+        long afterFirst = visaShowtimeCount();
+        seeder.run(null);
+        seeder.run(null);
+
+        assertThat(visaShowtimeCount()).isEqualTo(afterFirst);
+        assertThat(count("""
+                SELECT count(*) FROM (
+                    SELECT st.screen_id, st.starts_at FROM showtime st
+                    JOIN movie m ON m.id = st.movie_id
+                    WHERE m.reservation_domain = 'VISA'
+                    GROUP BY st.screen_id, st.starts_at HAVING count(*) > 1) dup""")).isZero();
+
+        List<LocalDate> expectedDays = VisaDemoSeeder.nextWeekdays(LocalDate.ofInstant(later, KOLKATA),
+                VisaDemoSeeder.WEEKDAYS_AHEAD);
+        for (LocalDate day : expectedDays) {
+            long slotsThatDay = count("""
+                    SELECT count(*) FROM showtime st
+                    JOIN movie m ON m.id = st.movie_id
+                    WHERE m.reservation_domain = 'VISA'
+                      AND CAST(st.starts_at AT TIME ZONE 'Asia/Kolkata' AS date) = DATE '%s'
+                      AND st.starts_at > TIMESTAMPTZ '%s'""".formatted(day, later));
+            long expected = day.equals(LocalDate.ofInstant(later, KOLKATA))
+                    ? VisaDemoSeeder.MORNING_SLOTS.stream()
+                            .filter(time -> day.atTime(time).atZone(KOLKATA).toInstant().isAfter(later)).count() * 5
+                    : VisaDemoSeeder.MORNING_SLOTS.size() * 5L;
+            assertThat(slotsThatDay).as("slots on %s", day).isEqualTo(expected);
+        }
+        assertThat(count("""
+                SELECT count(*) FROM showtime st
+                JOIN movie m ON m.id = st.movie_id
+                WHERE m.reservation_domain = 'VISA' AND st.starts_at > TIMESTAMPTZ '%s'
+                  AND NOT EXISTS (SELECT 1 FROM admission_queue aq WHERE aq.showtime_id = st.id)""".formatted(later)))
+                .as("every future visa slot is protected").isZero();
+    }
+
+    @Test
     void visaCatalogIsSeparatedFromMovieDiscovery() throws Exception {
         mockMvc.perform(get("/api/movies"))
                 .andExpect(status().isOk())
@@ -304,6 +344,13 @@ class VisaDemoSeederIT {
                 JOIN theater t ON t.id = sc.theater_id
                 WHERE t.reservation_domain = 'VISA' AND se.category <> 'STANDARD'
                 """)).isZero();
+    }
+
+    private long visaShowtimeCount() {
+        return count("""
+                SELECT count(*) FROM showtime st
+                JOIN movie m ON m.id = st.movie_id
+                WHERE m.reservation_domain = 'VISA'""");
     }
 
     private long count(String sql) {

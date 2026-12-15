@@ -41,6 +41,8 @@ public class VisaDemoSeeder implements ApplicationRunner {
     static final String SCREEN_NAME = "Interview Room 1";
     static final int WEEKDAYS_AHEAD = 5;
     static final List<LocalTime> MORNING_SLOTS = List.of(LocalTime.of(9, 0), LocalTime.of(10, 30), LocalTime.of(12, 0));
+    static final Duration REGISTRATION_LEAD = Duration.ofMinutes(1);
+    static final Duration REGISTRATION_WINDOW = Duration.ofMinutes(5);
 
     private static final List<CitySeed> CITIES = List.of(
             new CitySeed("Hyderabad", "TS"),
@@ -184,14 +186,10 @@ public class VisaDemoSeeder implements ApplicationRunner {
                             "SELECT EXISTS (SELECT 1 FROM admission_queue WHERE showtime_id = ?)", Boolean.class,
                             showtimeId);
                     if (Boolean.FALSE.equals(protectedSale)) {
-                        Instant opensAt = now.minus(Duration.ofMinutes(5));
-                        Duration window = Duration.between(opensAt, startsAt).minus(Duration.ofHours(1));
-                        if (window.isNegative() || window.isZero()) {
-                            window = Duration.ofMinutes(30);
-                            if (!opensAt.plus(window).isBefore(startsAt)) {
-                                window = Duration.between(opensAt, startsAt).minusSeconds(60);
-                            }
-                        }
+                        // A short window keeps the demo live: the draw runs minutes after startup and later
+                        // joiners are admitted in arrival order, instead of waiting until the slot's day.
+                        Instant opensAt = now.minus(REGISTRATION_LEAD);
+                        Duration window = REGISTRATION_WINDOW;
                         if (window.isPositive() && opensAt.plus(window).isBefore(startsAt)) {
                             protectedSales.protect(showtimeId, opensAt, window);
                         } else {
