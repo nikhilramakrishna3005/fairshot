@@ -237,7 +237,7 @@ export function SeatsPage() {
                 </motion.ul>
               )}
             </AnimatePresence>
-            <div className="mt-4 flex items-baseline justify-between border-t border-white/6 pt-4">
+            <div className="mt-4 flex items-baseline justify-between border-t border-ink-700 pt-4">
               <span className="text-sm text-mist-400">Total</span>
               <span data-testid="total-price" className="font-display text-2xl font-semibold text-mist-50">{price(amount)}</span>
             </div>
@@ -250,7 +250,7 @@ export function SeatsPage() {
               This map is for checking availability. Sign out and sign in as a customer to book tickets.
             </StateMessage>
           ) : (
-            <div className="fixed inset-x-0 bottom-0 z-20 border-t border-white/6 bg-ink-950/90 p-4 backdrop-blur-xl lg:static lg:border-0 lg:bg-transparent lg:p-0">
+            <div className="fixed inset-x-0 bottom-0 z-20 border-t border-ink-700 bg-ink-950/90 p-4 backdrop-blur-xl lg:static lg:border-0 lg:bg-transparent lg:p-0">
               <Button size="lg" className="w-full" onClick={hold} loading={holding} disabled={chosen.length === 0 || closed} data-testid="continue-button"
                 icon={<ArrowRight className="size-4" aria-hidden />}>
                 {chosen.length === 0 ? 'Select seats' : `Hold ${chosen.length} ${chosen.length === 1 ? 'seat' : 'seats'} · ${price(amount)}`}

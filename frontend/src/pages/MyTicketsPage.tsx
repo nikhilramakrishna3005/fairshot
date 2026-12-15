@@ -22,7 +22,7 @@ export function MyTicketsPage() {
       <Shell>
         <StateMessage block title="Sign in to see your tickets" testId="tickets-signed-out"
           action={<Button onClick={() => void requestLogin()} icon={<LogIn className="size-4" aria-hidden />} data-testid="tickets-sign-in">Sign in</Button>}>
-          Your bookings are only shown to you. Cinéva keeps your sign-in in memory only, so reloading the page or
+          Your bookings are only shown to you. FairShot keeps your sign-in in memory only, so reloading the page or
           signing out always asks you to sign in again.
         </StateMessage>
       </Shell>
@@ -45,7 +45,7 @@ function Shell({ children, subtitle }: { children: ReactNode; subtitle?: string 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="eyebrow flex items-center gap-2">
-        <Ticket className="size-3.5 text-violet-300" aria-hidden />
+        <Ticket className="size-3.5 text-teal-500" aria-hidden />
         Your bookings
       </p>
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-mist-50 sm:text-5xl">My tickets</h1>
@@ -147,14 +147,14 @@ function TicketCard({ booking, upcoming, index }: { booking: BookingSummary; upc
       data-testid="ticket-card"
       data-booking-id={booking.bookingId}
       data-upcoming={upcoming}
-      className={`group relative flex flex-col overflow-hidden rounded-3xl bg-ink-850 shadow-card ring-1 ring-white/8 transition-shadow focus-within:ring-violet-400/60 hover:ring-violet-400/40 sm:flex-row ${upcoming ? '' : 'opacity-80'}`}
+      className={`group relative flex flex-col overflow-hidden rounded-3xl bg-ink-850 shadow-card ring-1 ring-ink-700 transition-shadow focus-within:ring-teal-400/50 hover:ring-teal-400/35 sm:flex-row ${upcoming ? '' : 'opacity-80'}`}
     >
       <div className="relative hidden w-32 shrink-0 sm:block">
         <Poster title={booking.movieTitle} showTitle={false} fill />
       </div>
 
       <div className="min-w-0 flex-1 p-5 sm:p-6">
-        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-wide uppercase ${upcoming ? 'bg-violet-500/15 text-violet-300' : 'bg-white/6 text-mist-400'}`}
+        <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-wide uppercase ${upcoming ? 'bg-teal-500/12 text-teal-500' : 'bg-ink-800 text-mist-400'}`}
           data-testid="ticket-card-timing">
           {upcoming ? 'Upcoming' : 'Past'}
         </span>
@@ -164,17 +164,17 @@ function TicketCard({ booking, upcoming, index }: { booking: BookingSummary; upc
         <dl className="mt-3 space-y-1.5 text-sm text-mist-400">
           <div className="flex items-center gap-2">
             <dt className="sr-only">Showtime</dt>
-            <CalendarDays className="size-4 shrink-0 text-violet-300" aria-hidden />
+            <CalendarDays className="size-4 shrink-0 text-teal-500" aria-hidden />
             <dd data-testid="ticket-card-when" className="text-mist-200">{when}</dd>
           </div>
           <div className="flex items-center gap-2">
             <dt className="sr-only">Theater</dt>
-            <MapPin className="size-4 shrink-0 text-violet-300" aria-hidden />
+            <MapPin className="size-4 shrink-0 text-teal-500" aria-hidden />
             <dd data-testid="ticket-card-theater" className="truncate">{booking.theaterName}, {booking.city}</dd>
           </div>
           <div className="flex items-center gap-2">
             <dt className="sr-only">Screen and seats</dt>
-            <Clapperboard className="size-4 shrink-0 text-violet-300" aria-hidden />
+            <Clapperboard className="size-4 shrink-0 text-teal-500" aria-hidden />
             <dd>
               {booking.screenName} · <span data-testid="ticket-card-seats" className="text-mist-200">{seatList(booking.seats)}</span>
             </dd>
@@ -183,12 +183,12 @@ function TicketCard({ booking, upcoming, index }: { booking: BookingSummary; upc
       </div>
 
       {/* The stub, perforated like the ticket on the confirmation page. */}
-      <div className="relative flex flex-row items-end justify-between gap-4 border-t-2 border-dashed border-white/10 p-5 sm:w-56 sm:flex-col sm:items-stretch sm:border-t-0 sm:border-l-2 sm:p-6">
+      <div className="relative flex flex-row items-end justify-between gap-4 border-t-2 border-dashed border-ink-700 p-5 sm:w-56 sm:flex-col sm:items-stretch sm:border-t-0 sm:border-l-2 sm:p-6">
         <span className="absolute -top-3.5 -left-3.5 size-6 rounded-full bg-ink-950 sm:-top-3.5 sm:-left-3.5" aria-hidden />
         <span className="absolute -top-3.5 -right-3.5 size-6 rounded-full bg-ink-950 sm:top-auto sm:right-auto sm:-bottom-3.5 sm:-left-3.5" aria-hidden />
         <div>
           <p className="eyebrow">Reference</p>
-          <p data-testid="ticket-card-reference" className="mt-1 font-mono text-lg font-semibold tracking-wider text-violet-300">{booking.reference}</p>
+          <p data-testid="ticket-card-reference" className="mt-1 font-mono text-lg font-semibold tracking-wider text-teal-500">{booking.reference}</p>
           <p className="mt-1 text-sm text-mist-400">
             <span className="sr-only">Total paid </span>
             <span data-testid="ticket-card-total" className="font-semibold text-mist-50">{price(booking.totalAmount)}</span>
@@ -199,7 +199,7 @@ function TicketCard({ booking, upcoming, index }: { booking: BookingSummary; upc
           to={`/bookings/${booking.bookingId}`}
           data-testid="ticket-card-link"
           aria-label={`View ticket ${booking.reference} for ${booking.movieTitle}, ${when}`}
-          className="inline-flex items-center gap-1.5 self-end rounded text-sm font-medium text-violet-300 hover:text-violet-400 sm:self-start"
+          className="inline-flex items-center gap-1.5 self-end rounded text-sm font-medium text-teal-500 hover:text-teal-400 sm:self-start"
         >
           View ticket <ArrowRight className="size-4" aria-hidden />
         </Link>

@@ -42,8 +42,8 @@ export function DateStrip({ dates, selected, today, onSelect }: DateStripProps) 
             }}
             className={`flex w-16 shrink-0 flex-col items-center rounded-2xl border py-2.5 transition-colors ${
               active
-                ? 'border-violet-400/60 bg-violet-500/15 text-mist-50 shadow-glow'
-                : 'border-white/6 bg-ink-900/70 text-mist-400 hover:border-white/15 hover:text-mist-50'
+                ? 'border-teal-400/60 bg-teal-500/12 text-mist-50 shadow-glow'
+                : 'border-ink-700 bg-ink-900 text-mist-400 hover:border-ink-600 hover:text-mist-50'
             }`}
           >
             <span className="text-[0.65rem] font-semibold tracking-widest uppercase">

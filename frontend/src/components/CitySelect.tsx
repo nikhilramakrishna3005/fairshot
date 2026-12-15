@@ -21,7 +21,7 @@ export function Select({ label, value, onChange, options, icon, testId, classNam
         value={value}
         onChange={(event) => onChange(event.target.value)}
         data-testid={testId}
-        className={`h-11 w-full appearance-none rounded-xl border border-white/8 bg-ink-850 pr-9 text-sm text-mist-50 hover:border-white/15 focus:border-violet-400 focus:outline-none ${
+        className={`h-11 w-full appearance-none rounded-xl border border-ink-700 bg-ink-850 pr-9 text-sm text-mist-50 hover:border-ink-600 focus:border-teal-400 focus:outline-none ${
           icon ? 'pl-9' : 'pl-3.5'
         }`}
       >

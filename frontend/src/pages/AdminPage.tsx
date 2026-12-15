@@ -27,7 +27,7 @@ import { describeError } from '../lib/errors.ts';
 import { price } from '../lib/format.ts';
 
 const fieldClass =
-  'mt-1.5 h-11 w-full rounded-xl border border-white/8 bg-ink-850 px-3.5 text-sm text-mist-50 placeholder:text-mist-500 focus:border-violet-400 focus:outline-none disabled:opacity-50';
+  'mt-1.5 h-11 w-full rounded-xl border border-ink-700 bg-ink-850 px-3.5 text-sm text-mist-50 placeholder:text-mist-500 focus:border-teal-400 focus:outline-none disabled:opacity-50';
 const fieldClassError = `${fieldClass} border-danger-400/50`;
 
 export function AdminPage() {
@@ -46,7 +46,7 @@ export function AdminPage() {
             </Button>
           }
         >
-          Theater administration is limited to assigned theater-admin accounts. Cinéva keeps your sign-in in memory
+          Theater administration is limited to assigned theater-admin accounts. FairShot keeps your sign-in in memory
           only, so reloading the page always asks you to sign in again.
         </StateMessage>
       </Shell>
@@ -69,7 +69,7 @@ function Shell({ children, subtitle }: { children: ReactNode; subtitle?: string 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="eyebrow flex items-center gap-2">
-        <Sparkles className="size-3.5 text-violet-300" aria-hidden />
+        <Sparkles className="size-3.5 text-teal-500" aria-hidden />
         Theater operations
       </p>
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-mist-50 sm:text-5xl">Admin</h1>
@@ -338,7 +338,7 @@ function ScreenCard({
           </p>
         </div>
         {screen.layoutLocked ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/6 px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-wide text-mist-400 uppercase">
+          <span className="inline-flex items-center gap-1 rounded-full bg-ink-800 px-2.5 py-0.5 text-[0.7rem] font-semibold tracking-wide text-mist-400 uppercase">
             <Lock className="size-3" aria-hidden />
             Layout locked
           </span>
@@ -540,7 +540,7 @@ function ScheduleColumn({
             onChange={(event) => isIsoDate(event.target.value) && onSelectDate(event.target.value)}
             data-testid="admin-date-input"
             style={{ colorScheme: 'dark' }}
-            className="h-11 rounded-xl border border-white/8 bg-ink-850 px-3 text-sm text-mist-50 focus:border-violet-400 focus:outline-none"
+            className="h-11 rounded-xl border border-ink-700 bg-ink-850 px-3 text-sm text-mist-50 focus:border-teal-400 focus:outline-none"
           />
         </label>
       </div>
@@ -653,7 +653,7 @@ function ShowtimeCard({
           <p className="eyebrow">{entry.screenName}</p>
           <h3 className="mt-1 font-display text-xl text-mist-50">{entry.movieTitle}</h3>
           <p className="mt-1 flex items-center gap-2 text-sm text-mist-300">
-            <CalendarDays className="size-4 text-violet-300" aria-hidden />
+            <CalendarDays className="size-4 text-teal-500" aria-hidden />
             {localTime(entry.localStartTime)} – {localTime(entry.localEndTime)}
             <span className="text-mist-500">· {entry.languageCode.toUpperCase()}</span>
             {cancelled && (
@@ -757,7 +757,7 @@ function CancelShowtimeDialog({
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-details`}
       data-testid="admin-cancel-dialog"
-      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl border border-white/8 bg-ink-900 p-0 text-mist-200 shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
+      className="m-auto w-[min(28rem,calc(100vw-2rem))] rounded-3xl border border-ink-700 bg-ink-900 p-0 text-mist-200 shadow-2xl backdrop:bg-black/70 backdrop:backdrop-blur-sm"
     >
       <div className="p-6 sm:p-7">
         <p className="eyebrow">Theater operations</p>
@@ -1006,7 +1006,7 @@ function LayoutDots({ rows }: { rows: Array<{ rowLabel: string; seatCount: numbe
             {Array.from({ length: row.seatCount }, (_, index) => (
               <span
                 key={index}
-                className={`size-1.5 rounded-[2px] ${row.category === 'PREMIUM' ? 'bg-gold-300' : 'bg-violet-400/55'}`}
+                className={`size-1.5 rounded-[2px] ${row.category === 'PREMIUM' ? 'bg-gold-300' : 'bg-teal-400/55'}`}
               />
             ))}
           </div>

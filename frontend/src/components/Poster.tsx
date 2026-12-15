@@ -93,7 +93,7 @@ export function Poster({ title, className = '', showTitle = true, fill = false }
           x="150"
           y="196"
           textAnchor="middle"
-          fontFamily="Fraunces Variable, Georgia, serif"
+          fontFamily="Syne Variable, ui-sans-serif, system-ui, sans-serif"
           fontSize="92"
           fontWeight="600"
           fill="#fff"

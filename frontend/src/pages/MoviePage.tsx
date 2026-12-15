@@ -44,7 +44,7 @@ export function MoviePage() {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20">
         <StateMessage block title="Movie not found" action={<ButtonLink to="/">Browse movies</ButtonLink>}>
-          This movie is not in the Cinéva catalog.
+          This movie is not in the FairShot catalog.
         </StateMessage>
       </div>
     );
@@ -52,13 +52,13 @@ export function MoviePage() {
 
   return (
     <div className="pb-20">
-      <section className="relative overflow-hidden border-b border-white/5">
+      <section className="relative overflow-hidden border-b border-ink-700/70">
         {movie && <Poster title={movie.title} showTitle={false} fill className="scale-110 opacity-40 blur-2xl" />}
         <div className="absolute inset-0 bg-gradient-to-b from-ink-950/40 via-ink-950/70 to-ink-950" aria-hidden />
         <div className="relative mx-auto flex max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 md:flex-row md:items-end md:py-14">
           {movie ? (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="w-40 shrink-0 sm:w-52">
-              <Poster title={movie.title} className="aspect-[2/3] rounded-2xl shadow-2xl ring-1 ring-white/10" />
+              <Poster title={movie.title} className="aspect-[2/3] rounded-2xl shadow-2xl ring-1 ring-ink-700" />
             </motion.div>
           ) : (
             <div className="skeleton aspect-[2/3] w-40 sm:w-52" />
@@ -73,14 +73,14 @@ export function MoviePage() {
                   {movie.title}
                 </h1>
                 <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-mist-400">
-                  <span className="rounded-md border border-white/15 px-2 py-0.5 font-semibold text-mist-200">{movie.certification}</span>
+                  <span className="rounded-md border border-ink-600 px-2 py-0.5 font-semibold text-mist-200">{movie.certification}</span>
                   <span className="flex items-center gap-1.5"><Clock className="size-4" aria-hidden />{duration(movie.durationMinutes)}</span>
                   <span className="flex items-center gap-1.5"><Languages className="size-4" aria-hidden />{movie.originalLanguage.name}</span>
                   <span className="flex items-center gap-1.5"><CalendarDays className="size-4" aria-hidden />Released {movie.releaseDate.slice(0, 4)}</span>
                 </div>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {movie.genres.map((genre) => (
-                    <span key={genre} className="rounded-full bg-white/6 px-3 py-1 text-xs font-medium text-mist-200">{genre}</span>
+                    <span key={genre} className="rounded-full bg-ink-800 px-3 py-1 text-xs font-medium text-mist-200">{genre}</span>
                   ))}
                 </div>
               </>
@@ -116,7 +116,7 @@ export function MoviePage() {
               {theaters.map((theater) => (
                 <article key={theater.theaterId} data-testid="theater-group" className="surface p-5">
                   <h3 className="flex items-center gap-2 font-semibold text-mist-50">
-                    <MapPin className="size-4 text-violet-300" aria-hidden />
+                    <MapPin className="size-4 text-teal-500" aria-hidden />
                     {theater.theaterName}
                   </h3>
                   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
