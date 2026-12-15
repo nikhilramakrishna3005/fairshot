@@ -126,7 +126,11 @@ public class CheckoutTransactions {
 
         if (!isConfirmable(hold, seats, attempt, now)) {
             if (hold.getStatus() == HoldStatus.ACTIVE && hold.isExpiredAt(now)) {
-                seats.forEach(ShowSeat::release);
+                // A protected seat stays HELD by the expired hold: resetting it to AVAILABLE would
+                // let an admission claim released inventory directly (fairness model §6.2, C2).
+                if (!hold.isProtected()) {
+                    seats.forEach(ShowSeat::release);
+                }
                 hold.expire();
             }
             return new Confirmation(attempt, true);

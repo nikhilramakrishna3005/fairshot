@@ -36,6 +36,17 @@ booking:
     backoff-max: 60s
     max-attempts: 8
 
+fairshot:
+  admission:
+    # Outstanding admissions per protected showtime, further bounded by AVAILABLE seats (D14, D23).
+    max-outstanding: 10
+    ttl: 120s
+  allocator:
+    # Tests disable the scheduler and call AdmissionAllocator.allocate() explicitly.
+    enabled: true
+    interval: 1s
+  # random.seed: only with the test or benchmark profile (see RandomConfig); unset means SecureRandom.
+
 server:
   # Honors X-Forwarded-* from a same-origin reverse proxy in front of the React app and the API.
   # The backend port must then only be reachable through that proxy.

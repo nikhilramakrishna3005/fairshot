@@ -1,8 +1,10 @@
 # Benchmark environment
 
 - **Status:** Implemented in Task 03 (2026-12-14): environment setup, the isolated benchmark
-  stack, synthetic data and the correctness checker. **The k6 workload simulator, queues,
-  admissions and offers are not implemented, and no benchmark has been run.**
+  stack, synthetic data and the correctness checker. Task 04 added the k6 simulator and measured
+  the FCFS baseline. Task 05 added the admission queue in the application; the benchmark seed
+  does not create queues, so a seeded showtime stays first-come-first-served. Offers are not
+  implemented, and no FairShot benchmark has been run.
 - **Related:** [`benchmark-methodology.md`](benchmark-methodology.md),
   [`fairness-model.md`](fairness-model.md), [ADR 0004](decisions/0004-postgresql-admission-and-k6-workloads.md).
 

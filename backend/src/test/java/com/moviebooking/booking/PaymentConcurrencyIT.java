@@ -199,7 +199,7 @@ class PaymentConcurrencyIT {
     }
 
     private UUID newHold(long showtime, int seatCount) {
-        return holdService.createHold(alice, showtime, db.seatIds(showtime, seatCount)).holdId();
+        return holdService.createHold(alice, showtime, db.seatIds(showtime, seatCount), null).holdId();
     }
 
     private static void assertLockTimeout(Exception error) {

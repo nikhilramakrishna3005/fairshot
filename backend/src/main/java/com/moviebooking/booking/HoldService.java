@@ -17,9 +17,13 @@ import java.util.UUID;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.moviebooking.admission.AdmissionQueue;
+import com.moviebooking.admission.AdmissionService;
+import com.moviebooking.admission.QueueEntry;
 import com.moviebooking.config.ApiException;
 import com.moviebooking.config.ResourceNotFoundException;
 import com.moviebooking.payment.PaymentAttemptService;
@@ -32,6 +36,10 @@ import com.moviebooking.theater.TheaterService;
  * Creates, reads and releases seat holds (docs/architecture.md §5). Creating a hold locks the
  * showtime row first so it cannot race a cancellation, then the customer's seat_hold row, then
  * show_seat rows in ascending seat_id order, waiting at most {@code booking.lock-timeout}.
+ *
+ * <p>On a protected showtime (one with an admission queue) the order is showtime, queue row, the
+ * admission's queue entry, the customer's seat_hold row, then the seat (docs/fairness-model.md
+ * §7.2), and only one stored-AVAILABLE seat can be held.
  */
 @Service
 public class HoldService {
@@ -45,18 +53,20 @@ public class HoldService {
     private final BookingRepository bookings;
     private final TheaterService theaterService;
     private final PaymentAttemptService payments;
+    private final AdmissionService admissions;
     private final Clock clock;
     private final Duration holdTtl;
     private final String lockTimeout;
 
     public HoldService(SeatHoldRepository holds, ShowSeatRepository showSeats, BookingRepository bookings,
-            TheaterService theaterService, PaymentAttemptService payments, Clock clock,
+            TheaterService theaterService, PaymentAttemptService payments, AdmissionService admissions, Clock clock,
             @Value("${booking.hold-ttl}") Duration holdTtl, @Value("${booking.lock-timeout}") Duration lockTimeout) {
         this.holds = holds;
         this.showSeats = showSeats;
         this.bookings = bookings;
         this.theaterService = theaterService;
         this.payments = payments;
+        this.admissions = admissions;
         this.clock = clock;
         this.holdTtl = holdTtl;
         this.lockTimeout = lockTimeout.toMillis() + "ms";
@@ -67,7 +77,7 @@ public class HoldService {
      * expiry of a stale hold, so a rejected request changes nothing.
      */
     @Transactional
-    public HoldResult createHold(AuthenticatedUser customer, long showtimeId, List<Long> seatIds) {
+    public HoldResult createHold(AuthenticatedUser customer, long showtimeId, List<Long> seatIds, UUID admissionId) {
         Set<Long> requested = validateSelection(seatIds);
         // timestamptz stores microseconds; truncating keeps the returned expiry identical to the stored one.
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
@@ -78,6 +88,15 @@ public class HoldService {
         if (!showtime.isOpenForHoldsAt(now)) {
             throw ApiException.conflict("SHOWTIME_CLOSED", "The showtime has started or was cancelled",
                     Map.of("showtimeId", showtimeId));
+        }
+
+        Optional<AdmissionQueue> queue = admissions.lockQueue(showtimeId);
+        if (queue.isPresent()) {
+            return createProtectedHold(customer, showtimeId, requested, queue.get(), admissionId, now);
+        }
+        if (admissionId != null) {
+            throw ApiException.badRequest("ADMISSION_NOT_APPLICABLE",
+                    "This showtime is not a protected sale; holds need no admission", Map.of("showtimeId", showtimeId));
         }
 
         // Lock order step 1: the customer's ACTIVE hold row for this showtime, if any.
@@ -138,6 +157,49 @@ public class HoldService {
     }
 
     /**
+     * Protected sale (D6, D25): the admission is consumed in this transaction only after the hold
+     * and its seat are written, so any failure rolls everything back and leaves the admission
+     * usable. Only a seat whose stored status is AVAILABLE can be claimed: an expired hold's seat
+     * stays HELD and is never taken over here (fairness model §6.2), and a customer's own stale
+     * hold is refused rather than expired, because expiring it would release its seat to
+     * AVAILABLE.
+     */
+    private HoldResult createProtectedHold(AuthenticatedUser customer, long showtimeId, Set<Long> requested,
+            AdmissionQueue queue, UUID admissionId, Instant now) {
+        if (admissionId == null) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "ADMISSION_REQUIRED",
+                    "This showtime is a protected sale; join its queue and hold with your admission", null);
+        }
+        if (requested.size() != 1) {
+            throw ApiException.badRequest("PROTECTED_SALE_ONE_SEAT", "A protected sale allows one seat per hold",
+                    Map.of("maxSeats", 1));
+        }
+        QueueEntry entry = admissions.lockAdmission(queue, admissionId, customer, now);
+        holds.lockActiveHold(customer.id(), showtimeId).ifPresent(active -> {
+            throw ApiException.conflict("ACTIVE_HOLD_EXISTS", "You already have a hold for this showtime",
+                    Map.of("holdId", active.getId(), "expiresAt", active.getExpiresAt()));
+        });
+
+        List<ShowSeat> locked = showSeats.lockSeats(showtimeId, requested);
+        if (locked.isEmpty()) {
+            throw ApiException.badRequest("INVALID_SEATS", "Some seats do not exist for this showtime",
+                    Map.of("seatIds", List.copyOf(requested)));
+        }
+        ShowSeat seat = locked.getFirst();
+        if (seat.storedStatus() != ShowSeatStatus.AVAILABLE) {
+            throw ApiException.conflict("SEATS_UNAVAILABLE", "Some seats are already held or booked",
+                    Map.of("seatIds", List.of(seat.getSeatId())));
+        }
+
+        SeatHold hold = SeatHold.activateProtected(customer.id(), showtimeId, now, now.plus(holdTtl), entry.getId());
+        insert(hold);
+        seat.hold(hold.getId(), hold.getExpiresAt());
+        admissions.consume(entry, now);
+        return new HoldResult(hold.getId(), showtimeId, List.of(seat.getSeatId()), hold.getStatus(),
+                hold.getExpiresAt());
+    }
+
+    /**
      * Current state of the caller's hold. Other customers' holds look nonexistent. The stored
      * expiry is not extended, and an overdue ACTIVE row is reported as EXPIRED without writing.
      */
@@ -169,6 +231,13 @@ public class HoldService {
             case CONVERTED -> throw ApiException.conflict("HOLD_CONVERTED",
                     "The hold was already converted into a booking", Map.of("holdId", holdId));
             case ACTIVE -> {
+                // Fail closed until protected release exists: resetting the seat to AVAILABLE would
+                // let any admission claim released inventory directly (D7).
+                if (hold.isProtected()) {
+                    throw ApiException.conflict("PROTECTED_RELEASE_NOT_SUPPORTED",
+                            "Holds on a protected sale cannot be released yet; the hold expires on its own",
+                            Map.of("holdId", holdId, "expiresAt", hold.getExpiresAt()));
+                }
                 // Checked under the hold lock, which every payment transaction also takes first.
                 payments.findInFlight(holdId).ifPresent(inFlight -> {
                     throw ApiException.conflict("PAYMENT_IN_PROGRESS",

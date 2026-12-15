@@ -28,8 +28,8 @@ public final class HoldFixtures {
     }
 
     /**
-     * Restores the seeded state: no holds, payments or bookings, all seats AVAILABLE, no
-     * cancelled showtimes, no test users. Deletes follow the foreign keys.
+     * Restores the seeded state: no holds, payments, bookings or protected sales, all seats
+     * AVAILABLE, no cancelled showtimes, no test users. Deletes follow the foreign keys.
      */
     public void reset() {
         jdbc.update("DELETE FROM notification_inbox");
@@ -41,6 +41,8 @@ public final class HoldFixtures {
         jdbc.update("DELETE FROM payment_attempt");
         jdbc.update("DELETE FROM simulated_provider_charge");
         jdbc.update("DELETE FROM seat_hold");
+        jdbc.update("DELETE FROM queue_entry");
+        jdbc.update("DELETE FROM admission_queue");
         jdbc.update("UPDATE showtime SET status = 'SCHEDULED' WHERE status = 'CANCELLED'");
         jdbc.update("DELETE FROM app_user WHERE username LIKE ?", TEST_USER_PREFIX + "%");
     }
@@ -82,7 +84,7 @@ public final class HoldFixtures {
                 WHERE se.screen_id <> (SELECT screen_id FROM showtime WHERE id = ?)""", Long.class, showtimeId);
     }
 
-    long userId(String username) {
+    public long userId(String username) {
         return jdbc.queryForObject("SELECT id FROM app_user WHERE username = ?", Long.class, username);
     }
 
@@ -91,7 +93,7 @@ public final class HoldFixtures {
     }
 
     /** Extra customers for many-thread tests; the seeded demo data has only two. */
-    List<AuthenticatedUser> createCustomers(int count) {
+    public List<AuthenticatedUser> createCustomers(int count) {
         List<AuthenticatedUser> customers = new ArrayList<>();
         for (int i = 0; i < count; i++) {
             String username = TEST_USER_PREFIX + i;

@@ -1,9 +1,16 @@
 # FairShot fairness model
 
 - **Status:** Specification, final for the MVP. Core decisions approved in the Task 02 brief;
-  MVP parameters approved in two Task 02 review rounds (all 2026-12-14). **Nothing in this
-  document is implemented yet.** The running code is still Cinéva's first-come-first-served
-  (FCFS) booking flow, described in [`architecture.md`](architecture.md).
+  MVP parameters approved in two Task 02 review rounds (all 2026-12-14). Task 05 implemented
+  the queue, the draw, admissions and admission-gated holds (D1–D6, D14, D16 for admissions,
+  D17, D18, D22, D23, D25, D27–D29). D7's outcome — a protected seat is not directly holdable
+  after its hold ends — is met by failing closed: the seat stays stored `HELD` even when nobody
+  is waiting, which is stricter than D7 and is not the `RELEASED` design. **Protected release
+  and exclusive offers (D8, D9, D10, D15, D19, D24, and D26's `RELEASED`/`OFFERED` states) are
+  not implemented.** Cancelling a protected showtime is refused entirely, which is stricter
+  than D21. D30 is a benchmark rule and has not been re-measured. Unprotected showtimes stay
+  first-come-first-served ([`architecture.md`](architecture.md)). Lock-order conflicts in §7.3
+  stay unresolved.
 - **Scope:** the seven-day MVP in [`fairshot-implementation-plan.md`](fairshot-implementation-plan.md).
 - **Related:** [`threat-model.md`](threat-model.md), [`benchmark-methodology.md`](benchmark-methodology.md),
   [ADR 0004](decisions/0004-postgresql-admission-and-k6-workloads.md).
@@ -444,6 +451,33 @@ this table when that happens.
 | C6 | TX3 converts a hold to a booking. | If TX3 also updated the entry (for example `BOOKED`), it would lock `queue_entry` after `seat_hold`. | TX3 does not touch queue rows. Metrics derive the outcome through `seat_hold.queue_entry_id` and `booking.hold_id`. | **Unresolved, unverified** |
 | C7 | The allocator (new) expires holds and makes offers. | It locks entries in rank order, then holds, then seats. Hold creation with an admission and offer acceptance lock one entry, then one hold, then seats. Rank order versus id order is safe only if every multi-entry locker holds the queue row (§7.2 rule 3). | Enforce rule 3; prove with a test racing the allocator against acceptance, release and TX3. | **Unresolved, unverified** |
 | C8 | Cinéva readers compute "effective" status: `SeatMapService`, `ShowtimeRepository.findSchedule`, the catalog price query. | They know only `AVAILABLE`/`HELD`/`BOOKED`. New states would be miscounted, and expired `HELD`, `RELEASED` and `OFFERED` seats must never show as available on protected showtimes (D26). | Update every reader; test each state on both showtime kinds. | **Unresolved, unverified** |
+
+**Task 05 does not resolve any row above.** It avoids the unsafe orders by refusing the
+operations that would need them, and those refusals have regression tests. They are not the
+proposed resolutions, and no row may be marked verified until a named concurrency test proves
+that resolution:
+
+- **C1.** `HoldService.releaseHold` throws `409 PROTECTED_RELEASE_NOT_SUPPORTED` before it
+  changes a protected hold. It does not move the seat to `RELEASED` (that state does not exist)
+  and it does not lock queue rows.
+- **C2.** `CheckoutTransactions.confirmCaptured` on an expired protected hold voids the capture
+  and marks the hold `EXPIRED`, and it does not reset the seat to `AVAILABLE`. It does not lock
+  queue rows. The `seat_hold.queue_entry_id` column from V15 is the link C6 describes; TX3 does
+  not write it.
+- **C3.** A protected hold claims only seats whose stored status is `AVAILABLE`. Lazy takeover
+  of another customer's expired hold stays enabled on unprotected showtimes.
+- **C4.** Cancelling a protected showtime is refused entirely
+  (`409 PROTECTED_SHOWTIME_CANCELLATION_NOT_SUPPORTED`), including when nothing is live. That
+  is stricter than D21 and does not insert queue locks into cancellation.
+- **C5, C7.** The allocator locks the queue row, then waiting entries. Protected hold creation
+  locks the queue, then one entry, then the hold, then seats. `ProtectedConcurrencyIT` races the
+  allocator against holds and allows only expected conflicts (and PostgreSQL `55P03` lock
+  timeouts). It does not race offer acceptance, release or TX3, because offers and protected
+  release do not exist. C5's throughput cost is unmeasured.
+- **C8.** `SeatMapService` returns the stored status on a protected sale, so an expired `HELD`
+  seat is not shown as available. `ShowtimeRepository.findSchedule` and the catalog price query
+  were not changed; `RELEASED` and `OFFERED` do not exist, and an expired protected hold still
+  counts as held through `hold_expires_at`.
 
 ## 8. Payments (D11–D13)
 

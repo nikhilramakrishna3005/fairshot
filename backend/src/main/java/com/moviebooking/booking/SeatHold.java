@@ -42,6 +42,10 @@ public class SeatHold implements Persistable<UUID> {
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
+    /** The queue entry whose admission created this hold; null for first-come-first-served holds. */
+    @Column(name = "queue_entry_id")
+    private Long queueEntryId;
+
     // The id is assigned in Java, so Spring Data cannot tell new from existing by a null id.
     // Without this, save() would merge (SELECT then INSERT) instead of persisting.
     @Transient
@@ -59,6 +63,13 @@ public class SeatHold implements Persistable<UUID> {
         hold.createdAt = now;
         hold.expiresAt = expiresAt;
         hold.isNew = true;
+        return hold;
+    }
+
+    static SeatHold activateProtected(long customerId, long showtimeId, Instant now, Instant expiresAt,
+            long queueEntryId) {
+        SeatHold hold = activate(customerId, showtimeId, now, expiresAt);
+        hold.queueEntryId = queueEntryId;
         return hold;
     }
 
@@ -92,6 +103,11 @@ public class SeatHold implements Persistable<UUID> {
 
     public Instant getExpiresAt() {
         return expiresAt;
+    }
+
+    /** A protected-sale hold: its seats must never return to AVAILABLE outside the allocator. */
+    public boolean isProtected() {
+        return queueEntryId != null;
     }
 
     public boolean isExpiredAt(Instant now) {

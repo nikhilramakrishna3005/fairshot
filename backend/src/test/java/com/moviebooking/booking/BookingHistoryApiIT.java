@@ -241,7 +241,7 @@ class BookingHistoryApiIT {
     private UUID hold(RequestPostProcessor user, long showtimeId, Long... seatIds) throws Exception {
         String body = mockMvc.perform(post("/api/showtimes/{id}/holds", showtimeId).with(user)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new HoldController.CreateHoldRequest(List.of(seatIds)))))
+                        .content(objectMapper.writeValueAsString(new HoldController.CreateHoldRequest(List.of(seatIds), null))))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         return UUID.fromString(objectMapper.readTree(body).get("holdId").asText());

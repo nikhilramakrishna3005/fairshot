@@ -381,7 +381,7 @@ class HoldApiIT {
     private ResultActions hold(RequestPostProcessor user, Long... seatIds) throws Exception {
         return mockMvc.perform(post("/api/showtimes/{id}/holds", showtime).with(user)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(new HoldController.CreateHoldRequest(List.of(seatIds)))));
+                .content(objectMapper.writeValueAsString(new HoldController.CreateHoldRequest(List.of(seatIds), null))));
     }
 
     private ResultActions release(RequestPostProcessor user, UUID holdId) throws Exception {

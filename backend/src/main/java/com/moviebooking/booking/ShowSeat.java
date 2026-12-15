@@ -72,6 +72,11 @@ public class ShowSeat {
         return status;
     }
 
+    /** The status as stored, without lazy expiry. Protected sales decide on this (fairness model §6.2). */
+    public ShowSeatStatus storedStatus() {
+        return status;
+    }
+
     public boolean isHeldBy(UUID hold) {
         return status == ShowSeatStatus.HELD && holdId.equals(hold);
     }

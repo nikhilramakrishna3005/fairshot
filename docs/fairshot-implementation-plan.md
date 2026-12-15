@@ -5,8 +5,12 @@
   reproducible seed script and the correctness checker
   ([`benchmark-environment.md`](benchmark-environment.md)). Task 04 completed the rest of Day 5
   (k6 scenarios, plan generator, runner, report generator) and the FCFS half of Day 6
-  ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)). Days 1–4, the FairShot half of Day 6
-  and Day 7 remain.
+  ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)). Task 05 implemented Day 1 and the
+  admission half of Day 2 (schema, join, draw, allocator, admission-gated holds). **Day 3
+  (protected release and exclusive offers) is not started.** Until it is, Task 05 fails closed
+  on every path that would return a protected seat to `AVAILABLE` (see the Task 05 note under
+  Day 2). Day 4, the FairShot half of Day 6 and Day 7 remain. Lock-order conflicts C1–C8 in
+  [`fairness-model.md`](fairness-model.md) §7.3 stay **unresolved**.
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of
   Cinéva, with correctness proven by tests and fairness measured by reproducible benchmarks.
 - **Specifications:** [`fairness-model.md`](fairness-model.md),
@@ -84,6 +88,28 @@ holds with one admission produce exactly one hold (concurrency test); expired ad
 refused at the exact expiry instant; outstanding admissions never exceed `min(cap, AVAILABLE
 seats)` under concurrent allocator runs and holds; an admitted customer cannot hold a seat whose
 hold expired (refused even with nobody waiting); a forfeited customer cannot rejoin the drop.
+
+**Task 05 (implemented, not merged).** Migrations `V14__admission_queue.sql` and
+`V15__protected_hold_admission_link.sql`. Package `com.moviebooking.admission` owns the queue,
+the draw and admission issuance; `booking` calls it and it never calls `booking`. The allocator
+(`AdmissionAllocator` + `AdmissionAllocatorScheduler`, interval `fairshot.allocator.interval`,
+default 1 s) draws, forfeits expired admissions and issues new ones. REST:
+`POST /api/admin/showtimes/{id}/admission-queue`, `GET` and `POST /api/showtimes/{id}/queue`,
+`GET /api/showtimes/{id}/queue/me`, `GET /api/admissions/{id}`. Contracts are in
+[`api.md`](api.md). Tests: `AdmissionDrawTest`, `QueueEntryRulesTest`, `RandomConfigTest`,
+`AdmissionQueueApiIT`, `ProtectedHoldIT`, `ProtectedConcurrencyIT`.
+
+**Fail-closed until Day 3, with regression tests.** `RELEASED` and `OFFERED` do not exist.
+A protected seat whose hold expires stays stored `HELD` and is not holdable, including when
+nobody is waiting (`ProtectedHoldIT`). The customer's own stale protected hold is refused
+(`409 ACTIVE_HOLD_EXISTS`) rather than expired, because expiring it would release the seat.
+`DELETE` of a protected hold returns `409 PROTECTED_RELEASE_NOT_SUPPORTED` and changes nothing.
+Checkout confirmation of an expired protected hold voids the capture, marks the hold `EXPIRED`
+and leaves the seat `HELD`. Cancellation of a protected showtime is refused entirely
+(`409 PROTECTED_SHOWTIME_CANCELLATION_NOT_SUPPORTED`), which is stricter than D21. No new
+admissions are issued once the showtime has started. These seats stay `HELD` until a future
+sweeper exists; that is a liveness limitation, not a correctness one. Conflicts C1–C8 remain
+unresolved: the refusals avoid the unsafe order, they do not prove the proposed resolutions.
 
 ### Day 3: Protected release and exclusive offers
 
