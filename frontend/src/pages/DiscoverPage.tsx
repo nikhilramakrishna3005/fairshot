@@ -84,7 +84,7 @@ export function DiscoverPage() {
                   zIndex: featured.length - index,
                 }}
               >
-                <Poster title={movie.title} className="aspect-[2/3] rounded-none shadow-[0_30px_60px_-28px_rgb(15_23_32/0.45)]" />
+                <Poster title={movie.title} showTitle={false} className="aspect-[2/3] rounded-none shadow-[0_30px_60px_-28px_rgb(15_23_32/0.45)]" />
               </motion.div>
             ))}
             <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/40 to-transparent" />
