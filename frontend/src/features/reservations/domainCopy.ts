@@ -10,6 +10,10 @@ export const VISA_INDEPENDENCE_NOTICE =
   'Department of State, any U.S. embassy or consulate, or any official visa scheduling provider. No real ' +
   'appointments are created.';
 
+/** Follows the backend disclaimer, which already states independence, so the notice does not repeat it. */
+export const VISA_NOT_OFFICIAL_NOTICE =
+  'It is not an official visa scheduling provider, and no real appointments are created.';
+
 export const VISA_PRIVACY_NOTICE =
   'FairShot never asks for passport numbers, DS-160 confirmation numbers or other immigration documents. Do not ' +
   'enter them anywhere.';

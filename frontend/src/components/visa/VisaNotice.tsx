@@ -1,5 +1,9 @@
 import { ShieldAlert } from 'lucide-react';
-import { VISA_INDEPENDENCE_NOTICE, VISA_PRIVACY_NOTICE } from '../../features/reservations/domainCopy.ts';
+import {
+  VISA_INDEPENDENCE_NOTICE,
+  VISA_NOT_OFFICIAL_NOTICE,
+  VISA_PRIVACY_NOTICE,
+} from '../../features/reservations/domainCopy.ts';
 
 /**
  * The independence and privacy notice every visa page carries. {@code disclaimer} is the
@@ -14,8 +18,14 @@ export function VisaNotice({ disclaimer, className = '' }: { disclaimer?: string
     >
       <ShieldAlert className="mt-0.5 size-4 shrink-0 text-teal-500" aria-hidden />
       <div className="space-y-1">
-        {disclaimer && <p className="font-medium text-mist-200" data-testid="visa-backend-disclaimer">{disclaimer}</p>}
-        <p>{VISA_INDEPENDENCE_NOTICE}</p>
+        {disclaimer ? (
+          <>
+            <p className="font-medium text-mist-200" data-testid="visa-backend-disclaimer">{disclaimer}</p>
+            <p>{VISA_NOT_OFFICIAL_NOTICE}</p>
+          </>
+        ) : (
+          <p className="font-medium text-mist-200">{VISA_INDEPENDENCE_NOTICE}</p>
+        )}
         <p>{VISA_PRIVACY_NOTICE}</p>
       </div>
     </aside>
