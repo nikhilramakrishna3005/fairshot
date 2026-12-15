@@ -78,7 +78,7 @@ function JourneyRail({ ui }: { ui: QueueUiState }) {
   );
 }
 
-function PositionLines({ rank, position }: { rank: number | null; position: number | null }) {
+function PositionLines({ rank, position, band }: { rank: number | null; position: number | null; band: 'OPENING' | 'LATE' }) {
   if (rank === null && position === null) return null;
   return (
     <dl className="mt-5 grid max-w-sm grid-cols-2 gap-3">
@@ -90,7 +90,8 @@ function PositionLines({ rank, position }: { rank: number | null; position: numb
       )}
       {rank !== null && (
         <div className="rounded-2xl bg-white/5 px-4 py-3 ring-1 ring-white/10">
-          <dt className="text-xs text-slate-300">Draw rank</dt>
+          {/* Late joiners were not part of the draw; their rank is their arrival order. */}
+          <dt className="text-xs text-slate-300">{band === 'OPENING' ? 'Draw rank' : 'Arrival rank'}</dt>
           <dd data-testid="queue-rank" className="mt-1 font-display text-2xl font-semibold text-white tabular-nums">{rank}</dd>
         </div>
       )}
@@ -220,7 +221,7 @@ export function VisaWaitingRoom(props: VisaWaitingRoomProps) {
       body = (
         <>
           <p>{ui.band === 'OPENING' ? 'The draw is complete.' : 'You joined after the draw, so you are placed in arrival order.'} Admission advances automatically — stay on this page.</p>
-          <PositionLines rank={ui.rank} position={ui.position} />
+          <PositionLines rank={ui.rank} position={ui.position} band={ui.band} />
         </>
       );
       ring = ui.position !== null
@@ -232,7 +233,7 @@ export function VisaWaitingRoom(props: VisaWaitingRoomProps) {
       body = (
         <>
           <p>{ui.position === 1 ? 'You are at the front of the line. Admission is issued as soon as an interview slot can be offered.' : 'Admission is issued automatically. Keep this page open.'}</p>
-          <PositionLines rank={ui.rank} position={ui.position} />
+          <PositionLines rank={ui.rank} position={ui.position} band={ui.band} />
         </>
       );
       ring = <RingLabel icon={<Sparkles className="size-8 text-teal-300" aria-hidden />} title={ui.position === 1 ? 'Next' : 'Waiting'} />;

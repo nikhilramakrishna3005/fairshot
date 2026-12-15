@@ -34,8 +34,8 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink-700/70 bg-ink-950/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
-        <div className="flex min-w-0 items-center gap-2 sm:gap-6">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-6">
           <Link to="/" className="shrink-0 rounded-lg" aria-label="FairShot home">
             <Logo />
           </Link>
@@ -44,7 +44,7 @@ export function Header() {
             <NavItem to="/movies" testId="nav-movies" label="Movies" icon={<Film className="size-4 text-teal-500" aria-hidden />} />
           </nav>
         </div>
-        <nav className="flex items-center gap-1 sm:gap-2" aria-label="Account">
+        <nav className="flex items-center gap-1 border-l border-ink-700 pl-2 sm:gap-2 sm:border-0 sm:pl-0" aria-label="Account">
           {user?.role === 'THEATER_ADMIN' ? (
             <NavItem to="/admin" testId="nav-admin" label="Admin" icon={<Clapperboard className="size-4 text-teal-500" aria-hidden />} />
           ) : (
@@ -76,7 +76,8 @@ export function Header() {
               icon={<LogIn className="size-4" aria-hidden />}
               data-testid="nav-login-button"
             >
-              Sign in
+              <span className="hidden sm:inline">Sign in</span>
+              <span className="sr-only sm:hidden">Sign in</span>
             </Button>
           )}
         </nav>
