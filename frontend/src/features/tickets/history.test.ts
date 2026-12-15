@@ -20,6 +20,7 @@ function booking(bookingId: string, startsAt = '2026-11-03T19:00:00Z'): BookingS
     seats: [],
     totalAmount: 12.5,
     confirmedAt: '2026-11-02T12:00:00Z',
+    reservationDomain: 'MOVIE',
   };
 }
 

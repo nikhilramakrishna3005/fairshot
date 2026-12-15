@@ -1,4 +1,4 @@
-import { CircleCheck } from 'lucide-react';
+import { CalendarCheck, CircleCheck } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useParams } from 'react-router';
 import { ApiError } from '../api/client.ts';
@@ -10,6 +10,11 @@ import { instantIn, localTime, longDate } from '../lib/dates.ts';
 import { describeError } from '../lib/errors.ts';
 import { price, seatList } from '../lib/format.ts';
 import { Poster } from '../components/Poster.tsx';
+import { FairShotMark } from '../components/brand/FairShotLogo.tsx';
+import { AppointmentSummary } from '../components/visa/AppointmentSummary.tsx';
+import { SimulatedTag, VisaNotice } from '../components/visa/VisaNotice.tsx';
+import { VISA_PAYMENT_NOTICE, copyFor, domainOf } from '../features/reservations/domainCopy.ts';
+import { displayCode, factsFromShowtime } from '../features/visa/labels.ts';
 import { Button, ButtonLink } from '../components/ui/Button.tsx';
 import { StateMessage } from '../components/ui/StateMessage.tsx';
 
@@ -33,8 +38,8 @@ export function ConfirmationPage() {
   if (!user && !known) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20">
-        <StateMessage block title="Sign in to view this ticket" action={<Button onClick={() => void requestLogin()}>Sign in</Button>}>
-          Tickets are only shown to the customer who booked them.
+        <StateMessage block title="Sign in to view this reservation" testId="confirmation-sign-in" action={<Button onClick={() => void requestLogin()} data-testid="confirmation-sign-in-button">Sign in</Button>}>
+          Tickets and appointments are only shown to the customer who reserved them.
         </StateMessage>
       </div>
     );
@@ -43,8 +48,8 @@ export function ConfirmationPage() {
     const notFound = booking.error instanceof ApiError && booking.error.status === 404;
     return (
       <div className="mx-auto max-w-3xl px-4 py-20">
-        <StateMessage block tone={notFound ? 'info' : 'error'} title={notFound ? 'Booking not found' : 'This ticket could not be loaded'}
-          action={notFound ? <ButtonLink to="/">Browse movies</ButtonLink> : <Button onClick={booking.reload}>Try again</Button>}>
+        <StateMessage block tone={notFound ? 'info' : 'error'} title={notFound ? 'Booking not found' : 'This reservation could not be loaded'}
+          action={notFound ? <ButtonLink to="/tickets">My reservations</ButtonLink> : <Button onClick={booking.reload}>Try again</Button>}>
           {notFound ? 'No booking with this reference exists for your account.' : describeError(booking.error)}
         </StateMessage>
       </div>
@@ -53,7 +58,83 @@ export function ConfirmationPage() {
   if (!booking.data) {
     return <div className="mx-auto max-w-3xl px-4 py-20"><div className="skeleton h-96" /></div>;
   }
+  if (domainOf(booking.data) === 'VISA') {
+    return <AppointmentConfirmation booking={booking.data} showtime={showtime.data ?? null} />;
+  }
   return <Ticket booking={booking.data} showtime={showtime.data ?? null} />;
+}
+
+function AppointmentConfirmation({ booking, showtime }: { booking: BookingConfirmation; showtime: ShowtimeDetail | null }) {
+  const { api } = useAuth();
+  const slot = useAsync(() => api.visaSlot(booking.showtimeId), [api, booking.showtimeId]);
+  const copy = copyFor('VISA');
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
+      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }} className="text-center">
+        <span className="inline-grid size-14 place-items-center rounded-full bg-success-400/12">
+          <CalendarCheck className="size-7 text-success-400" aria-hidden />
+        </span>
+        <h1 data-testid="appointment-confirmed-heading" className="mt-4 font-display text-3xl font-semibold tracking-tight text-mist-50 sm:text-4xl">
+          Appointment confirmed
+        </h1>
+        <p className="mt-2 text-mist-400">Your simulated interview appointment is reserved. Keep the reference below.</p>
+      </motion.div>
+
+      <motion.article
+        data-testid="booking-confirmation"
+        data-booking-id={booking.bookingId}
+        data-domain="VISA"
+        initial={{ opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.35, delay: 0.05 }}
+        className="mt-10 overflow-hidden rounded-3xl bg-ink-850 shadow-2xl ring-1 ring-ink-700"
+        aria-label={`Appointment ${booking.reference}`}
+      >
+        <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0F1720] px-6 py-5 sm:px-8">
+          <div className="flex items-center gap-3">
+            <FairShotMark className="size-9" />
+            <div>
+              <p className="text-[0.7rem] font-semibold tracking-[0.18em] text-teal-300 uppercase">Simulated appointment</p>
+              <p className="font-display text-xl font-semibold text-white">
+                {slot.data ? displayCode(slot.data.category.code) : booking.movieTitle}
+              </p>
+            </div>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-slate-300">Reference</p>
+            <p data-testid="booking-reference" className="font-mono text-2xl font-semibold tracking-wider text-white">{booking.reference}</p>
+          </div>
+        </div>
+        <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-[1fr_15rem]">
+          {showtime ? <AppointmentSummary facts={factsFromShowtime(showtime)} /> : <div className="skeleton h-40" />}
+          <dl className="space-y-4 border-t border-ink-700 pt-6 text-sm md:border-t-0 md:border-l md:pt-0 md:pl-8">
+            <div>
+              <dt className="eyebrow text-mist-400">Interview slot</dt>
+              <dd data-testid="appointment-unit" className="mt-1 font-medium text-mist-50">{booking.seats.map((seat) => copy.unitName(seat)).join(', ')}</dd>
+            </div>
+            <div>
+              <dt className="eyebrow text-mist-400">Status</dt>
+              <dd className="mt-1 font-medium text-success-400">Confirmed</dd>
+            </div>
+            <div>
+              <dt className="eyebrow text-mist-400">Fee paid</dt>
+              <dd className="mt-1 flex items-center gap-2 font-semibold text-mist-50">
+                <span data-testid="ticket-total">{price(booking.totalAmount)}</span> <SimulatedTag />
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <p className="border-t border-ink-700 px-6 py-4 text-xs leading-relaxed text-mist-400 sm:px-8">{VISA_PAYMENT_NOTICE}</p>
+      </motion.article>
+
+      <VisaNotice className="mt-6" disclaimer={slot.data?.disclaimer} />
+
+      <div className="mt-8 flex flex-wrap justify-center gap-3">
+        <ButtonLink to="/tickets" variant="secondary" data-testid="confirmation-my-tickets">All my reservations</ButtonLink>
+        <ButtonLink to="/appointments" variant="secondary">Find another appointment</ButtonLink>
+      </div>
+    </div>
+  );
 }
 
 function Ticket({ booking, showtime }: { booking: BookingConfirmation; showtime: ShowtimeDetail | null }) {
@@ -125,7 +206,7 @@ function Ticket({ booking, showtime }: { booking: BookingConfirmation; showtime:
 
       <div className="mt-8 flex flex-wrap justify-center gap-3">
         <ButtonLink to="/tickets" variant="secondary" data-testid="confirmation-my-tickets">All my tickets</ButtonLink>
-        <ButtonLink to="/" variant="secondary">Book another movie</ButtonLink>
+        <ButtonLink to="/movies" variant="secondary">Book another movie</ButtonLink>
       </div>
     </div>
   );

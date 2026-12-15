@@ -49,7 +49,7 @@ export function MoviePage() {
   if (movies.status === 'success' && !movie) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20">
-        <StateMessage block title="Movie not found" action={<ButtonLink to="/">Browse movies</ButtonLink>}>
+        <StateMessage block title="Movie not found" action={<ButtonLink to="/movies">Browse movies</ButtonLink>}>
           This movie is not in the FairShot catalog.
         </StateMessage>
       </div>
@@ -70,7 +70,7 @@ export function MoviePage() {
             <div className="skeleton aspect-[2/3] w-40 sm:w-52" />
           )}
           <div className="min-w-0">
-            <Link to={`/${backSearch}`} className="inline-flex items-center gap-1.5 rounded text-sm text-mist-400 hover:text-mist-50">
+            <Link to={`/movies${backSearch}`} className="inline-flex items-center gap-1.5 rounded text-sm text-mist-400 hover:text-mist-50">
               <ArrowLeft className="size-4" aria-hidden /> All movies
             </Link>
             {movie ? (

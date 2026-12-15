@@ -26,6 +26,11 @@ import type {
   ShowtimeSearchParams,
   TheaterOverview,
   TheaterSchedule,
+  VisaCategory,
+  VisaConsulate,
+  VisaInventory,
+  VisaSlot,
+  VisaSlotQuery,
 } from './types.ts';
 
 export interface BookingHistoryParams {
@@ -186,6 +191,12 @@ export function createApiClient(options: ApiClientOptions) {
     searchShowtimes: (params: ShowtimeSearchParams) => get<ShowtimePage>(`/api/showtimes${toQuery(params)}`),
     showtime: (showtimeId: number) => get<ShowtimeDetail>(`/api/showtimes/${showtimeId}`),
     seatMap: (showtimeId: number) => get<SeatMap>(`/api/showtimes/${showtimeId}/seats`),
+    visaCategories: () => get<VisaCategory[]>('/api/visa/categories'),
+    visaConsulates: () => get<VisaConsulate[]>('/api/visa/consulates'),
+    /** Future slots of one category at one consulate on a local calendar date ("yyyy-MM-dd"). */
+    visaSlots: (query: VisaSlotQuery) => get<VisaSlot[]>(`/api/visa/slots${toQuery(query)}`),
+    visaSlot: (slotId: number) => get<VisaSlot>(`/api/visa/slots/${slotId}`),
+    visaInventory: (slotId: number) => get<VisaInventory>(`/api/visa/slots/${slotId}/inventory`),
     /**
      * Protected-sale queue summary. 404 means the showtime is unprotected (FCFS); callers treat
      * that as null rather than an error. Retryable: GET is idempotent. Returns ApiResponse so

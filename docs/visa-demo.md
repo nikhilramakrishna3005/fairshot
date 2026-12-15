@@ -1,0 +1,104 @@
+# Visa appointment demo: randomized admission and exclusive reallocation
+
+- **Status:** Implemented demo tooling (Task 08D). The visa experience is a **simulation**:
+  FairShot is an independent engineering project, not affiliated with the U.S. Department of
+  State, any U.S. embassy or consulate, or any official visa scheduling provider. No real
+  appointments are created, fees and payments are simulated, and no personal or immigration data
+  is collected.
+- **Works on any day.** The demo schedules a fresh release on demand instead of relying on the
+  seeder's calendar-bound slots.
+
+## What the demo shows
+
+1. **Randomized admission.** Everyone who joins during a release's registration window gets the
+   same chance: when the window closes, entries are ranked at random. Joining first gives no advantage.
+2. **Exclusive, one-at-a-time admission.** Admissions are issued in rank order. Each admitted
+   applicant may reserve one interview slot before their admission expires (120 s on this stack).
+3. **Exclusive reallocation.** If the holder releases the interview slot, it is never put back on
+   open sale while someone is waiting. It is offered to the next person in line alone, who has
+   60 s to accept.
+
+## Commands
+
+The demo runs as its own throwaway Compose project, `fairshot-demo` (database `fairshot_demo`, its
+own volume, <http://localhost:3977>, production-like TTLs). It never touches the main stack on
+port 3000 or the Playwright stack on port 3200. Prerequisites: Docker, Node 22.18+, and a `.env`
+copied from `.env.example`.
+
+```bash
+scripts/visa-demo.sh up                              # build and start; provisions the slot admin
+scripts/visa-demo.sh release --units 1 --window 90   # a fresh protected release, opening now
+scripts/visa-demo.sh status <slotId>                 # window, entries (rank/position), units
+scripts/visa-demo.sh join <slotId> e2e.alice e2e.bob # optional: more entrants via the API
+scripts/visa-demo.sh reset                           # wipe the demo database and start again
+scripts/visa-demo.sh down                            # stop and delete the demo stack
+```
+
+`release` options: `--units 1|2` (capacity; 1 makes scarcity visible with two people),
+`--window <seconds>` (registration window, default 90), `--opens-in <seconds>` (default 0; use for
+example `--opens-in 120` to show the "Registration opens soon" countdown first), and
+`--category F-1|B1-B2|H-1B`. It prints the release's IST times and the URL to open.
+
+`release` and `status` call only the public and admin HTTP APIs (`scripts/visa-demo.mjs`). The
+admin account `e2e.visa-admin` exists only in throwaway databases: `scripts/visa-demo.sh up`
+creates it with `scripts/sql/visa-test-admin.sql`, which refuses any database other than
+`fairshot_demo` or `fairshot_e2e`. The driver refuses to talk to ports 3000 and 3200.
+
+## Walkthrough (two browser windows)
+
+Use two separate browser sessions, for example a normal window and a private window, because
+each session keeps its sign-in in memory only. Accounts are the public local demo accounts
+listed in the README.
+
+| Window | Account | Password |
+|---|---|---|
+| A | `alice` | `alice-demo-pass` |
+| B | `bob` | `bob-demo-pass` |
+
+1. `scripts/visa-demo.sh release --units 1 --window 90` and open the printed
+   `/appointments/<slotId>` URL in both windows. Sign in (**Sign in** in the header) as alice in
+   A and bob in B.
+2. **Registration window.** Both windows show *Registration is open* with a countdown to the
+   window's close. Click **Join the waiting room** in both. Each switches to *You're in. The draw
+   is pending* with a countdown to the draw.
+3. **Draw.** When the window closes, both entries are ranked at random at the same moment. With
+   one interview slot, one window shows *You're admitted* with a 2-minute admission countdown and
+   the interview-slot picker; the other shows *You're next* with its position in line and draw
+   rank, all taken from the server. Which window wins changes from run to run.
+4. **Reserve.** In the admitted window choose **Interview slot 1** and click **Reserve**. The
+   simulated checkout opens with *Appointment held for* and the appointment summary in IST.
+5. **Release.** Instead of paying, click **Release appointment and go back**. The interview slot
+   does not return to open sale: within a couple of seconds the other window switches to
+   *Exclusive appointment offer* with a 60-second countdown, and the availability panel shows the
+   unit as *Held for the line*.
+6. **Accept.** In the offered window click **Accept exclusive offer**, choose **Card approved**
+   and pay. *Appointment confirmed* shows the reference, consulate, IST time, interview slot and
+   simulated fee. **My reservations** lists it as an appointment.
+
+Variations:
+
+- **Bigger draw.** Before the window closes, `scripts/visa-demo.sh join <slotId> e2e.alice e2e.bob`
+  adds two more entrants. `status <slotId>` then shows four random ranks. The exclusive offer
+  goes to whoever is next in line, which may be an API-only account without a browser window, so
+  keep to the two windows when you want to show the offer itself.
+- **Expiry.** Let the admission (120 s) or the offer (60 s) run out instead of acting: the window
+  shows *Your turn expired*, and the next person in line moves up. An account cannot rejoin the
+  same release, so run `release` again for another round.
+- **Seeded slots.** A fresh stack (`reset`) also opens 5-minute registration windows on all the
+  seeder's slots for the next five weekdays, browsable at `/appointments`.
+
+## Resetting
+
+Every `release` creates a new appointment slot, so you can repeat the walkthrough indefinitely
+without resetting. `scripts/visa-demo.sh reset` wipes the demo database (bookings included);
+`down` removes the stack and volume.
+
+## Limits
+
+- Identity is a local demo account; FairShot does not verify identity and does not stop one person
+  from using several accounts ([`threat-model.md`](threat-model.md)).
+- Each appointment time has its own waiting room. Joining several releases at once is not prevented
+  ([`proposals/visa-appointment-architecture.md`](proposals/visa-appointment-architecture.md) §5).
+- Recorded walkthrough (2026-12-15, two windows as above): one video per window,
+  `fairshot-visa-demo-window-a-alice-admitted-then-releases.webm` and
+  `fairshot-visa-demo-window-b-bob-exclusive-offer-confirmed.webm`, kept outside the repository.
