@@ -135,7 +135,23 @@ LEFT JOIN (SELECT hold_id, count(DISTINCT seat_id) AS seats
            FROM bench.seat_event
            WHERE new_status = 'HELD'
            GROUP BY hold_id) n ON n.hold_id = h.id
-WHERE coalesce(n.seats, 0) <> 1;
+WHERE coalesce(n.seats, 0) <> 1
+
+-- A released seat has no owner. An offer belongs only to an entry that is allowed to hold one
+-- (OFFERED, or ADMITTED with a fallback). Constraints already reject a malformed row; this catches
+-- an offer left behind on an entry whose turn is over.
+UNION ALL
+SELECT 'RELEASED_SEAT_HAS_OWNER',
+       format('showtime %s seat %s is RELEASED but still references an owner', showtime_id, seat_id)
+FROM show_seat
+WHERE status = 'RELEASED'
+  AND (hold_id IS NOT NULL OR booking_id IS NOT NULL OR offer_entry_id IS NOT NULL)
+UNION ALL
+SELECT 'OFFER_ENTRY_NOT_ELIGIBLE',
+       format('showtime %s seat %s is offered to entry %s, which is %s', s.showtime_id, s.seat_id, e.id, e.status)
+FROM show_seat s
+JOIN queue_entry e ON e.id = s.offer_entry_id
+WHERE s.status = 'OFFERED' AND e.status NOT IN ('OFFERED', 'ADMITTED');
 
 CREATE TEMP VIEW unresolved_payment AS
 SELECT pa.id AS payment_id, pa.hold_id, pa.status AS attempt_status,

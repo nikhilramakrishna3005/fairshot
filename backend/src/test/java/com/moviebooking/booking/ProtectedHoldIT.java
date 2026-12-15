@@ -43,7 +43,7 @@ import com.moviebooking.security.AuthenticatedUser;
 /**
  * Holds on a protected sale (docs/fairness-model.md §5.2, §6.2): admission required and consumed
  * only with a successful one-seat hold, stored-AVAILABLE seats only, and every lifecycle path that
- * would put a protected seat back to AVAILABLE refused or kept HELD.
+ * would put a protected seat back to AVAILABLE is refused. Release and expiry move it to RELEASED.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -204,40 +204,39 @@ class ProtectedHoldIT {
     }
 
     @Test
-    void anExpiredProtectedSeatIsNeverClaimableDirectlyEvenWithNobodyWaiting() throws Exception {
+    void anExpiredProtectedSeatIsNotClaimableBeforeTheAllocatorRuns() throws Exception {
         hold(ALICE, List.of(seats.get(0)), admission(alice)).andExpect(status().isCreated());
-        clock.set(CLOSES.plus(HOLD_TTL).plusSeconds(1));
-        AuthenticatedUser late = db.createCustomers(1).getFirst();
-        admissionService.join(late, showtime);
-        allocator.allocate(queue.queueId(showtime));
-        UUID lateAdmission = queue.admissionId(showtime, late.id());
-        assertThat(queue.entries(showtime, "WAITING")).as("nobody else waits").isZero();
+        // The hold TTL is longer than an admission, so pull the stored expiry forward without
+        // passing Bob's admission. The seat stays HELD and is still not claimable.
+        jdbcTemplate.update(
+                "UPDATE seat_hold SET expires_at = created_at + interval '1 second' WHERE showtime_id = ?", showtime);
+        jdbcTemplate.update("""
+                UPDATE show_seat SET hold_expires_at = created_at + interval '1 second'
+                FROM seat_hold WHERE seat_hold.id = show_seat.hold_id AND show_seat.showtime_id = ?""", showtime);
+        clock.set(CLOSES.plusSeconds(30));
 
-        assertThatThrownBy(() -> holdService.createHold(late, showtime, List.of(seats.get(0)), lateAdmission))
+        assertThatThrownBy(() -> holdService.createHold(bob, showtime, List.of(seats.get(0)), admission(bob)))
                 .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.code()).isEqualTo("SEATS_UNAVAILABLE"));
-        assertThatThrownBy(() -> holdService.createHold(late, showtime, List.of(seats.get(0)), null))
-                .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.code()).isEqualTo("ADMISSION_REQUIRED"));
         mockMvc.perform(get("/api/showtimes/{id}/seats", showtime))
                 .andExpect(jsonPath("$.seats[?(@.seatId == " + seats.get(0) + ")].status").value("HELD"));
-
-        assertThat(holdService.createHold(late, showtime, List.of(seats.get(1)), lateAdmission).seatIds())
-                .containsExactly(seats.get(1));
-    }
-
-    @Test
-    void releasingAProtectedHoldIsRefusedAndTheSeatStaysHeld() throws Exception {
-        UUID holdId = holdId(hold(ALICE, List.of(seats.get(0)), admission(alice)).andExpect(status().isCreated()));
-
-        mockMvc.perform(delete("/api/holds/{id}", holdId).with(ALICE))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("PROTECTED_RELEASE_NOT_SUPPORTED"));
-
-        assertThat(db.holdStatus(holdId)).isEqualTo("ACTIVE");
         assertThat(db.seatStatus(showtime, seats.get(0))).isEqualTo("HELD");
     }
 
     @Test
-    void aCaptureAfterAProtectedHoldExpiredIsVoidedAndTheSeatStaysHeld() throws Exception {
+    void releasingAProtectedHoldMovesTheSeatToReleasedAndKeepsTheEntryConsumed() throws Exception {
+        UUID holdId = holdId(hold(ALICE, List.of(seats.get(0)), admission(alice)).andExpect(status().isCreated()));
+
+        mockMvc.perform(delete("/api/holds/{id}", holdId).with(ALICE)).andExpect(status().isNoContent());
+
+        assertThat(db.holdStatus(holdId)).isEqualTo("RELEASED");
+        assertThat(db.seatStatus(showtime, seats.get(0))).isEqualTo("RELEASED");
+        assertThat(queue.entryStatus(showtime, alice.id())).isEqualTo("CONSUMED");
+        assertThatThrownBy(() -> holdService.createHold(bob, showtime, List.of(seats.get(0)), admission(bob)))
+                .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.code()).isEqualTo("SEATS_UNAVAILABLE"));
+    }
+
+    @Test
+    void aCaptureAfterAProtectedHoldExpiredIsVoidedAndTheSeatIsReleased() throws Exception {
         UUID holdId = holdId(hold(ALICE, List.of(seats.get(0)), admission(alice)).andExpect(status().isCreated()));
         UUID attempt = checkout.startAttempt(alice, holdId, "late-capture", PaymentScenario.SUCCESS).attempt().id();
         clock.set(CLOSES.plus(HOLD_TTL));
@@ -246,21 +245,16 @@ class ProtectedHoldIT {
 
         assertThat(confirmation.mustVoid()).isTrue();
         assertThat(db.holdStatus(holdId)).isEqualTo("EXPIRED");
-        assertThat(db.seatStatus(showtime, seats.get(0))).as("not reset to AVAILABLE").isEqualTo("HELD");
+        assertThat(db.seatStatus(showtime, seats.get(0))).as("released, not left claimable").isEqualTo("RELEASED");
         assertThat(db.count("booking")).isZero();
-        AuthenticatedUser late = db.createCustomers(1).getFirst();
-        admissionService.join(late, showtime);
-        allocator.allocate(queue.queueId(showtime));
-        UUID lateAdmission = queue.admissionId(showtime, late.id());
-        assertThatThrownBy(() -> holdService.createHold(late, showtime, List.of(seats.get(0)), lateAdmission))
-                .isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.code()).isEqualTo("SEATS_UNAVAILABLE"));
+        assertThat(queue.entryStatus(showtime, alice.id())).isEqualTo("CONSUMED");
     }
 
     @Test
     void cancellingAProtectedShowtimeIsRefused() throws Exception {
         mockMvc.perform(post("/api/admin/showtimes/{id}/cancel", showtime).with(DALLAS_ADMIN))
                 .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.code").value("PROTECTED_SHOWTIME_CANCELLATION_NOT_SUPPORTED"));
+                .andExpect(jsonPath("$.code").value("SHOWTIME_HAS_LIVE_ADMISSIONS"));
         assertThat(db.showtimeStatus(showtime)).isEqualTo("SCHEDULED");
     }
 

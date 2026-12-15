@@ -43,6 +43,12 @@ public class ShowSeat {
     @Column(name = "booking_id")
     private UUID bookingId;
 
+    @Column(name = "offer_entry_id")
+    private Long offerEntryId;
+
+    @Column(name = "offer_expires_at")
+    private Instant offerExpiresAt;
+
     @Column(nullable = false)
     private BigDecimal price;
 
@@ -59,6 +65,18 @@ public class ShowSeat {
 
     public UUID getBookingId() {
         return bookingId;
+    }
+
+    public UUID getHoldId() {
+        return holdId;
+    }
+
+    public Long getOfferEntryId() {
+        return offerEntryId;
+    }
+
+    public Instant getOfferExpiresAt() {
+        return offerExpiresAt;
     }
 
     /**
@@ -81,11 +99,18 @@ public class ShowSeat {
         return status == ShowSeatStatus.HELD && holdId.equals(hold);
     }
 
+    /** Live while {@code now} is strictly before {@code offerExpiresAt}. */
+    boolean isOfferLiveAt(Instant now) {
+        return status == ShowSeatStatus.OFFERED && offerExpiresAt.isAfter(now);
+    }
+
     /** Overwrites any expired hold reference; callers must check availability first. */
     void hold(UUID newHoldId, Instant expiresAt) {
         status = ShowSeatStatus.HELD;
         holdId = newHoldId;
         holdExpiresAt = expiresAt;
+        offerEntryId = null;
+        offerExpiresAt = null;
     }
 
     /** Permanent: no code path moves a BOOKED seat to any other status. */
@@ -94,12 +119,43 @@ public class ShowSeat {
         bookingId = newBookingId;
         holdId = null;
         holdExpiresAt = null;
+        offerEntryId = null;
+        offerExpiresAt = null;
     }
 
+    /** First-come-first-served release, and the allocator's return when nobody is eligible. */
     void release() {
         status = ShowSeatStatus.AVAILABLE;
         holdId = null;
         holdExpiresAt = null;
+        offerEntryId = null;
+        offerExpiresAt = null;
+    }
+
+    /** Protected release: the seat waits for an offer and is not directly holdable (D7, D26). */
+    void releaseToPool() {
+        status = ShowSeatStatus.RELEASED;
+        holdId = null;
+        holdExpiresAt = null;
+        offerEntryId = null;
+        offerExpiresAt = null;
+    }
+
+    void offerTo(long entryId, Instant expiresAt) {
+        if (status != ShowSeatStatus.RELEASED) {
+            throw new IllegalStateException("Seat " + seatId + " is " + status + ", not RELEASED");
+        }
+        status = ShowSeatStatus.OFFERED;
+        offerEntryId = entryId;
+        offerExpiresAt = expiresAt;
+    }
+
+    /** An expired or superseded offer waits for the next eligible entry. */
+    void endOffer() {
+        if (status != ShowSeatStatus.OFFERED) {
+            throw new IllegalStateException("Seat " + seatId + " is " + status + ", not OFFERED");
+        }
+        releaseToPool();
     }
 
     public static class Key implements Serializable {

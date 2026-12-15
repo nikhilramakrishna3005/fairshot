@@ -149,9 +149,42 @@ public class QueueEntry {
         consumedAt = now;
     }
 
+    /** A waiting entry now owns one exclusive offer. An admitted fallback stays ADMITTED. */
+    void markOffered() {
+        require(EntryStatus.WAITING);
+        if (rank == null) {
+            throw new IllegalStateException("Entry " + id + " cannot be offered before it is ranked");
+        }
+        status = EntryStatus.OFFERED;
+    }
+
+    /**
+     * Accepting an offer ends the entry's turn (D9, D17). An admitted entry may do this after its
+     * admission has expired, as long as the offer itself is still live; the caller checks that.
+     */
+    void consumeOffer(Instant now) {
+        if (status != EntryStatus.OFFERED && status != EntryStatus.ADMITTED) {
+            throw new IllegalStateException("Entry " + id + " is " + status + " and has no offer to accept");
+        }
+        status = EntryStatus.CONSUMED;
+        consumedAt = now;
+    }
+
     void forfeit() {
         require(EntryStatus.ADMITTED);
         status = EntryStatus.FORFEITED;
+    }
+
+    /** An exclusive offer expired. The entry loses its place (D10, D16). */
+    void forfeitOffer() {
+        require(EntryStatus.OFFERED);
+        status = EntryStatus.FORFEITED;
+    }
+
+    /** Cancellation of a showtime that this waiting entry never held (D21). */
+    void close() {
+        require(EntryStatus.WAITING);
+        status = EntryStatus.CLOSED;
     }
 
     private void require(EntryStatus expected) {

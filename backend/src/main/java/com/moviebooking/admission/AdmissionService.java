@@ -104,6 +104,10 @@ public class AdmissionService {
             throw ApiException.conflict("SHOWTIME_CLOSED", "The showtime has started or was cancelled",
                     Map.of("showtimeId", showtimeId));
         }
+        if (queue.isClosed()) {
+            throw ApiException.conflict("QUEUE_CLOSED", "The queue for this showtime is closed",
+                    Map.of("showtimeId", showtimeId));
+        }
         if (!queue.acceptsJoinsAt(now)) {
             throw ApiException.conflict("QUEUE_NOT_OPEN", "The queue for this showtime is not open yet",
                     Map.of("opensAt", queue.getOpensAt()));
@@ -117,6 +121,12 @@ public class AdmissionService {
     @Transactional(readOnly = true)
     public QueueView queueInfo(long showtimeId) {
         return QueueView.of(queues.findByShowtimeId(showtimeId).orElseThrow(ResourceNotFoundException::new));
+    }
+
+    @Transactional(readOnly = true)
+    public QueueEntry requireEntry(long showtimeId, long customerId) {
+        AdmissionQueue queue = queues.findByShowtimeId(showtimeId).orElseThrow(ResourceNotFoundException::new);
+        return entries.findByQueueIdAndCustomerId(queue.getId(), customerId).orElseThrow(ResourceNotFoundException::new);
     }
 
     @Transactional(readOnly = true)
@@ -154,7 +164,8 @@ public class AdmissionService {
                     "This admission was already used for a hold", Map.of("admissionId", admissionId));
             case FORFEITED -> throw new ApiException(HttpStatus.FORBIDDEN, "ADMISSION_EXPIRED",
                     "The admission has expired", Map.of("expiresAt", entry.getAdmissionExpiresAt()));
-            case WAITING -> throw new IllegalStateException("A waiting entry has no admission id");
+            case WAITING, OFFERED, CLOSED -> throw new IllegalStateException(
+                    "Entry " + entry.getId() + " is " + entry.getStatus() + " and has no admission");
         };
     }
 
@@ -162,6 +173,46 @@ public class AdmissionService {
     @Transactional(propagation = Propagation.MANDATORY)
     public void consume(QueueEntry entry, Instant now) {
         entry.consume(now);
+    }
+
+    /** Accepting an offer ends the entry's turn, including a still-live admission (D9, D24). */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void consumeOffer(QueueEntry entry, Instant now) {
+        entry.consumeOffer(now);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void markWaitingOffered(QueueEntry entry) {
+        entry.markOffered();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<QueueEntry> lockEntries(long queueId) {
+        return entries.lockAll(queueId);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<QueueEntry> lockEntry(long queueId, long customerId) {
+        return entries.lockByCustomer(queueId, customerId);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void forfeitEntry(QueueEntry entry) {
+        if (entry.getStatus() == EntryStatus.OFFERED) {
+            entry.forfeitOffer();
+        } else {
+            entry.forfeit();
+        }
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void closeEntry(QueueEntry entry) {
+        entry.close();
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void closeQueue(AdmissionQueue queue) {
+        queue.close();
     }
 
     // --- Allocator (booking's allocator transaction) -----------------------------------------------
@@ -177,19 +228,25 @@ public class AdmissionService {
     }
 
     /**
-     * With the queue row locked: runs the draw if it is due, forfeits expired admissions, then
-     * admits waiting entries in rank order. New admissions are bounded by both the cap and the
-     * AVAILABLE seats, counting admissions already outstanding (D23), so every outstanding
-     * admission is backed by at least one AVAILABLE seat.
+     * With the queue row and its entries locked: ranks opening-window entries once the window has
+     * closed. The booking allocator forfeits and offers before it calls {@link #admitWaiting}.
      */
     @Transactional(propagation = Propagation.MANDATORY)
-    public Allocation allocate(AdmissionQueue queue, long availableSeats, Instant now) {
-        long queueId = queue.getId();
-        boolean drawnNow = drawIfDue(queue, now);
+    public boolean draw(AdmissionQueue queue, Instant now) {
+        return drawIfDue(queue, now);
+    }
+
+    /**
+     * Issues admissions in rank order. New admissions are bounded by both the cap and the
+     * AVAILABLE seats, counting admissions already outstanding (D23). Forfeiture is the caller's
+     * job, because an admitted entry with a live fallback offer must not be forfeited here.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Allocation admitWaiting(AdmissionQueue queue, long availableSeats, Instant now) {
         if (!queue.isDrawn()) {
             return new Allocation(false, 0, 0, 0);
         }
-        int forfeited = entries.forfeitExpired(queueId, now);
+        long queueId = queue.getId();
         long outstanding = entries.countByQueueIdAndStatus(queueId, EntryStatus.ADMITTED);
         long capacity = Math.max(0, Math.min(maxOutstanding - outstanding, availableSeats - outstanding));
         List<QueueEntry> admitted = capacity == 0 ? List.of() : entries.lockNextWaiting(queueId, (int) capacity);
@@ -197,7 +254,7 @@ public class AdmissionService {
             entry.admit(UUID.randomUUID(), now, admissionTtl);
         }
         entries.flush();
-        return new Allocation(drawnNow, forfeited, admitted.size(), outstanding + admitted.size());
+        return new Allocation(false, 0, admitted.size(), outstanding + admitted.size());
     }
 
     private boolean drawIfDue(AdmissionQueue queue, Instant now) {
@@ -221,7 +278,10 @@ public class AdmissionService {
     }
 
     private EntryView view(QueueEntry entry, AdmissionQueue queue, Instant now) {
-        EntryStatus status = entry.effectiveStatusAt(now);
+        // Stored status: an admission can be past its expiry while a fallback offer is still live,
+        // and only the allocator may forfeit that entry (D24). The grant is omitted when the
+        // admission itself is no longer live.
+        EntryStatus status = entry.getStatus();
         Long position = status == EntryStatus.WAITING && entry.getRank() != null
                 ? entries.countWaitingAhead(queue.getId(), entry.getRank()) + 1 : null;
         AdmissionGrant grant = entry.hasLiveAdmissionAt(now)

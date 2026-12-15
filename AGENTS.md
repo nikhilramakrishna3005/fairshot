@@ -77,7 +77,7 @@ Java packages with clear ownership. Keep it small and explainable.
 |---|---|---|
 | `catalog` | Movies, languages, genres; the showtime search query | — |
 | `theater` | Cities, theaters, screens, seats, showtimes; creates `show_seat` rows for new showtimes | `catalog` |
-| `admission` | Admission queues, queue entries, ranks, the draw, admission IDs. Offer entry state is specified and not implemented | `theater` |
+| `admission` | Admission queues, queue entries, ranks, the draw, admission IDs, and the entry state of an offer | `theater` |
 | `booking` | Seat inventory per showtime (including `RELEASED` and `OFFERED`), holds, offers' seat state, the allocator, bookings, outbox events | `theater`, `payment`, `admission` |
 | `payment` | Payment attempts, `SimulatedPaymentProvider` and its ledger | — |
 | `admin` | Theater-admin REST endpoints | `theater`, `security` |

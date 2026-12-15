@@ -16,8 +16,9 @@ $$;
 
 BEGIN;
 UPDATE show_seat
-SET status = 'AVAILABLE', hold_id = NULL, hold_expires_at = NULL, booking_id = NULL
-WHERE status <> 'AVAILABLE';
+SET status = 'AVAILABLE', hold_id = NULL, hold_expires_at = NULL, booking_id = NULL,
+    offer_entry_id = NULL, offer_expires_at = NULL
+WHERE status <> 'AVAILABLE' OR offer_entry_id IS NOT NULL;
 DELETE FROM notification_inbox;
 DELETE FROM outbox_event;
 DELETE FROM booking_seat;

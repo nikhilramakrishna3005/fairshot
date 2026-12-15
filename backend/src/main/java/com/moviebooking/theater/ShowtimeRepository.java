@@ -51,14 +51,21 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
 
     /**
      * A theater's showtimes starting in {@code [from, to)}, with prices and sales read from the
-     * inventory. Read-only use of booking's {@code show_seat}; a hold past its expiry counts as free.
+     * inventory. Read-only use of booking's {@code show_seat}. On an unprotected showtime a hold
+     * past its expiry counts as free. On a protected showtime an expired hold, a RELEASED seat
+     * and an OFFERED seat all count as unavailable (fairness model D26).
      */
     @Query(value = """
             SELECT st.id AS showtimeId, st.screen_id AS screenId, sc.name AS screenName, st.movie_id AS movieId,
                    st.language_code AS languageCode, st.status AS status, st.starts_at AS startsAt,
                    st.ends_at AS endsAt, count(ss.seat_id) AS seatCount,
                    count(ss.seat_id) FILTER (WHERE ss.status = 'BOOKED') AS bookedSeats,
-                   count(ss.seat_id) FILTER (WHERE ss.status = 'HELD' AND ss.hold_expires_at > :now) AS heldSeats,
+                   count(ss.seat_id) FILTER (WHERE
+                       ss.status IN ('RELEASED', 'OFFERED')
+                       OR (ss.status = 'HELD' AND (
+                           ss.hold_expires_at > :now
+                           OR EXISTS (SELECT 1 FROM admission_queue aq
+                                      WHERE aq.showtime_id = st.id AND aq.status <> 'CLOSED')))) AS heldSeats,
                    min(ss.price) FILTER (WHERE se.category = 'STANDARD') AS standardPrice,
                    min(ss.price) FILTER (WHERE se.category = 'PREMIUM') AS premiumPrice
             FROM showtime st

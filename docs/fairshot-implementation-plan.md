@@ -6,11 +6,10 @@
   ([`benchmark-environment.md`](benchmark-environment.md)). Task 04 completed the rest of Day 5
   (k6 scenarios, plan generator, runner, report generator) and the FCFS half of Day 6
   ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)). Task 05 implemented Day 1 and the
-  admission half of Day 2 (schema, join, draw, allocator, admission-gated holds). **Day 3
-  (protected release and exclusive offers) is not started.** Until it is, Task 05 fails closed
-  on every path that would return a protected seat to `AVAILABLE` (see the Task 05 note under
-  Day 2). Day 4, the FairShot half of Day 6 and Day 7 remain. Lock-order conflicts C1–C8 in
-  [`fairness-model.md`](fairness-model.md) §7.3 stay **unresolved**.
+  admission half of Day 2. Task 06 implemented Day 3 (protected release and exclusive offers)
+  and the cancellation part of Day 4. The FairShot half of Day 6 and Day 7 remain. Lock-order
+  conflicts C1, C6 and C7 in [`fairness-model.md`](fairness-model.md) §7.3 are verified; C5
+  stays unmeasured until benchmarking.
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of
   Cinéva, with correctness proven by tests and fairness measured by reproducible benchmarks.
 - **Specifications:** [`fairness-model.md`](fairness-model.md),
@@ -99,17 +98,7 @@ default 1 s) draws, forfeits expired admissions and issues new ones. REST:
 [`api.md`](api.md). Tests: `AdmissionDrawTest`, `QueueEntryRulesTest`, `RandomConfigTest`,
 `AdmissionQueueApiIT`, `ProtectedHoldIT`, `ProtectedConcurrencyIT`.
 
-**Fail-closed until Day 3, with regression tests.** `RELEASED` and `OFFERED` do not exist.
-A protected seat whose hold expires stays stored `HELD` and is not holdable, including when
-nobody is waiting (`ProtectedHoldIT`). The customer's own stale protected hold is refused
-(`409 ACTIVE_HOLD_EXISTS`) rather than expired, because expiring it would release the seat.
-`DELETE` of a protected hold returns `409 PROTECTED_RELEASE_NOT_SUPPORTED` and changes nothing.
-Checkout confirmation of an expired protected hold voids the capture, marks the hold `EXPIRED`
-and leaves the seat `HELD`. Cancellation of a protected showtime is refused entirely
-(`409 PROTECTED_SHOWTIME_CANCELLATION_NOT_SUPPORTED`), which is stricter than D21. No new
-admissions are issued once the showtime has started. These seats stay `HELD` until a future
-sweeper exists; that is a liveness limitation, not a correctness one. Conflicts C1–C8 remain
-unresolved: the refusals avoid the unsafe order, they do not prove the proposed resolutions.
+**Task 05 fail-closed behavior was replaced in Task 06.** See Day 3.
 
 ### Day 3: Protected release and exclusive offers
 
@@ -134,6 +123,16 @@ admission stays `ADMITTED` after its fallback offer expires; an admitted entry i
 `AVAILABLE` seat receives a fallback offer ahead of lower-ranked waiting entries; concurrent use
 of one entry's admission and offer yields exactly one hold; an abandoned hold does not re-queue
 its entry; FCFS showtimes behave exactly as before.
+
+**Task 06 (implemented, not merged).** Migration `V16__released_and_offered_seats.sql`.
+Protected release and checkout of an expired protected hold move seats to `RELEASED`. The
+allocator offers each released seat to the next eligible entry for 60 seconds, passes an expired
+offer on, and returns a seat to `AVAILABLE` only when nobody is eligible. Accepting an offer
+creates the hold and consumes the entry in one transaction. Using an admission returns a
+fallback offer to `RELEASED` in that same transaction. Cancellation follows D21
+(`SHOWTIME_HAS_LIVE_ADMISSIONS`, `SHOWTIME_HAS_LIVE_OFFERS`) instead of refusing every protected
+showtime. C1–C4 and C6–C8 are verified by the tests named in the fairness model. C5 stays
+unmeasured until benchmarking. No UI and no FairShot benchmark run.
 
 ### Day 4: Payments, cancellation and lock order
 

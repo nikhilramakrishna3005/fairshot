@@ -41,6 +41,9 @@ fairshot:
     # Outstanding admissions per protected showtime, further bounded by AVAILABLE seats (D14, D23).
     max-outstanding: 10
     ttl: 120s
+  offer:
+    # Exclusive offer of one released seat (D19).
+    ttl: 60s
   allocator:
     # Tests disable the scheduler and call AdmissionAllocator.allocate() explicitly.
     enabled: true

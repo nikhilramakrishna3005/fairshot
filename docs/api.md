@@ -5,10 +5,10 @@
 > captured from the local Docker Compose stack on 2026-11-02, shortened where marked with `…`.
 > IDs, references and timestamps differ on every run.
 >
-> **Protected sales (Task 05, 2026-12-14):** the queue, admission and protected-hold contracts below
-> are implemented and covered by `AdmissionQueueApiIT`, `ProtectedHoldIT` and
-> `ProtectedConcurrencyIT`. Their examples show the documented shapes; unlike the rest of this
-> file, they were not captured from the Compose stack.
+> **Protected sales (Tasks 05 and 06):** the queue, admission, offer and protected-hold contracts
+> below are implemented and covered by `AdmissionQueueApiIT`, `ProtectedHoldIT`,
+> `ProtectedConcurrencyIT`, `OfferAllocationIT` and `OfferConcurrencyIT`. Their examples show the
+> documented shapes; unlike the rest of this file, they were not captured from the Compose stack.
 
 - **Base URL:** `http://localhost:3000/api`, served through the frontend's nginx proxy. The backend
   container's port is not published.
@@ -31,19 +31,21 @@
 | `GET /api/showtimes/{id}` | anyone | 200 detail | 404 |
 | `GET /api/showtimes/{id}/seats` | anyone | 200 seat map | 404 |
 | `POST /api/showtimes/{id}/holds` | customer | 201 hold | 400 `INVALID_REQUEST` / `INVALID_SEATS` / `ADMISSION_NOT_APPLICABLE` / `PROTECTED_SALE_ONE_SEAT`; 403 `ADMISSION_REQUIRED` / `ADMISSION_INVALID` / `ADMISSION_EXPIRED`; 404; 409 `SEATS_UNAVAILABLE` / `SEATS_BUSY` / `ACTIVE_HOLD_EXISTS` / `SHOWTIME_CLOSED` / `ADMISSION_ALREADY_USED` |
+| `GET /api/showtimes/{id}/offer` | customer | 200 own live offer | 401; 404 (none, expired, or not yours) |
+| `POST /api/showtimes/{id}/offer` | customer | 201 hold | 404; 409 `OFFER_EXPIRED` / `OFFER_ALREADY_USED` / `ACTIVE_HOLD_EXISTS` / `SHOWTIME_CLOSED` / `SEATS_BUSY` |
 | `GET /api/showtimes/{id}/queue` | anyone | 200 queue | 404 (not a protected sale) |
 | `POST /api/showtimes/{id}/queue` | customer | 201 new entry; 200 existing entry | 404; 409 `QUEUE_NOT_OPEN` / `SHOWTIME_CLOSED` / `SEATS_BUSY` |
 | `GET /api/showtimes/{id}/queue/me` | customer | 200 own entry | 404 (not joined, or not a protected sale) |
 | `GET /api/admissions/{admissionId}` | customer (owner) | 200 admission | 404 (not yours or unknown) |
 | `GET /api/holds/{holdId}` | customer (owner) | 200 hold | 404 (not yours or unknown) |
-| `DELETE /api/holds/{holdId}` | customer (owner) | 204 | 404 (not yours or unknown); 409 `PAYMENT_IN_PROGRESS` / `HOLD_CONVERTED` / `PROTECTED_RELEASE_NOT_SUPPORTED` |
+| `DELETE /api/holds/{holdId}` | customer (owner) | 204 | 404 (not yours or unknown); 409 `PAYMENT_IN_PROGRESS` / `HOLD_CONVERTED` |
 | `POST /api/holds/{holdId}/payment` | customer (owner) | 201 booked; 202 `UNKNOWN` | 400; 402 `PAYMENT_DECLINED`; 404; 409 `PAYMENT_VOIDED` / `PAYMENT_IN_PROGRESS` / `HOLD_EXPIRED` / `HOLD_NOT_ACTIVE` / `HOLD_TOO_CLOSE_TO_EXPIRY` / `TOO_MANY_ATTEMPTS` / `SEATS_BUSY`; 422 `IDEMPOTENCY_KEY_REUSED` |
 | `GET /api/payments/{paymentId}` | customer (owner) | 200 payment | 404 |
 | `GET /api/bookings` | customer (own bookings only) | 200 page | 400 `INVALID_REQUEST` |
 | `GET /api/notifications` | customer (own inbox only) | 200 page | 400 `INVALID_REQUEST` |
 | `GET /api/bookings/{bookingId}` | customer (owner) | 200 booking | 404 |
 | `POST /api/admin/showtimes` | theater admin, assigned theaters only | 201 created showtime | 400 `INVALID_REQUEST` / `INVALID_START_TIME`; 403; 409 `SHOWTIME_OVERLAP` / `SCREEN_BUSY` |
-| `POST /api/admin/showtimes/{id}/cancel` | theater admin, assigned | 200 cancelled | 403; 404; 409 `SHOWTIME_HAS_BOOKINGS` / `SHOWTIME_HAS_UNRESOLVED_PAYMENTS` / `SHOWTIME_HAS_ACTIVE_HOLDS` / `PROTECTED_SHOWTIME_CANCELLATION_NOT_SUPPORTED` |
+| `POST /api/admin/showtimes/{id}/cancel` | theater admin, assigned | 200 cancelled | 403; 404; 409 `SHOWTIME_HAS_BOOKINGS` / `SHOWTIME_HAS_UNRESOLVED_PAYMENTS` / `SHOWTIME_HAS_ACTIVE_HOLDS` / `SHOWTIME_HAS_LIVE_ADMISSIONS` / `SHOWTIME_HAS_LIVE_OFFERS` |
 | `POST /api/admin/showtimes/{id}/admission-queue` | theater admin, assigned | 201 queue | 400 `INVALID_REQUEST`; 403; 404; 409 `QUEUE_ALREADY_EXISTS` / `SHOWTIME_HAS_HOLDS` / `SHOWTIME_CLOSED` / `SEATS_BUSY` |
 | `GET /api/admin/theaters` | theater admin | 200 assigned theaters | 401; 403 |
 | `GET /api/admin/theaters/{id}/showtimes` | theater admin, assigned | 200 day's schedule | 400 `INVALID_REQUEST`; 403 |
@@ -223,11 +225,13 @@ customer's admission, and exactly one seat:
 | The admission's 120 s have passed (`now >= expiresAt`) | 403 `ADMISSION_EXPIRED`, with `details.expiresAt` |
 | The admission was already used for a hold | 409 `ADMISSION_ALREADY_USED` |
 | More than one seat | 400 `PROTECTED_SALE_ONE_SEAT` |
-| The seat's stored status is not `AVAILABLE` (held, booked, or held by an expired hold) | 409 `SEATS_UNAVAILABLE`; the admission stays usable until it expires |
-| The customer already has a hold on this showtime, even an expired one | 409 `ACTIVE_HOLD_EXISTS` |
+| The seat's stored status is not `AVAILABLE` (held, booked, released, offered, or held by an expired hold) | 409 `SEATS_UNAVAILABLE`; the admission stays usable until it expires |
+| The customer already has an unexpired hold on this showtime | 409 `ACTIVE_HOLD_EXISTS` |
 
 The admission is consumed in the same transaction as the hold, and only when the hold succeeds.
-Every refusal above leaves the admission unchanged.
+Every refusal above leaves the admission unchanged. If the entry also owns a live fallback offer,
+that seat returns to `RELEASED` in the same transaction, so the admission and the offer cannot
+both be used.
 
 ### `GET /api/holds/{holdId}`
 
@@ -252,9 +256,10 @@ change that.
 - Another customer's hold: 404.
 - A payment is `PENDING` or `UNKNOWN`: 409 `PAYMENT_IN_PROGRESS`.
 - The hold was already booked: 409 `HOLD_CONVERTED`.
-- An active hold on a protected sale: 409 `PROTECTED_RELEASE_NOT_SUPPORTED`. Releasing it would
-  put its seat back to `AVAILABLE`, where any admitted customer could claim it directly; until
-  protected release exists the hold simply expires (and its seat stays `HELD`).
+- An active hold on a protected sale: 204, and each seat it still owns becomes `RELEASED`.
+  The queue entry stays `CONSUMED`. A `RELEASED` seat is not holdable until the allocator offers
+  it or, when nobody is eligible, returns it to `AVAILABLE`. An unprotected showtime still
+  returns its seats to `AVAILABLE`.
 
 ## Protected sales: queue and admissions (customer)
 
@@ -263,6 +268,27 @@ A showtime becomes a protected sale when an assigned theater admin creates its a
 everyone who joined inside it with a randomized draw, ranks later arrivals by arrival time, and
 then issues admissions in rank order: at most 10 outstanding (configurable), never more than the
 seats still `AVAILABLE`, each valid for 120 s. There is no endpoint to request an admission.
+Released seats are offered, one at a time, for 60 seconds. There is no endpoint to request an offer.
+
+### `GET /api/showtimes/{id}/offer`
+
+The caller's live offer, or 404 when they have none, it has expired, or the showtime is not protected.
+An expired offer and someone else's offer are the same 404.
+
+```json
+{"showtimeId":1081,"seatId":261,"expiresAt":"2026-11-02T12:02:00Z","entryStatus":"OFFERED"}
+```
+
+`entryStatus` is `OFFERED` for a waiting customer and `ADMITTED` when the offer is a fallback for
+someone who still has a live admission.
+
+### `POST /api/showtimes/{id}/offer`
+
+Accepts that offer: 201 with the same hold body as `POST /api/showtimes/{id}/holds`. The seat
+moves from `OFFERED` to `HELD` and the queue entry becomes `CONSUMED` in that transaction. A
+still-live admission on the same entry ends with it. At `expiresAt` exactly the response is
+409 `OFFER_EXPIRED` and the offer is left for the allocator to pass on. A second accept is
+409 `OFFER_ALREADY_USED`. No credentials: 401.
 
 ### `GET /api/showtimes/{id}/queue`
 
