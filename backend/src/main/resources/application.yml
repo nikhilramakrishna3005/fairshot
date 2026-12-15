@@ -37,6 +37,10 @@ booking:
     max-attempts: 8
 
 fairshot:
+  # Guarded visa demo catalog + rolling slots. Off by default; Compose sets FAIRSHOT_VISA_DEMO_SEED=true.
+  # The seeder also refuses databases whose name ends with _bench.
+  visa-demo:
+    seed: ${FAIRSHOT_VISA_DEMO_SEED:false}
   admission:
     # Outstanding admissions per protected showtime, further bounded by AVAILABLE seats (D14, D23).
     max-outstanding: 10

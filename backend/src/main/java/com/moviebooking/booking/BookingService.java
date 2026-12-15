@@ -88,7 +88,7 @@ public class BookingService {
                     showtime.showtimeId(), titles.get(showtime.movieId()), showtime.theaterName(),
                     showtime.screenName(), showtime.city(), showtime.startsAt(), localStart.toLocalDate(),
                     localStart.toLocalTime(), showtime.zone().getId(), seats, booking.getTotalAmount(),
-                    booking.getCreatedAt());
+                    booking.getCreatedAt(), showtime.reservationDomain());
         }).toList();
         return new BookingPage(items, request.page(), request.size(), page.getTotalElements(), page.getTotalPages());
     }
@@ -111,7 +111,7 @@ public class BookingService {
                 booking.getPaymentAttemptId(), showtime.showtimeId(),
                 catalogService.getMovie(showtime.movieId()).getTitle(), showtime.theaterName(),
                 showtime.screenName(), showtime.city(), showtime.startsAt(), seats, booking.getTotalAmount(),
-                booking.getCreatedAt());
+                booking.getCreatedAt(), showtime.reservationDomain());
     }
 
     private static BookedSeat bookedSeat(Seat seat, ShowSeat showSeat) {
@@ -121,7 +121,8 @@ public class BookingService {
 
     public record BookingConfirmation(UUID bookingId, String reference, String status, UUID paymentId,
             long showtimeId, String movieTitle, String theaterName, String screenName, String city,
-            Instant startsAt, List<BookedSeat> seats, BigDecimal totalAmount, Instant confirmedAt) {
+            Instant startsAt, List<BookedSeat> seats, BigDecimal totalAmount, Instant confirmedAt,
+            String reservationDomain) {
     }
 
     public record BookedSeat(long seatId, String rowLabel, int seatNumber, SeatCategory category,
@@ -132,7 +133,7 @@ public class BookingService {
     public record BookingSummary(UUID bookingId, String reference, String status, long showtimeId,
             String movieTitle, String theaterName, String screenName, String city, Instant startsAt,
             LocalDate localDate, LocalTime localStartTime, String timeZone, List<BookedSeat> seats,
-            BigDecimal totalAmount, Instant confirmedAt) {
+            BigDecimal totalAmount, Instant confirmedAt, String reservationDomain) {
     }
 
     public record BookingPage(List<BookingSummary> items, int page, int size, long totalItems, int totalPages) {

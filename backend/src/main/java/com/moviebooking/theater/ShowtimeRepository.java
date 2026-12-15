@@ -16,13 +16,20 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
 
     @Query(value = """
             SELECT st.id AS showtimeId, t.name AS theaterName, sc.name AS screenName, c.name AS cityName,
-                   c.state_code AS stateCode, c.time_zone AS timeZone
+                   c.state_code AS stateCode, c.time_zone AS timeZone, m.reservation_domain AS reservationDomain
             FROM showtime st
             JOIN screen sc ON sc.id = st.screen_id
             JOIN theater t ON t.id = sc.theater_id
             JOIN city c ON c.id = t.city_id
+            JOIN movie m ON m.id = st.movie_id
             WHERE st.id IN (:showtimeIds)""", nativeQuery = true)
     List<VenueNames> findVenueNames(@Param("showtimeIds") Collection<Long> showtimeIds);
+
+    @Query(value = """
+            SELECT m.reservation_domain FROM showtime st
+            JOIN movie m ON m.id = st.movie_id
+            WHERE st.id = :showtimeId""", nativeQuery = true)
+    Optional<String> findReservationDomain(@Param("showtimeId") long showtimeId);
 
     /**
      * Seat inventory for a new showtime: one AVAILABLE row per physical seat of its screen, priced
@@ -90,6 +97,8 @@ public interface ShowtimeRepository extends JpaRepository<Showtime, Long> {
         String getStateCode();
 
         String getTimeZone();
+
+        String getReservationDomain();
     }
 
     interface ScheduleRow {

@@ -54,6 +54,7 @@ import com.moviebooking.theater.ScreenRepository;
 import com.moviebooking.theater.SeatRepository;
 import com.moviebooking.theater.ShowtimeRepository;
 import com.moviebooking.theater.TheaterRepository;
+import com.moviebooking.visa.VisaQueryRepository;
 
 /**
  * Loads the application context with the real security configuration but without database
@@ -104,8 +105,16 @@ class ApplicationContextWithoutDatabaseTest {
     @MockitoBean
     private SimulatedPaymentProvider provider;
 
+    @MockitoBean
+    private VisaQueryRepository visaQueries;
+
     @BeforeEach
     void stubUsers() {
+        given(visaQueries.findCategories()).willReturn(List.of());
+        given(visaQueries.findConsulates()).willReturn(List.of());
+        given(visaQueries.findSlot(org.mockito.ArgumentMatchers.anyLong(), org.mockito.ArgumentMatchers.any()))
+                .willReturn(Optional.empty());
+        given(visaQueries.isVisaSlot(org.mockito.ArgumentMatchers.anyLong())).willReturn(false);
         AppUser customer = mock(AppUser.class);
         given(customer.getId()).willReturn(41L);
         given(customer.getUsername()).willReturn("carol");
@@ -309,9 +318,12 @@ class ApplicationContextWithoutDatabaseTest {
         mockMvc.perform(get("/api/movies")).andExpect(status().isOk());
         mockMvc.perform(get("/api/languages")).andExpect(status().isOk());
         mockMvc.perform(get("/api/showtimes")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/visa/categories")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/visa/consulates")).andExpect(status().isOk());
         // Unknown in the mocked repositories: reaching 404 proves the request was not stopped at 401.
         mockMvc.perform(get("/api/showtimes/1")).andExpect(status().isNotFound());
         mockMvc.perform(get("/api/showtimes/1/seats")).andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/visa/slots/1")).andExpect(status().isNotFound());
 
         mockMvc.perform(post("/api/showtimes/1/holds").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"seatIds\":[1]}"))
