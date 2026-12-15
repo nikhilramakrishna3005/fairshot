@@ -83,7 +83,7 @@ function Ticket({ booking, showtime }: { booking: BookingConfirmation; showtime:
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.35, delay: 0.05 }}
-        className="relative mt-10 flex flex-col overflow-hidden rounded-3xl bg-ink-850 shadow-2xl ring-1 ring-white/8 md:flex-row"
+        className="relative mt-10 flex flex-col overflow-hidden rounded-3xl bg-ink-850 shadow-2xl ring-1 ring-ink-700 md:flex-row"
         aria-label={`Ticket for ${booking.movieTitle}`}
       >
         <div className="relative h-32 shrink-0 md:h-auto md:w-48">
@@ -91,7 +91,7 @@ function Ticket({ booking, showtime }: { booking: BookingConfirmation; showtime:
         </div>
 
         <div className="flex-1 p-6 sm:p-8">
-          <p className="eyebrow text-violet-300">Admit {booking.seats.length}</p>
+          <p className="eyebrow text-teal-500">Admit {booking.seats.length}</p>
           <h2 data-testid="ticket-movie" className="mt-2 font-display text-3xl leading-tight font-semibold text-mist-50">{booking.movieTitle}</h2>
           <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
             {field('Date', when.date, 'ticket-date')}
@@ -109,12 +109,12 @@ function Ticket({ booking, showtime }: { booking: BookingConfirmation; showtime:
         </div>
 
         {/* The stub: a dashed perforation with notches cut into the ticket edge on both ends. */}
-        <div className="relative flex flex-col justify-between gap-6 border-t-2 border-dashed border-white/10 p-6 sm:p-8 md:w-60 md:border-t-0 md:border-l-2">
+        <div className="relative flex flex-col justify-between gap-6 border-t-2 border-dashed border-ink-700 p-6 sm:p-8 md:w-60 md:border-t-0 md:border-l-2">
           <span className="absolute -top-3.5 -left-3.5 size-6 rounded-full bg-ink-950 md:-top-3.5 md:-left-3.5" aria-hidden />
           <span className="absolute -top-3.5 -right-3.5 size-6 rounded-full bg-ink-950 md:top-auto md:right-auto md:-bottom-3.5 md:-left-3.5" aria-hidden />
           <div>
             <p className="eyebrow">Booking reference</p>
-            <p data-testid="booking-reference" className="mt-2 font-mono text-2xl font-semibold tracking-wider break-all text-violet-300">{booking.reference}</p>
+            <p data-testid="booking-reference" className="mt-2 font-mono text-2xl font-semibold tracking-wider break-all text-teal-500">{booking.reference}</p>
           </div>
           <div className="space-y-1 text-sm">
             <p className="flex justify-between"><span className="text-mist-400">Status</span><span className="font-medium text-success-400">Confirmed</span></p>

@@ -6,7 +6,7 @@ const WARNING_MS = 2 * 60_000;
 export function HoldCountdown({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {
   const fraction = totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 0;
   const urgent = remainingMs <= WARNING_MS;
-  const color = remainingMs === 0 ? 'text-danger-400' : urgent ? 'text-warning-400' : 'text-violet-300';
+  const color = remainingMs === 0 ? 'text-danger-400' : urgent ? 'text-warning-400' : 'text-teal-500';
   return (
     <div className="flex items-center gap-4" data-testid="hold-countdown" data-remaining-ms={Math.round(remainingMs)}>
       <div className="relative grid size-14 place-items-center">

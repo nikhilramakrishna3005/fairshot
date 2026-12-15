@@ -36,7 +36,7 @@ function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
       <p className="eyebrow flex items-center gap-2">
-        <Bell className="size-3.5 text-violet-300" aria-hidden />
+        <Bell className="size-3.5 text-teal-500" aria-hidden />
         Inbox
       </p>
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-mist-50 sm:text-5xl">Notifications</h1>
@@ -75,7 +75,7 @@ function Inbox() {
       <Shell>
         <StateMessage block title="No notifications yet" testId="notifications-empty">
           When a booking is confirmed, the outbox relay writes one inbox row. Reloading this page after a few seconds
-          shows it; Cinéva does not invent notifications in the browser.
+          shows it; FairShot does not invent notifications in the browser.
         </StateMessage>
       </Shell>
     );
@@ -85,14 +85,14 @@ function Inbox() {
     <Shell>
       <ol className="grid gap-3" data-testid="notification-list">
         {list.data.items.map((item) => (
-          <li key={item.id} className="rounded-2xl border border-white/10 bg-white/5 px-4 py-3" data-testid="notification-item">
+          <li key={item.id} className="rounded-2xl border border-ink-700 bg-ink-800 px-4 py-3" data-testid="notification-item">
             <p className="text-sm font-medium text-mist-50">Booking confirmed</p>
             <p className="mt-1 text-sm text-mist-300">
               Reference {item.reference ?? '—'}
               {item.bookingId && (
                 <>
                   {' · '}
-                  <Link to={`/bookings/${item.bookingId}`} className="text-violet-300 underline-offset-2 hover:underline">
+                  <Link to={`/bookings/${item.bookingId}`} className="text-teal-500 underline-offset-2 hover:underline">
                     Open ticket
                   </Link>
                 </>

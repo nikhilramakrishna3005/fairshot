@@ -1,36 +1,42 @@
 @import 'tailwindcss';
 
-/* Design tokens. Surfaces step up from near-black; violet is the only accent and is reserved
-   for primary actions, selection and focus. */
+/* Cool light editorial. ink-* are canvas/surfaces (lighter as the page base);
+   mist-* are text; violet-* class names are remapped to teal so legacy utilities
+   (SeatMap, etc.) pick up the FairShot accent without per-file renames. */
 @theme {
-  --color-ink-950: #0b0a10;
-  --color-ink-900: #111019;
-  --color-ink-850: #16141f;
-  --color-ink-800: #1c1a27;
-  --color-ink-700: #272436;
-  --color-ink-600: #36324a;
-  --color-ink-500: #4b4663;
+  --color-ink-950: #e9eef2;
+  --color-ink-900: #f4f7fa;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #e2e8ee;
+  --color-ink-700: #d0d8e0;
+  --color-ink-600: #a8b4c0;
+  --color-ink-500: #7a8794;
 
-  --color-mist-50: #f5f3fa;
-  --color-mist-200: #d9d5e6;
-  --color-mist-400: #a19bb8;
-  --color-mist-500: #7f7997;
+  --color-mist-50: #0f1720;
+  --color-mist-200: #1e2936;
+  --color-mist-400: #5b6670;
+  --color-mist-500: #6b7785;
 
-  --color-violet-300: #c4b5fd;
-  --color-violet-400: #a78bfa;
-  --color-violet-500: #8b5cf6;
-  --color-violet-600: #7c3aed;
+  --color-violet-300: #14b8a6;
+  --color-violet-400: #0d9488;
+  --color-violet-500: #0f766e;
+  --color-violet-600: #0d5f59;
 
-  --color-gold-300: #f3d38b;
-  --color-success-400: #4ade80;
-  --color-danger-400: #f87171;
-  --color-warning-400: #fbbf24;
+  --color-teal-300: #14b8a6;
+  --color-teal-400: #0d9488;
+  --color-teal-500: #0f766e;
+  --color-teal-600: #0d5f59;
 
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Fraunces Variable', ui-serif, Georgia, serif;
+  --color-gold-300: #b45309;
+  --color-success-400: #15803d;
+  --color-danger-400: #dc2626;
+  --color-warning-400: #d97706;
 
-  --shadow-glow: 0 0 0 1px rgb(167 139 250 / 0.35), 0 8px 30px -8px rgb(124 58 237 / 0.55);
-  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.04) inset, 0 20px 40px -24px rgb(0 0 0 / 0.8);
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Syne Variable', ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-glow: 0 0 0 1px rgb(15 118 110 / 0.2), 0 10px 28px -12px rgb(15 118 110 / 0.28);
+  --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.7) inset, 0 12px 28px -18px rgb(15 23 32 / 0.18);
 }
 
 @layer base {
@@ -44,23 +50,24 @@
     @apply bg-ink-950 font-sans text-mist-200;
     min-height: 100dvh;
     background-image:
-      radial-gradient(60rem 30rem at 85% -10%, rgb(124 58 237 / 0.12), transparent 60%),
-      radial-gradient(40rem 24rem at -10% 10%, rgb(76 42 133 / 0.12), transparent 60%);
+      radial-gradient(55rem 28rem at 88% -8%, rgb(20 184 166 / 0.14), transparent 58%),
+      radial-gradient(42rem 26rem at -12% 8%, rgb(15 118 110 / 0.08), transparent 55%),
+      linear-gradient(180deg, #e4ebf1 0%, #e9eef2 42%, #eef2f5 100%);
     background-attachment: fixed;
   }
 
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-violet-400;
+    @apply outline-2 outline-offset-2 outline-teal-400;
   }
 
   ::selection {
-    background: rgb(139 92 246 / 0.4);
+    background: rgb(20 184 166 / 0.28);
   }
 }
 
 @layer components {
   .surface {
-    @apply rounded-2xl border border-white/6 bg-ink-900/80 shadow-card backdrop-blur-sm;
+    @apply rounded-2xl border border-ink-700/80 bg-ink-850 shadow-card;
   }
 
   .eyebrow {

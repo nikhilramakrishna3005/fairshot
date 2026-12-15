@@ -27,7 +27,7 @@ const SCENARIOS: Array<{ value: PaymentScenario; title: string; text: string; ic
   {
     value: 'TIMEOUT',
     title: 'Provider timeout',
-    text: 'The charge goes through but the reply is lost. Cinéva confirms the outcome with the provider.',
+    text: 'The charge goes through but the reply is lost. FairShot confirms the outcome with the provider.',
     icon: Hourglass,
   },
 ];
@@ -108,7 +108,7 @@ function RecoverCheckout({ holdId }: { holdId: string }) {
           testId="checkout-sign-in"
           action={<Button onClick={() => void requestLogin()} data-testid="checkout-sign-in-button">Sign in</Button>}
         >
-          Cinéva keeps your password in memory only, so a reload always asks you to sign in again. Signing in does not
+          FairShot keeps your password in memory only, so a reload always asks you to sign in again. Signing in does not
           extend the hold; if it has expired the seats go back on sale.
         </StateMessage>
       </div>
@@ -201,9 +201,9 @@ function Checkout({ session }: { session: CheckoutSession }) {
             <legend className="sr-only">Simulated payment outcome</legend>
             <div className="mb-4 flex items-center justify-between gap-3">
               <p className="flex items-center gap-2 font-semibold text-mist-50">
-                <CreditCard className="size-5 text-violet-300" aria-hidden /> Simulated payment
+                <CreditCard className="size-5 text-teal-500" aria-hidden /> Simulated payment
               </p>
-              <span className="rounded-full bg-white/6 px-2.5 py-1 text-[0.7rem] text-mist-400">Demo provider · no real money</span>
+              <span className="rounded-full bg-ink-800 px-2.5 py-1 text-[0.7rem] text-mist-400">Demo provider · no real money</span>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               {SCENARIOS.map(({ value, title, text, icon: Icon }) => {
@@ -211,8 +211,8 @@ function Checkout({ session }: { session: CheckoutSession }) {
                 return (
                   <label
                     key={value}
-                    className={`relative flex cursor-pointer flex-col rounded-2xl border p-4 transition-colors has-[:disabled]:cursor-not-allowed has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-violet-400 ${
-                      active ? 'border-violet-400/60 bg-violet-500/12' : 'border-white/8 bg-ink-850 hover:border-white/15'
+                    className={`relative flex cursor-pointer flex-col rounded-2xl border p-4 transition-colors has-[:disabled]:cursor-not-allowed has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-teal-400 ${
+                      active ? 'border-teal-400/60 bg-teal-500/12' : 'border-ink-700 bg-ink-850 hover:border-ink-600'
                     } ${!active && checkout.attempt ? 'opacity-50' : ''}`}
                   >
                     <input
@@ -224,7 +224,7 @@ function Checkout({ session }: { session: CheckoutSession }) {
                       className="sr-only"
                       data-testid={`scenario-${value}`}
                     />
-                    <Icon className={`size-5 ${active ? 'text-violet-300' : 'text-mist-500'}`} aria-hidden />
+                    <Icon className={`size-5 ${active ? 'text-teal-500' : 'text-mist-500'}`} aria-hidden />
                     <span className="mt-3 text-sm font-semibold text-mist-50">{title}</span>
                     <span className="mt-1 text-xs leading-relaxed text-mist-400">{text}</span>
                   </label>
@@ -250,7 +250,7 @@ function Checkout({ session }: { session: CheckoutSession }) {
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:self-start">
           <div className="surface p-5">
             <ShowtimeSummary showtime={session.showtime} compact />
-            <ul className="mt-5 space-y-2 border-t border-white/6 pt-4 text-sm">
+            <ul className="mt-5 space-y-2 border-t border-ink-700 pt-4 text-sm">
               {session.seats.map((seat) => (
                 <li key={seat.seatId} className="flex justify-between">
                   <span className="text-mist-50">Seat {seat.rowLabel}{seat.seatNumber} <span className="text-mist-500">· {seat.category === 'PREMIUM' ? 'Premium' : 'Standard'}</span></span>
@@ -258,7 +258,7 @@ function Checkout({ session }: { session: CheckoutSession }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-4 flex items-baseline justify-between border-t border-white/6 pt-4">
+            <div className="mt-4 flex items-baseline justify-between border-t border-ink-700 pt-4">
               <span className="text-sm text-mist-400">Total</span>
               <span className="font-display text-2xl font-semibold text-mist-50">{price(amount)}</span>
             </div>
@@ -277,7 +277,7 @@ function Checkout({ session }: { session: CheckoutSession }) {
           )}
           {releaseError && <StateMessage tone="error" title="Seats were not released">{releaseError}</StateMessage>}
           <p className="flex items-start gap-2 px-1 text-xs leading-relaxed text-mist-500">
-            <ShieldCheck className="size-4 shrink-0 text-violet-300" aria-hidden />
+            <ShieldCheck className="size-4 shrink-0 text-teal-500" aria-hidden />
             Every payment attempt has a unique key, and retries reuse it, so the provider never charges an attempt twice.
           </p>
         </aside>
@@ -310,7 +310,7 @@ function OutcomePanel({ checkout, expiredLocally, tooLate, seatsUrl, onSignIn }:
     case 'pending':
       return (
         <div data-testid="payment-pending" className="surface flex gap-4 p-5" role="status">
-          {checkout.polling ? <LoaderCircle className="size-6 shrink-0 animate-spin text-violet-300" aria-hidden /> : <Hourglass className="size-6 shrink-0 text-warning-400" aria-hidden />}
+          {checkout.polling ? <LoaderCircle className="size-6 shrink-0 animate-spin text-teal-500" aria-hidden /> : <Hourglass className="size-6 shrink-0 text-warning-400" aria-hidden />}
           <div>
             <p className="font-semibold text-mist-50">{checkout.polling ? 'Confirming your payment…' : 'Still waiting for the provider'}</p>
             <p className="mt-1 text-sm text-mist-400">
