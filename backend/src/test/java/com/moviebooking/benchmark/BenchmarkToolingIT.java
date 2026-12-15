@@ -84,6 +84,20 @@ class BenchmarkToolingIT {
                     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'booking_seat_showtime_seat_uk') THEN
                         ALTER TABLE booking_seat ADD CONSTRAINT booking_seat_showtime_seat_uk UNIQUE (showtime_id, seat_id);
                     END IF;
+                    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'show_seat_status_shape_ck') THEN
+                        ALTER TABLE show_seat ADD CONSTRAINT show_seat_status_shape_ck CHECK (
+                            (status = 'AVAILABLE' AND hold_id IS NULL AND hold_expires_at IS NULL AND booking_id IS NULL
+                                AND offer_entry_id IS NULL AND offer_expires_at IS NULL)
+                            OR (status = 'HELD' AND hold_id IS NOT NULL AND hold_expires_at IS NOT NULL AND booking_id IS NULL
+                                AND offer_entry_id IS NULL AND offer_expires_at IS NULL)
+                            OR (status = 'BOOKED' AND hold_id IS NULL AND hold_expires_at IS NULL AND booking_id IS NOT NULL
+                                AND offer_entry_id IS NULL AND offer_expires_at IS NULL)
+                            OR (status = 'RELEASED' AND hold_id IS NULL AND hold_expires_at IS NULL AND booking_id IS NULL
+                                AND offer_entry_id IS NULL AND offer_expires_at IS NULL)
+                            OR (status = 'OFFERED' AND hold_id IS NULL AND hold_expires_at IS NULL AND booking_id IS NULL
+                                AND offer_entry_id IS NOT NULL AND offer_expires_at IS NOT NULL)
+                        );
+                    END IF;
                 END $$""");
     }
 
@@ -259,6 +273,46 @@ class BenchmarkToolingIT {
         assertFailsWith("BENCHMARK_HOLD_SEAT_COUNT");
     }
 
+    @Test
+    void protectedReleasedAndOfferedFixturesPass() throws Exception {
+        validRun();
+        long waiting = queueEntry(customers.get(4), "WAITING", null);
+        long offered = queueEntry(customers.get(5), "OFFERED", null);
+        long admitted = queueEntry(customers.get(6), "ADMITTED", T0.plusSeconds(120));
+        released(seats.get(4));
+        offered(seats.get(5), offered, T0.plusSeconds(60));
+        offered(seats.get(6), admitted, T0.plusSeconds(60));
+        assertThat(waiting).isPositive();
+
+        ExecResult result = check();
+
+        assertThat(result.getExitCode()).as(result.getStdout() + result.getStderr()).isZero();
+        assertThat(result.getStdout()).contains("RESULT: PASS").doesNotContain("FAIRSHOT_INVARIANT_VIOLATION");
+    }
+
+    @Test
+    void aReleasedSeatThatStillNamesAnOwnerFails() throws Exception {
+        validRun();
+        long entry = queueEntry(customers.get(4), "WAITING", null);
+        // The shape check already forbids this row; drop it so the SQL checker is proven alone.
+        jdbc.execute("ALTER TABLE show_seat DROP CONSTRAINT show_seat_status_shape_ck");
+        jdbc.update("""
+                UPDATE show_seat SET status = 'RELEASED', hold_id = NULL, hold_expires_at = NULL, booking_id = NULL,
+                                     offer_entry_id = ?, offer_expires_at = NULL
+                WHERE showtime_id = ? AND seat_id = ?""", entry, showtimeId, seats.get(4));
+
+        assertFailsWith("RELEASED_SEAT_HAS_OWNER");
+    }
+
+    @Test
+    void anOfferToAConsumedEntryFails() throws Exception {
+        validRun();
+        long consumed = queueEntry(customers.get(4), "CONSUMED", null);
+        offered(seats.get(4), consumed, T0.plusSeconds(60));
+
+        assertFailsWith("OFFER_ENTRY_NOT_ELIGIBLE");
+    }
+
     /**
      * A converted, paid booking (returned), a hold whose late capture was voided, a hold whose
      * timed-out payment captured but is unresolved, and a hold with a decline followed by a
@@ -371,6 +425,50 @@ class BenchmarkToolingIT {
         }
         return POSTGRES.execInContainer("sh", "-c", "cat" + paths + " | psql -X -q -v ON_ERROR_STOP=1 -P pager=off -U "
                 + POSTGRES.getUsername() + " -d " + database + " " + vars);
+    }
+
+    private long queueEntry(long customerId, String status, Instant admissionExpiresAt) {
+        Long queueId = jdbc.query("SELECT id FROM admission_queue WHERE showtime_id = ?",
+                rs -> rs.next() ? rs.getLong(1) : null, showtimeId);
+        if (queueId == null) {
+            jdbc.update("""
+                    INSERT INTO admission_queue (showtime_id, opens_at, window_closes_at, status, drawn_at, created_at)
+                    VALUES (?, ?, ?, 'DRAWN', ?, ?)""", showtimeId, at(T0.minusSeconds(120)), at(T0), at(T0), at(T0));
+            queueId = jdbc.queryForObject("SELECT id FROM admission_queue WHERE showtime_id = ?", Long.class,
+                    showtimeId);
+        }
+        int rank = jdbc.queryForObject(
+                "SELECT coalesce(max(rank), 0) + 1 FROM queue_entry WHERE queue_id = ?", Integer.class, queueId);
+        boolean admittedShape = status.equals("ADMITTED") || status.equals("CONSUMED");
+        UUID admissionId = admittedShape ? UUID.randomUUID() : null;
+        OffsetDateTime admittedAt = admittedShape ? at(T0.minusSeconds(30)) : null;
+        OffsetDateTime expiresAt = admittedShape
+                ? at(admissionExpiresAt != null ? admissionExpiresAt : T0.plusSeconds(120))
+                : null;
+        OffsetDateTime consumedAt = status.equals("CONSUMED") ? at(T0) : null;
+        jdbc.update("""
+                INSERT INTO queue_entry (queue_id, showtime_id, customer_id, status, band, joined_at, rank,
+                                         admission_id, admitted_at, admission_expires_at, consumed_at)
+                VALUES (?, ?, ?, ?, 'OPENING', ?, ?, ?, ?, ?, ?)""",
+                queueId, showtimeId, customerId, status, at(T0.minusSeconds(60)), rank, admissionId, admittedAt,
+                expiresAt, consumedAt);
+        return jdbc.queryForObject("""
+                SELECT id FROM queue_entry WHERE showtime_id = ? AND customer_id = ?""", Long.class, showtimeId,
+                customerId);
+    }
+
+    private void released(long seatId) {
+        jdbc.update("""
+                UPDATE show_seat SET status = 'RELEASED', hold_id = NULL, hold_expires_at = NULL, booking_id = NULL,
+                                     offer_entry_id = NULL, offer_expires_at = NULL
+                WHERE showtime_id = ? AND seat_id = ?""", showtimeId, seatId);
+    }
+
+    private void offered(long seatId, long entryId, Instant until) {
+        jdbc.update("""
+                UPDATE show_seat SET status = 'OFFERED', hold_id = NULL, hold_expires_at = NULL, booking_id = NULL,
+                                     offer_entry_id = ?, offer_expires_at = ?
+                WHERE showtime_id = ? AND seat_id = ?""", entryId, at(until), showtimeId, seatId);
     }
 
     private static OffsetDateTime at(Instant instant) {

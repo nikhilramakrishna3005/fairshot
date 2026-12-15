@@ -8,7 +8,8 @@
   ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)). Task 05 implemented Day 1 and the
   admission half of Day 2. Task 06 implemented Day 3 (protected release and exclusive offers)
   and the cancellation part of Day 4. The FairShot half of Day 6 and Day 7 remain. Lock-order
-  conflicts C1, C5, C6 and C7 in [`fairness-model.md`](fairness-model.md) §7.3 stay unresolved.
+  conflicts C1, C6 and C7 in [`fairness-model.md`](fairness-model.md) §7.3 are verified; C5
+  stays unmeasured until benchmarking.
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of
   Cinéva, with correctness proven by tests and fairness measured by reproducible benchmarks.
 - **Specifications:** [`fairness-model.md`](fairness-model.md),
@@ -130,8 +131,8 @@ offer on, and returns a seat to `AVAILABLE` only when nobody is eligible. Accept
 creates the hold and consumes the entry in one transaction. Using an admission returns a
 fallback offer to `RELEASED` in that same transaction. Cancellation follows D21
 (`SHOWTIME_HAS_LIVE_ADMISSIONS`, `SHOWTIME_HAS_LIVE_OFFERS`) instead of refusing every protected
-showtime. C2, C3, C4 and C8 are verified by the tests named in the fairness model. C1, C5, C6
-and C7 stay unresolved. No UI and no FairShot benchmark run.
+showtime. C1–C4 and C6–C8 are verified by the tests named in the fairness model. C5 stays
+unmeasured until benchmarking. No UI and no FairShot benchmark run.
 
 ### Day 4: Payments, cancellation and lock order
 

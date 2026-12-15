@@ -5,15 +5,16 @@
   the queue, the draw, admissions and admission-gated holds (D1–D6, D14, D16–D19, D21–D29
   for admissions and offers). Task 06 adds `RELEASED` and `OFFERED`, exclusive one-seat offers,
   and protected release. D30 is a benchmark rule and has not been re-measured. Unprotected
-  showtimes stay first-come-first-served ([`architecture.md`](architecture.md)). Some lock-order
-  conflicts in §7.3 are now verified; the ones without a named test stay unresolved.
+  showtimes stay first-come-first-served ([`architecture.md`](architecture.md)). Lock-order
+  conflicts C1–C4 and C6–C8 in §7.3 are verified by named tests; C5 stays unmeasured until
+  benchmarking.
 - **Scope:** the seven-day MVP in [`fairshot-implementation-plan.md`](fairshot-implementation-plan.md).
 - **Related:** [`threat-model.md`](threat-model.md), [`benchmark-methodology.md`](benchmark-methodology.md),
   [ADR 0004](decisions/0004-postgresql-admission-and-k6-workloads.md).
 
 This document defines how FairShot decides **who may try to reserve scarce seats, in what
-order, and who gets seats that come back**. Every rule below is approved. What remains
-unverified (the lock-order conflicts in §7.3) is marked as such.
+order, and who gets seats that come back**. Every rule below is approved. C5 in §7.3 remains
+unmeasured until benchmarking; every other listed conflict names its verifying test.
 
 ## 1. Problem
 
@@ -433,18 +434,17 @@ higher-numbered one.
 ### 7.3 Ordering conflicts with existing transactions
 
 A conflict is marked verified only when the implementation exists and a named test proves it.
-C5 and C6 and C7 stay unresolved. C1's release behavior is implemented and tested, but no test
-races release against the allocator, so C1 stays unresolved.
+C5 stays unmeasured until benchmarking. C1, C6 and C7 are verified by the named races below.
 
 | # | Existing transaction | Conflict | Proposed resolution (intent) | Status |
 |---|---|---|---|---|
-| C1 | `HoldService.releaseHold` locks `seat_hold` then `show_seat`. | If releasing also offered seats to the next entry, it would lock `queue_entry` after `seat_hold`, inverting levels 3 and 4. | Release only moves seats to `RELEASED` (protected showtimes) and touches no queue rows. The allocator makes offers in its own transaction. | **Unresolved.** Behavior is `ProtectedHoldIT.releasingAProtectedHoldMovesTheSeatToReleasedAndKeepsTheEntryConsumed`. No test races release against the allocator. |
+| C1 | `HoldService.releaseHold` locks `seat_hold` then `show_seat`. | If releasing also offered seats to the next entry, it would lock `queue_entry` after `seat_hold`, inverting levels 3 and 4. | Release only moves seats to `RELEASED` (protected showtimes) and touches no queue rows. The allocator makes offers in its own transaction. | **Verified** by `ProtectedHoldIT.releasingAProtectedHoldMovesTheSeatToReleasedAndKeepsTheEntryConsumed` and `OfferConcurrencyIT.releasingAProtectedHoldRacesTheAllocatorWithoutLosingTheSeat` |
 | C2 | `CheckoutTransactions.confirmCaptured` (TX3) releases an expired hold's seats: `seat_hold` then `show_seat`. | Same inversion if TX3 created offers. It must also stop resetting seats to `AVAILABLE` on protected showtimes. | Same as C1: `RELEASED`, no queue locks in TX3. | **Verified** by `ProtectedHoldIT.aCaptureAfterAProtectedHoldExpiredIsVoidedAndTheSeatIsReleased` and `OfferConcurrencyIT.aLateCaptureRacesReallocationWithoutBookingTheSeat` |
 | C3 | `HoldService.createHold` overwrites seats of **other** customers' expired holds without locking those holds (lazy takeover). | On protected showtimes this would let admissions bypass reallocation (§6.2). Any new code that locks "the previous owner's hold" after locking its seat would also create a cycle with release and checkout. | Disable takeover on protected showtimes; admissions claim stored-`AVAILABLE` seats only. Keep takeover for FCFS so the baseline is unchanged. | **Verified** by `ProtectedHoldIT.anExpiredProtectedSeatIsNotClaimableBeforeTheAllocatorRuns` and `OfferConcurrencyIT.admittedCustomersCannotTakeAReleasedSeatFromItsOfferOwner`. FCFS takeover stays covered by `HoldConcurrencyIT`. |
 | C4 | `ShowtimeCancellationService.cancel` locks showtime, all `seat_hold`, then `HELD` seats. | Cancellation must also lock the queue and entries (levels 2–3) between the showtime and holds, check live admissions and offers (D21), and lock `RELEASED` and `OFFERED` seats. | Insert levels 2–3 into cancellation; the refusal policy is decided (§6.6). | **Verified** by `OfferAllocationIT.cancellingIsRefusedWhileAnAdmissionOrOfferIsLiveAndProceedsOtherwise` and `OfferConcurrencyIT.cancellationAndAcceptanceDoNotDeadlock` |
-| C5 | Hold creation already serializes on the `showtime` row. | Adding the queue row and entry lock to the same path keeps every hold and offer acceptance for one showtime serialized. A throughput cost, not a correctness conflict. | Accept for the MVP; measure p95 latency in benchmarks. | **Unresolved.** Not measured. |
-| C6 | TX3 converts a hold to a booking. | If TX3 also updated the entry (for example `BOOKED`), it would lock `queue_entry` after `seat_hold`. | TX3 does not touch queue rows. Metrics derive the outcome through `seat_hold.queue_entry_id` and `booking.hold_id`. | **Unresolved.** TX3 still does not write queue rows, and the late-capture race shows it does not book a seat the allocator has already reassigned. No test races TX3 against a concurrent entry update. |
-| C7 | The allocator expires holds and makes offers. | It locks entries in id order under the queue row, then holds, then seats. Offer acceptance locks one entry, then one hold, then seats. | Rule 3 is followed. Prove it by racing the allocator against acceptance, release and TX3. | **Unresolved.** `OfferConcurrencyIT.aLateCaptureRacesReallocationWithoutBookingTheSeat` races the allocator against TX3, and `concurrentAllocatorsOfferAReleasedSeatOnce` races allocators with each other. Acceptance and release are not in that race. |
+| C5 | Hold creation already serializes on the `showtime` row. | Adding the queue row and entry lock to the same path keeps every hold and offer acceptance for one showtime serialized. A throughput cost, not a correctness conflict. | Accept for the MVP; measure p95 latency in benchmarks. | **Unresolved.** Unmeasured until benchmarking. |
+| C6 | TX3 converts a hold to a booking. | If TX3 also updated the entry (for example `BOOKED`), it would lock `queue_entry` after `seat_hold`. | TX3 does not touch queue rows. Metrics derive the outcome through `seat_hold.queue_entry_id` and `booking.hold_id`. | **Verified** by `OfferConcurrencyIT.aLateCaptureRacesOfferAcceptanceWithoutBookingOrCorruptEntries` (TX3 races an entry-consuming accept) and `OfferConcurrencyIT.aLateCaptureRacesReallocationWithoutBookingTheSeat` |
+| C7 | The allocator expires holds and makes offers. | It locks entries in id order under the queue row, then holds, then seats. Offer acceptance locks one entry, then one hold, then seats. | Rule 3 is followed. Prove it by racing the allocator against acceptance, release and TX3. | **Verified** by `OfferConcurrencyIT.theAllocatorRacesOfferAcceptanceWithoutDoubleOffers`, `OfferConcurrencyIT.theAllocatorRacesAdmissionConsumptionWhenAFallbackOfferExists`, `OfferConcurrencyIT.concurrentAllocatorsOfferAReleasedSeatOnce`, and `OfferConcurrencyIT.releasingAProtectedHoldRacesTheAllocatorWithoutLosingTheSeat` |
 | C8 | Cinéva readers compute "effective" status: `SeatMapService`, `ShowtimeRepository.findSchedule`, the catalog price query. | They know only `AVAILABLE`/`HELD`/`BOOKED`. New states would be miscounted, and expired `HELD`, `RELEASED` and `OFFERED` seats must never show as available on protected showtimes (D26). | The seat map returns the stored status on a protected sale. The admin schedule counts `RELEASED`, `OFFERED` and every protected `HELD` seat as unavailable. | **Verified** by `OfferAllocationIT.aReleasedSeatIsOfferedToTheNextWaitingEntryAndCannotBeHeldDirectly` (the map returns `OFFERED`) and `OfferAllocationIT.protectedUnavailableSeatsCountAsHeldOnTheAdminScheduleAndAreNotAvailableOnTheMap`. The catalog price query reports category totals, not how many seats are free, so it does not show a `RELEASED` or `OFFERED` seat as available. |
 
 ## 8. Payments (D11–D13)

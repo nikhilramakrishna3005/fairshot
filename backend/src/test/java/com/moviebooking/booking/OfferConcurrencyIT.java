@@ -166,6 +166,142 @@ class OfferConcurrencyIT {
         assertThat(jdbc.queryForObject(
                 "SELECT count(*) FROM show_seat WHERE showtime_id = ? AND status = 'OFFERED'", Long.class, showtime))
                 .isEqualTo(1);
+        assertProtectedInvariants(seat);
+    }
+
+    /** C1: release never locks the queue; racing the allocator must not deadlock or double-offer. */
+    @Test
+    void releasingAProtectedHoldRacesTheAllocatorWithoutLosingTheSeat() throws Exception {
+        List<AuthenticatedUser> people = db.createCustomers(3);
+        queue.occupyAllButSeats(showtime, people.get(0).id(), 1, OPENS);
+        admissions.join(people.get(1), showtime);
+        admissions.join(people.get(2), showtime);
+        clock.set(CLOSES);
+        allocator.allocate(queue.queueId(showtime));
+        AuthenticatedUser admitted = queue.entryStatus(showtime, people.get(1).id()).equals("ADMITTED")
+                ? people.get(1) : people.get(2);
+        long seat = jdbc.queryForObject(
+                "SELECT min(seat_id) FROM show_seat WHERE showtime_id = ? AND status = 'AVAILABLE'", Long.class, showtime);
+        UUID holdId = holds.createHold(admitted, showtime, List.of(seat), queue.admissionId(showtime, admitted.id()))
+                .holdId();
+
+        List<Outcome<Object>> raced = runTogether(2, i -> i == 0
+                ? () -> {
+                    holds.releaseHold(admitted, holdId);
+                    return "released";
+                }
+                : () -> allocator.allocate(queue.queueId(showtime)));
+
+        assertOnlyExpectedFailures(raced);
+        assertThat(db.holdStatus(holdId)).isEqualTo("RELEASED");
+        assertThat(queue.entryStatus(showtime, admitted.id())).isEqualTo("CONSUMED");
+        assertThat(db.seatStatus(showtime, seat)).isIn("RELEASED", "OFFERED");
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM show_seat WHERE showtime_id = ? AND status = 'AVAILABLE' AND seat_id = ?",
+                Long.class, showtime, seat)).isZero();
+        if ("OFFERED".equals(db.seatStatus(showtime, seat))) {
+            assertThat(offerEntry(seat)).isNotEqualTo(queue.entryId(showtime, admitted.id()));
+        }
+        assertProtectedInvariants(seat);
+    }
+
+    /**
+     * C6: TX3 never writes queue rows. Racing a late void against an entry-consuming accept must
+     * leave exactly one owner for the seat and never book it for the expired hold.
+     */
+    @Test
+    void aLateCaptureRacesOfferAcceptanceWithoutBookingOrCorruptEntries() throws Exception {
+        List<AuthenticatedUser> people = db.createCustomers(3);
+        queue.occupyAllButSeats(showtime, people.get(0).id(), 1, OPENS);
+        admissions.join(people.get(1), showtime);
+        admissions.join(people.get(2), showtime);
+        clock.set(CLOSES);
+        allocator.allocate(queue.queueId(showtime));
+        AuthenticatedUser admitted = queue.entryStatus(showtime, people.get(1).id()).equals("ADMITTED")
+                ? people.get(1) : people.get(2);
+        AuthenticatedUser waiting = admitted == people.get(1) ? people.get(2) : people.get(1);
+        long seat = jdbc.queryForObject(
+                "SELECT min(seat_id) FROM show_seat WHERE showtime_id = ? AND status = 'AVAILABLE'", Long.class, showtime);
+        UUID holdId = holds.createHold(admitted, showtime, List.of(seat), queue.admissionId(showtime, admitted.id()))
+                .holdId();
+        UUID attempt = checkout.startAttempt(admitted, holdId, "race-accept", PaymentScenario.SUCCESS).attempt().id();
+        clock.set(CLOSES.plus(Duration.ofMinutes(8)));
+        allocator.allocate(queue.queueId(showtime));
+        assertThat(db.seatStatus(showtime, seat)).isEqualTo("OFFERED");
+        assertThat(offerEntry(seat)).isEqualTo(queue.entryId(showtime, waiting.id()));
+
+        List<Outcome<Object>> raced = runTogether(2, i -> i == 0
+                ? () -> checkout.confirmCaptured(attempt)
+                : () -> offers.accept(waiting, showtime));
+
+        assertOnlyExpectedFailures(raced);
+        assertThat(db.count("booking")).isZero();
+        assertThat(db.holdStatus(holdId)).isEqualTo("EXPIRED");
+        assertThat(queue.entryStatus(showtime, admitted.id())).isEqualTo("CONSUMED");
+        assertThat(successes(raced).stream().filter(result -> result instanceof HoldResult).count()).isEqualTo(1);
+        assertThat(db.seatStatus(showtime, seat)).isEqualTo("HELD");
+        assertThat(queue.entryStatus(showtime, waiting.id())).isEqualTo("CONSUMED");
+        assertThat(jdbc.queryForObject("SELECT status FROM queue_entry WHERE showtime_id = ? AND customer_id = ?",
+                String.class, showtime, admitted.id())).isEqualTo("CONSUMED");
+        assertProtectedInvariants(seat);
+    }
+
+    /** C7: the allocator and offer acceptance serialize on the queue/entry without deadlocking. */
+    @Test
+    void theAllocatorRacesOfferAcceptanceWithoutDoubleOffers() throws Exception {
+        long seat = offeredToWaiting();
+        AuthenticatedUser owner = customer(offerEntry(seat));
+        long queueId = queue.queueId(showtime);
+
+        List<Outcome<Object>> raced = runTogether(2, i -> i == 0
+                ? () -> offers.accept(owner, showtime)
+                : () -> allocator.allocate(queueId));
+
+        assertOnlyExpectedFailures(raced);
+        assertThat(successes(raced).stream().filter(result -> result instanceof HoldResult).count()).isEqualTo(1);
+        assertThat(db.seatStatus(showtime, seat)).isEqualTo("HELD");
+        assertThat(db.heldSeats(showtime)).containsKey(seat);
+        assertThat(jdbc.queryForObject(
+                "SELECT count(*) FROM show_seat WHERE showtime_id = ? AND status = 'OFFERED'", Long.class, showtime))
+                .isZero();
+        assertThat(queue.entryStatus(showtime, owner.id())).isEqualTo("CONSUMED");
+        assertProtectedInvariants(seat);
+    }
+
+    /**
+     * C7: consuming an admission that still owns a fallback offer races the allocator, which may
+     * try to pass that offer on. Exactly one of the admission seat or the offered seat ends held.
+     */
+    @Test
+    void theAllocatorRacesAdmissionConsumptionWhenAFallbackOfferExists() throws Exception {
+        AuthenticatedUser alice = db.principal("alice");
+        admissions.join(alice, showtime);
+        clock.set(CLOSES);
+        allocator.allocate(queue.queueId(showtime));
+        long offered = db.seatIds(showtime, 2).get(0);
+        long available = db.seatIds(showtime, 2).get(1);
+        jdbc.update("""
+                UPDATE show_seat SET status = 'OFFERED', offer_entry_id = ?, offer_expires_at = ?
+                WHERE showtime_id = ? AND seat_id = ?""",
+                queue.entryId(showtime, alice.id()), OffsetDateTime.ofInstant(CLOSES.plusSeconds(60), ZoneOffset.UTC),
+                showtime, offered);
+        UUID admission = queue.admissionId(showtime, alice.id());
+        long queueId = queue.queueId(showtime);
+
+        List<Outcome<Object>> raced = runTogether(2, i -> i == 0
+                ? () -> holds.createHold(alice, showtime, List.of(available), admission)
+                : () -> allocator.allocate(queueId));
+
+        assertOnlyExpectedFailures(raced);
+        assertThat(queue.entryStatus(showtime, alice.id())).isEqualTo("CONSUMED");
+        assertThat(db.heldSeats(showtime)).hasSize(1);
+        assertThat(db.heldSeats(showtime)).containsKey(available);
+        assertThat(db.seatStatus(showtime, offered)).isIn("RELEASED", "OFFERED", "AVAILABLE");
+        if ("OFFERED".equals(db.seatStatus(showtime, offered))) {
+            assertThat(offerEntry(offered)).isNotEqualTo(queue.entryId(showtime, alice.id()));
+        }
+        assertProtectedInvariants(available);
+        assertProtectedInvariants(offered);
     }
 
     @Test
@@ -196,6 +332,7 @@ class OfferConcurrencyIT {
         if ("OFFERED".equals(db.seatStatus(showtime, seat))) {
             assertThat(offerEntry(seat)).isNotEqualTo(queue.entryId(showtime, admitted.id()));
         }
+        assertProtectedInvariants(seat);
     }
 
     @Test
@@ -251,6 +388,27 @@ class OfferConcurrencyIT {
                 "SELECT u.username FROM app_user u JOIN queue_entry e ON e.customer_id = u.id WHERE e.id = ?",
                 String.class, entryId);
         return db.principal(username);
+    }
+
+    /**
+     * Post-race invariants: no double booking, no RELEASED seat with an owner, no offer whose entry
+     * cannot hold one, and no seat that vanished into an impossible status for a protected sale.
+     */
+    private void assertProtectedInvariants(long seatId) {
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM booking_seat WHERE showtime_id = ? AND seat_id = ?""", Long.class, showtime, seatId))
+                .isLessThanOrEqualTo(1);
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM show_seat
+                WHERE showtime_id = ? AND seat_id = ? AND status = 'RELEASED'
+                  AND (hold_id IS NOT NULL OR booking_id IS NOT NULL OR offer_entry_id IS NOT NULL)""",
+                Long.class, showtime, seatId)).isZero();
+        assertThat(jdbc.queryForObject("""
+                SELECT count(*) FROM show_seat s
+                JOIN queue_entry e ON e.id = s.offer_entry_id
+                WHERE s.showtime_id = ? AND s.seat_id = ? AND s.status = 'OFFERED'
+                  AND e.status NOT IN ('OFFERED', 'ADMITTED')""", Long.class, showtime, seatId)).isZero();
+        assertThat(db.seatStatus(showtime, seatId)).isIn("AVAILABLE", "HELD", "BOOKED", "RELEASED", "OFFERED");
     }
 
     private interface TaskFactory<T> {
