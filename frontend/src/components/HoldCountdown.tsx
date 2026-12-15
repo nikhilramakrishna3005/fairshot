@@ -3,7 +3,7 @@ import { countdown } from '../lib/dates.ts';
 
 const WARNING_MS = 2 * 60_000;
 
-export function HoldCountdown({ remainingMs, totalMs }: { remainingMs: number; totalMs: number }) {
+export function HoldCountdown({ remainingMs, totalMs, label = 'Seats held for' }: { remainingMs: number; totalMs: number; label?: string }) {
   const fraction = totalMs > 0 ? Math.min(1, remainingMs / totalMs) : 0;
   const urgent = remainingMs <= WARNING_MS;
   const color = remainingMs === 0 ? 'text-danger-400' : urgent ? 'text-warning-400' : 'text-teal-500';
@@ -27,7 +27,7 @@ export function HoldCountdown({ remainingMs, totalMs }: { remainingMs: number; t
         <Timer className={`size-5 ${color}`} aria-hidden />
       </div>
       <div>
-        <p className="eyebrow">Seats held for</p>
+        <p className="eyebrow">{label}</p>
         {/* Announced only on request: a live region ticking every second would be noise. */}
         <p className={`font-display text-3xl font-semibold tabular-nums ${remainingMs === 0 ? 'text-danger-400' : 'text-mist-50'}`}>
           {countdown(remainingMs)}

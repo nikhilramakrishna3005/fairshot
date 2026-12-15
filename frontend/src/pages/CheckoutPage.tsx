@@ -3,11 +3,14 @@ import { CircleCheck, CircleX, CreditCard, Hourglass, LoaderCircle, LockKeyhole,
 import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client.ts';
-import type { PaymentScenario } from '../api/types.ts';
+import type { PaymentScenario, ReservationDomain } from '../api/types.ts';
 import { useAuth } from '../state/AuthContext.tsx';
 import { useCheckoutSessions, type CheckoutSession } from '../state/CheckoutContext.tsx';
 import { useCheckout } from '../features/checkout/useCheckout.ts';
 import { isTerminal } from '../features/checkout/paymentFlow.ts';
+import { VISA_PAYMENT_NOTICE, copyFor, domainOf, outcomeMessage, type ReservationCopy } from '../features/reservations/domainCopy.ts';
+import { factsFromShowtime } from '../features/visa/labels.ts';
+import { useAsync } from '../hooks/useAsync.ts';
 import { total } from '../features/seats/selection.ts';
 import { remainingMs } from '../lib/dates.ts';
 import { describeError } from '../lib/errors.ts';
@@ -15,6 +18,8 @@ import { price } from '../lib/format.ts';
 import { useNow } from '../hooks/useNow.ts';
 import { HoldCountdown } from '../components/HoldCountdown.tsx';
 import { ShowtimeSummary } from '../components/ShowtimeSummary.tsx';
+import { AppointmentSummary } from '../components/visa/AppointmentSummary.tsx';
+import { SimulatedTag, VisaNotice } from '../components/visa/VisaNotice.tsx';
 import { Button, ButtonLink } from '../components/ui/Button.tsx';
 import { StateMessage } from '../components/ui/StateMessage.tsx';
 
@@ -50,6 +55,7 @@ function RecoverCheckout({ holdId }: { holdId: string }) {
   const { user, api, requestLogin } = useAuth();
   const { saveSession } = useCheckoutSessions();
   const [message, setMessage] = useState<string | null>(null);
+  const [domain, setDomain] = useState<ReservationDomain | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -68,13 +74,11 @@ function RecoverCheckout({ holdId }: { holdId: string }) {
         const receivedAt = Date.now();
         if (cancelled) return;
         const hold = response.data;
+        const copy = copyFor(domainOf(hold));
+        setDomain(copy.domain);
         if (hold.status !== 'ACTIVE') {
           setMessage(
-            hold.status === 'CONVERTED'
-              ? 'This hold was already converted into a booking. Open My Tickets to see it.'
-              : hold.status === 'EXPIRED'
-                ? 'This hold has expired. The seats are available again on the seat map.'
-                : 'This hold was released. Pick seats again from the seat map.',
+            hold.status === 'CONVERTED' ? copy.holdConverted : hold.status === 'EXPIRED' ? copy.holdExpired : copy.holdReleased,
           );
           return;
         }
@@ -125,7 +129,17 @@ function RecoverCheckout({ holdId }: { holdId: string }) {
   }
   return (
     <div className="mx-auto max-w-3xl px-4 py-20">
-      <StateMessage block title="This checkout is no longer open" testId="checkout-missing" action={<ButtonLink to="/">Browse showtimes</ButtonLink>}>
+      <StateMessage
+        block
+        title="This checkout is no longer open"
+        testId="checkout-missing"
+        action={
+          <>
+            {domain !== 'MOVIE' && <ButtonLink to="/appointments">Find appointments</ButtonLink>}
+            {domain !== 'VISA' && <ButtonLink to="/movies" variant={domain === 'MOVIE' ? 'primary' : 'secondary'}>Browse showtimes</ButtonLink>}
+          </>
+        }
+      >
         {message ?? 'Checkout details live only in this tab’s memory after a reload, and this hold could not be restored.'}
       </StateMessage>
     </div>
@@ -149,7 +163,13 @@ function Checkout({ session }: { session: CheckoutSession }) {
   const terminal = (outcome !== null && isTerminal(outcome)) || expiredLocally;
   const tooLate = !terminal && left > 0 && left < MIN_REMAINING_MS && !pending;
   const amount = total(session.seats);
-  const seatsUrl = `/showtimes/${session.showtime.showtimeId}/seats`;
+  const copy = copyFor(domainOf(session.hold));
+  const visa = copy.domain === 'VISA';
+  const seatsUrl = copy.againPath(session.showtime.showtimeId);
+  const visaSlot = useAsync(
+    () => (visa ? api.visaSlot(session.showtime.showtimeId) : Promise.resolve(null)),
+    [api, visa, session.showtime.showtimeId],
+  );
 
   useEffect(() => {
     if (outcome?.kind !== 'succeeded') return;
@@ -170,7 +190,7 @@ function Checkout({ session }: { session: CheckoutSession }) {
       if (error instanceof ApiError && error.code === 'PAYMENT_IN_PROGRESS') {
         setReleaseError('A payment for this hold is still being processed, so it cannot be released yet.');
       } else if (error instanceof ApiError && error.code === 'HOLD_CONVERTED') {
-        setReleaseError('These seats were already booked with this hold.');
+        setReleaseError(copy.alreadyBooked);
       } else if (error instanceof ApiError && error.status === 401) {
         void requestLogin();
       } else {
@@ -184,17 +204,15 @@ function Checkout({ session }: { session: CheckoutSession }) {
     : outcome?.kind === 'declined' ? `Try again · ${price(amount)}` : `Pay ${price(amount)}`;
 
   return (
-    <div data-testid="checkout-page" className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6">
-      <p className="eyebrow">Checkout</p>
-      <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight text-mist-50 sm:text-4xl">Confirm and pay</h1>
+    <div data-testid="checkout-page" data-domain={copy.domain} className="mx-auto max-w-6xl px-4 pt-8 pb-20 sm:px-6">
+      <p className="eyebrow">{copy.checkoutEyebrow}</p>
+      <h1 data-testid="checkout-title" className="mt-2 font-display text-3xl font-semibold tracking-tight text-mist-50 sm:text-4xl">{copy.checkoutTitle}</h1>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_24rem]">
         <section className="min-w-0 space-y-6">
           <div className="surface flex flex-wrap items-center justify-between gap-4 p-5">
-            <HoldCountdown remainingMs={left} totalMs={totalMs} />
-            <p className="max-w-xs text-sm text-mist-400">
-              Your seats are reserved for you until the timer runs out. If it does, they are released and no payment is taken.
-            </p>
+            <HoldCountdown remainingMs={left} totalMs={totalMs} label={copy.holdCountdownLabel} />
+            <p className="max-w-xs text-sm text-mist-400">{copy.holdExplainer}</p>
           </div>
 
           <fieldset className="surface p-5 transition-opacity disabled:opacity-60" disabled={!!checkout.attempt || terminal || pending || checkout.submitting}>
@@ -205,6 +223,11 @@ function Checkout({ session }: { session: CheckoutSession }) {
               </p>
               <span className="rounded-full bg-ink-800 px-2.5 py-1 text-[0.7rem] text-mist-400">Demo provider · no real money</span>
             </div>
+            {visa && (
+              <p data-testid="visa-payment-notice" className="mb-4 rounded-xl bg-ink-900 px-3 py-2 text-xs leading-relaxed text-mist-400">
+                {VISA_PAYMENT_NOTICE}
+              </p>
+            )}
             <div className="grid gap-3 sm:grid-cols-3">
               {SCENARIOS.map(({ value, title, text, icon: Icon }) => {
                 const active = checkout.scenario === value;
@@ -241,7 +264,7 @@ function Checkout({ session }: { session: CheckoutSession }) {
           <div aria-live="polite" data-testid="payment-status" data-status={outcome?.kind ?? (expiredLocally ? 'expired' : 'idle')}>
             <AnimatePresence mode="wait">
               <motion.div key={outcome?.kind ?? (expiredLocally ? 'expired' : 'idle')} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-                <OutcomePanel checkout={checkout} expiredLocally={expiredLocally} tooLate={tooLate} seatsUrl={seatsUrl} onSignIn={() => void requestLogin()} />
+                <OutcomePanel checkout={checkout} copy={copy} expiredLocally={expiredLocally} tooLate={tooLate} seatsUrl={seatsUrl} onSignIn={() => void requestLogin()} />
               </motion.div>
             </AnimatePresence>
           </div>
@@ -249,17 +272,21 @@ function Checkout({ session }: { session: CheckoutSession }) {
 
         <aside className="min-w-0 space-y-4 lg:sticky lg:top-20 lg:self-start">
           <div className="surface p-5">
-            <ShowtimeSummary showtime={session.showtime} compact />
+            {visa ? <AppointmentSummary facts={factsFromShowtime(session.showtime)} compact /> : <ShowtimeSummary showtime={session.showtime} compact />}
             <ul className="mt-5 space-y-2 border-t border-ink-700 pt-4 text-sm">
               {session.seats.map((seat) => (
-                <li key={seat.seatId} className="flex justify-between">
-                  <span className="text-mist-50">Seat {seat.rowLabel}{seat.seatNumber} <span className="text-mist-500">· {seat.category === 'PREMIUM' ? 'Premium' : 'Standard'}</span></span>
+                <li key={seat.seatId} className="flex justify-between" data-testid="checkout-unit">
+                  {visa ? (
+                    <span className="text-mist-50">{copy.unitName(seat)} <span className="text-mist-400">· appointment fee</span></span>
+                  ) : (
+                    <span className="text-mist-50">Seat {seat.rowLabel}{seat.seatNumber} <span className="text-mist-500">· {seat.category === 'PREMIUM' ? 'Premium' : 'Standard'}</span></span>
+                  )}
                   <span>{price(seat.price)}</span>
                 </li>
               ))}
             </ul>
             <div className="mt-4 flex items-baseline justify-between border-t border-ink-700 pt-4">
-              <span className="text-sm text-mist-400">Total</span>
+              <span className="text-sm text-mist-400">Total {visa && <SimulatedTag />}</span>
               <span className="font-display text-2xl font-semibold text-mist-50">{price(amount)}</span>
             </div>
           </div>
@@ -272,41 +299,44 @@ function Checkout({ session }: { session: CheckoutSession }) {
           )}
           {!terminal && !pending && (
             <Button variant="ghost" className="w-full" onClick={release} loading={releasing} disabled={checkout.submitting} data-testid="release-hold-button">
-              Release seats and go back
+              {copy.releaseButton}
             </Button>
           )}
-          {releaseError && <StateMessage tone="error" title="Seats were not released">{releaseError}</StateMessage>}
+          {releaseError && <StateMessage tone="error" title={copy.releaseErrorTitle}>{releaseError}</StateMessage>}
           <p className="flex items-start gap-2 px-1 text-xs leading-relaxed text-mist-500">
             <ShieldCheck className="size-4 shrink-0 text-teal-500" aria-hidden />
             Every payment attempt has a unique key, and retries reuse it, so the provider never charges an attempt twice.
           </p>
+          {visa && <VisaNotice disclaimer={visaSlot.data?.disclaimer} />}
         </aside>
       </div>
     </div>
   );
 }
 
-function OutcomePanel({ checkout, expiredLocally, tooLate, seatsUrl, onSignIn }: {
+function OutcomePanel({ checkout, copy, expiredLocally, tooLate, seatsUrl, onSignIn }: {
   checkout: ReturnType<typeof useCheckout>;
+  copy: ReservationCopy;
   expiredLocally: boolean;
   tooLate: boolean;
   seatsUrl: string;
   onSignIn: () => void;
 }) {
   const { outcome } = checkout;
-  const again = <ButtonLink to={seatsUrl} size="sm">Choose seats again</ButtonLink>;
+  const again = <ButtonLink to={seatsUrl} size="sm">{copy.chooseAgain}</ButtonLink>;
+  const message = outcome ? outcomeMessage(outcome, copy.domain) : '';
   if (!outcome) {
     if (expiredLocally) {
-      return <StateMessage tone="warning" title="Your hold expired" testId="hold-expired" action={again}>The seats were released and no payment was taken.</StateMessage>;
+      return <StateMessage tone="warning" title="Your hold expired" testId="hold-expired" action={again}>{copy.expiredLocally}</StateMessage>;
     }
     if (tooLate) {
-      return <StateMessage tone="warning" title="Not enough time left to pay" testId="hold-expired" action={again}>A payment needs at least a minute on the hold. Choose your seats again to start a fresh hold.</StateMessage>;
+      return <StateMessage tone="warning" title="Not enough time left to pay" testId="hold-expired" action={again}>{copy.tooLate}</StateMessage>;
     }
     return null;
   }
   switch (outcome.kind) {
     case 'succeeded':
-      return <StateMessage tone="success" title="Payment confirmed">Opening your ticket…</StateMessage>;
+      return <StateMessage tone="success" title="Payment confirmed">{copy.paymentSucceeded}</StateMessage>;
     case 'pending':
       return (
         <div data-testid="payment-pending" className="surface flex gap-4 p-5" role="status">
@@ -322,16 +352,16 @@ function OutcomePanel({ checkout, expiredLocally, tooLate, seatsUrl, onSignIn }:
         </div>
       );
     case 'declined':
-      return <StateMessage tone="error" title="Payment declined" testId="payment-declined">{outcome.message} Your seats are still held; choose an outcome and try again.</StateMessage>;
+      return <StateMessage tone="error" title="Payment declined" testId="payment-declined">{message} {copy.declinedSuffix}</StateMessage>;
     case 'ambiguous':
-      return <StateMessage tone="warning" title="We did not hear back" testId="payment-error">{outcome.message} Retrying sends the same payment again, so you cannot be charged twice.</StateMessage>;
+      return <StateMessage tone="warning" title="We did not hear back" testId="payment-error">{message} Retrying sends the same payment again, so you cannot be charged twice.</StateMessage>;
     case 'unauthenticated':
-      return <StateMessage tone="warning" title="Signed out" testId="payment-error" action={<Button size="sm" onClick={onSignIn}>Sign in</Button>}>{outcome.message}</StateMessage>;
+      return <StateMessage tone="warning" title="Signed out" testId="payment-error" action={<Button size="sm" onClick={onSignIn}>Sign in</Button>}>{message}</StateMessage>;
     case 'expired':
-      return <StateMessage tone="warning" title="Your hold expired" testId="hold-expired" action={again}>{outcome.message}</StateMessage>;
+      return <StateMessage tone="warning" title="Your hold expired" testId="hold-expired" action={again}>{message}</StateMessage>;
     case 'voided':
-      return <StateMessage tone="warning" title="Payment voided" testId="payment-voided" action={again}>{outcome.message}</StateMessage>;
+      return <StateMessage tone="warning" title="Payment voided" testId="payment-voided" action={again}>{message}</StateMessage>;
     case 'blocked':
-      return <StateMessage tone="error" title="Payment cannot continue" testId="payment-error" action={again}>{outcome.message}</StateMessage>;
+      return <StateMessage tone="error" title="Payment cannot continue" testId="payment-error" action={again}>{message}</StateMessage>;
   }
 }
