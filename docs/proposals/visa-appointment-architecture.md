@@ -1,8 +1,8 @@
 # Visa appointment architecture (Task 08A)
 
-- **Status:** Planning proposal only. No production code, migrations, benchmark harness, workload
-  plans or results are changed by this document.
-- **Date:** 2026-12-15.
+- **Status:** Planning proposal (Approach B **approved** 2026-12-15, with review corrections below).
+  This document alone does not change production code; implementation follows in Task 08B+.
+- **Date:** 2026-12-15 (corrected after review).
 - **Budget:** Remaining visa-demo implementation ≈ **3 working days**. Everything that does not
   fit is in §12 (Later).
 - **Product direction:** FairShot becomes a **domain-independent fair-access reservation
@@ -16,6 +16,30 @@
 This proposal audits what can be reused unchanged, where the movie domain is coupled, compares
 four adaptation approaches, and recommends a plan that fits the budget **without rewriting
 proven transactional logic**.
+
+### Review corrections (approved with Approach B)
+
+1. **Reliable domain identification.** Persist `reservation_domain` (`MOVIE` | `VISA`) on catalog
+   venue rows (at minimum `movie`, `theater`, and `city`). Movie discovery APIs filter
+   `MOVIE` only; visa APIs filter `VISA` only. Name/title conventions are not sufficient.
+2. **Migration isolation.** Standard Flyway runs on benchmark databases too. Do **not** put
+   visa demo *rows* in a normal Flyway data migration. Prefer a **guarded, idempotent**
+   application seeder (enabled for the main Compose stack; disabled for `*_bench` and tests by
+   default). A Flyway migration may add **DDL only** (domain columns with `DEFAULT 'MOVIE'`).
+   Never edit `benchmarks/**` or baseline results.
+3. **Persisted reservation context for copy.** Checkout, booking confirmation and reservation
+   history resolve domain from the showtime/movie (or hold/booking join), exposed on API
+   responses — **not** from ephemeral frontend session flags. Refresh and deep links keep
+   correct terminology and disclaimers.
+4. **Multi-queue joining.** Per-slot queues (D1) do **not** stop one applicant from joining
+   several different appointment queues. Cross-slot applicant limits are **Later**.
+5. **Simulated fee sequence.** The flat fee and payment step are a **FairShot simulation** of
+   scarce-slot checkout invariants. They are **not** a reproduction of official visa fee
+   schedules, MRV payment order, or Department of State procedures.
+6. **Lock order.** Preserve the global lock-order rules in [`fairness-model.md`](../fairness-model.md)
+   §7 **and** the documented transaction-specific exceptions (C1–C4, C6–C8): e.g. TX3 and
+   protected release lock hold→seats without queue; allocator omits showtime; cancellation
+   locks showtime before queue.
 
 ---
 
@@ -251,8 +275,9 @@ Reusable without rewrite: `AuthContext`, `features/checkout/*`, `features/admiss
 1. A **visa presentation layer** (routes, pages, copy, disclaimer).
 2. A **thin appointment-facing read/DTO façade** that maps catalog/inventory fields to visa
    vocabulary (category, consulate, slot) without changing hold/queue/pay transactions.
-3. A **new Flyway seed** (V17+) that inserts consulates, categories, flat-fee slots and protects
-   demo drops — never editing prior migrations.
+3. **DDL-only Flyway** (e.g. V17) adding `reservation_domain` with default `MOVIE`, plus a
+   **guarded idempotent visa demo seeder** (not Flyway DML) that inserts consulates, categories,
+   rolling-date slots and protected queues for the main stack only.
 
 **Reject A** as the sole strategy: leaking cinema seat maps and `/movies` URLs undermines the
 flagship demo and privacy/positioning requirements.  
@@ -298,11 +323,21 @@ time the applicant chose. Separate showtimes keep confirmation times honest.
 unified day queue across all times. A single cross-slot day queue needs schema/API work →
 **Later**.
 
-### Payment
+**Multi-queue joining (explicit):** Because each slot has its own queue, **nothing prevents one
+customer account from joining many different slot queues** (and holding at most one ACTIVE hold
+per showtime). Cross-slot caps, cooldowns or “one open visa turn globally” are **Later** — not
+accidental omissions.
 
-Keep the payment step. Use one flat positive amount (seeded). Exercise SUCCESS / DECLINE /
-TIMEOUT via the existing simulator. Do not remove payment — late-capture void and UNKNOWN
-handling are load-bearing invariants ([`fairness-model.md`](../fairness-model.md) §8).
+### Payment (simulated — not official procedure)
+
+Keep the payment step so hold→capture→book and UNKNOWN / late-void invariants stay exercised
+([`fairness-model.md`](../fairness-model.md) §8). Use one flat positive **simulated** amount on
+all STANDARD seats.
+
+**Positioning:** this is FairShot’s simulated application-fee checkout for a scarce slot. It is
+**not** an implementation of official visa fee amounts, currency rules, MRV payment sequencing,
+or any Department of State / consulate payment workflow. SUCCESS / DECLINE / TIMEOUT are
+simulator knobs for testing, not real processor outcomes.
 
 ---
 
@@ -334,17 +369,17 @@ erDiagram
     string name
     string time_zone
   }
-  CONSULAR_POST {
-    string name
-    string address
-  }
   VISA_CATEGORY {
     string code "F-1 | B1/B2 | H-1B"
+    string reservation_domain "VISA"
   }
   APPOINTMENT_SLOT {
     timestamptz starts_at
     timestamptz ends_at
     string status "SCHEDULED|CANCELLED"
+  }
+  CONSULAR_POST {
+    string reservation_domain "VISA"
   }
   SHOW_SEAT {
     string status "AVAILABLE|HELD|RELEASED|OFFERED|BOOKED"
@@ -385,11 +420,24 @@ Rules that must not change:
 
 ## 8. Transaction boundaries and lock ordering
 
-Unchanged. Visa work must not add locks or invert levels.
+Unchanged. Visa work must **not** add locks, skip levels or invert the global order. Preserve
+both the global rules and the **documented exceptions** (fairness-model §7.3).
+
+### Global order (every writer that touches these rows)
+
+1. `showtime` → 2. `admission_queue` → 3. `queue_entry` (by id) → 4. `seat_hold` (by id) →
+5. `show_seat` (by `seat_id`) → 6. `payment_attempt` only after hold lock.
+
+### Documented transaction-specific exceptions (must remain)
+
+| Path | Locks taken | Exception vs full chain |
+|---|---|---|
+| **TX3** `CheckoutTransactions.confirmCaptured` | hold → seats | **No** showtime/queue (C2/C6). Expired protected → `releaseToPool` only |
+| **Protected release** `HoldService.releaseHold` | hold → seats | **No** queue (C1). Moves to `RELEASED`, allocator offers later |
+| **Allocator** `AdmissionAllocator.allocate` | queue → entries → holds → reallocation seats | **No** showtime lock (relies on cancel locking showtime first) |
+| **Cancellation** | showtime → queue → entries → holds → seats | Full prefix; refuses while live admission/offer/hold/booking |
 
 ### Checkout TX3 (`CheckoutTransactions.confirmCaptured`)
-
-Order: **`seat_hold` → `show_seat`** (no showtime, no queue — C2/C6).
 
 ```text
 lock hold → lock seats held by hold
@@ -403,19 +451,9 @@ else:
 
 Provider void runs **after** TX3 commits (`CheckoutService.completeCapture`).
 
-### Protected hold
+### Protected hold / offer accept
 
-Order: **showtime → queue → entry → customer ACTIVE hold → seats**.  
-Admission consumed only after hold+seat written.
-
-### Offer accept
-
-Order: **showtime → queue → entry → (active hold) → seats**; then protected hold + `consumeOffer`.
-
-### Allocator
-
-Order: **queue → entries → expired holds → reallocation inventory**; does not lock showtime
-(cancellation locks showtime before queue).
+Full order through seats as today; admission/offer consumed only after hold+seat written.
 
 ---
 
@@ -472,10 +510,10 @@ No passport, DS-160, name, or address fields.
 /                          → Visa home (categories + consulates + disclaimer)
 /visa/consulates/:id       → Category + date → slot list (local time)
 /visa/slots/:showtimeId    → Waiting room + inventory picker + hold CTA
-/checkout/:holdId          → Shared checkout (visa-aware copy when session flagged)
-/bookings/:bookingId       → Confirmation (appointment wording + disclaimer)
-/tickets                   → “My appointments” when visa; keep movie tickets for movie surface
-/movies                    → Today’s Discover (moved from /)
+/checkout/:holdId          → Shared checkout; copy/disclaimer from hold/showtime.reservationDomain
+/bookings/:bookingId       → Confirmation; domain from booking payload (persisted context)
+/tickets                   → Mixed list OK; each card uses its reservationDomain for wording
+/movies                    → Today’s Discover (moved from /); MOVIE-filtered APIs only
 /movies/:movieId           → Existing movie page
 /showtimes/:id/seats       → Existing movie seat map (unchanged for reference/E2E)
 /admin                     → Existing admin (protect/schedule); sufficient for demo ops
@@ -487,20 +525,33 @@ No passport, DS-160, name, or address fields.
   Playwright helpers that assume `/` is Discover.
 - New visa pages compose `WaitingRoom` / `useProtectedSale` / checkout hooks; prefer a **list of
   slot units** over the cinema `SeatMap` for visa.
+- **Domain for copy:** read `reservationDomain` from API entities (showtime, hold, booking,
+  history). Do **not** store “this checkout is visa” only in React session state.
 - Every visa page footer/banner: independent simulation disclaimer (also expand global footer).
 - Visual design: FairShot brand continuity; **do not** imitate embassy/CGI/AIS layouts or seals.
 
 ---
 
-## 11. Migration strategy
+## 11. Migration and seed isolation strategy
+
+Standard Flyway (`classpath:db/migration`) **also runs against benchmark databases** when the
+bench backend starts (`docs/sample-data.md`, `benchmarks/compose.benchmark.yaml` overlay on the
+same image). Therefore:
 
 | Rule | Detail |
 |---|---|
-| New versions only | Next migration e.g. `V17__visa_demo_seed.sql` — **never edit** V1–V16 |
-| Prefer data over DDL | Insert cities/theaters/screens/seats/movies/showtimes/prices; call protect via SQL insert into `admission_queue` **or** document one-time admin protect in runbook |
-| DDL only if unavoidable | Avoid for MVP. Do **not** relax seat regex or overlap constraints for the demo |
-| Movie sample data | Keep; visa seed is additive so `/movies` still works |
-| Benchmark DB | Untouched (`_bench` isolation); visa seed is for the main Compose stack only |
+| Never edit V1–V16 | Additive versions only |
+| Flyway V17+ for **DDL only** | e.g. `reservation_domain` on `city` / `theater` / `movie` with `NOT NULL DEFAULT 'MOVIE'` and a CHECK. Existing and bench rows stay `MOVIE` automatically |
+| **No visa DML in Flyway** | Demo rows must not ride into `fairshot_bench` via migrations |
+| Guarded idempotent seeder | Spring component (or equivalent) inserts/updates VISA catalog + rolling slots + `admission_queue` when enabled. Idempotent on restart. Uses injected `Clock` so slot dates stay in the future |
+| Enablement | Main Compose: `FAIRSHOT_VISA_DEMO_SEED=true`. Default `false`. Auto-disable when `current_database()` matches `*_bench` even if misconfigured. Tests default off; Visa ITs opt in |
+| Do not change | `benchmarks/**` harness, plans, SQL guards, or `benchmarks/results/**` |
+| Movie sample data | V7 remains; seeder is additive |
+
+**Domain filtering:** `GET /api/movies`, `GET /api/cities`, showtime search and related movie
+discovery paths constrain `reservation_domain = 'MOVIE'`. Visa façade paths constrain `VISA`.
+Hold/booking/showtime detail responses include `reservationDomain` from persisted joins so the
+UI never relies on session flags after refresh.
 
 ---
 
@@ -552,13 +603,14 @@ must be a new experiment id with its own seed/plans — never overwrite `2026121
 
 Assumptions: one implementer; Docker stack healthy; Approach B; no transactional refactors.
 
-### Day 1 — Seed + façade API + routing shell
+### Day 1 — Domain DDL + guarded seeder + façade API (Task 08B; no full visa UI yet)
 
 | Work | Risk |
 |---|---|
-| V17 seed: 5 consulates, 3 categories, flat-fee slots, at least one protected drop | Seed overlap with demo showtimes on same screen — use dedicated screens or non-overlapping times |
-| `GET /api/visa/categories|consulates|slots|…` read façade | Keep thin; no business rules |
-| Move Discover to `/movies`; visa home at `/` | Update Playwright discovery helpers |
+| V17 DDL: `reservation_domain` defaults `MOVIE`; movie discovery filters | Update `DatabaseSchemaIT` migration list; keep V7 counts |
+| Guarded idempotent seeder: 5 consulates, 3 categories, rolling slots, protect | Must not run on `*_bench`; dedicate screens; flat STANDARD fee only |
+| `GET /api/visa/*` + `reservationDomain` on hold/booking/showtime reads | Thin; no transactional changes |
+| Catalog separation tests | Visa rows never in `/api/movies` / showtime search |
 
 ### Day 2 — Waiting room + hold + pay on visa surface
 
@@ -584,12 +636,14 @@ Assumptions: one implementer; Docker stack healthy; Approach B; no transactional
 - Applicant-initiated cancellation and refunds.
 - Scheduling admin UI beyond existing theater admin.
 - Single waiting room spanning all slots in a release day (cross-showtime queue).
+- **Cross-slot applicant limits** (one open visa queue/hold across many slots).
 - Schema rename / generic inventory engine (Approach C).
 - Separate appointment tables (Approach D).
 - Appointment-specific benchmark workloads.
 - Zero-price appointments (requires CHECK + payment rule changes).
 - Eligibility rules by visa category beyond separate catalog rows.
 - Movie UI visual refinement.
+- Official-fee or real MRV payment integration (explicitly not simulated checkout).
 
 ---
 
