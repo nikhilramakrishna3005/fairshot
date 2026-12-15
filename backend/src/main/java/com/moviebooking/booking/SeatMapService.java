@@ -55,11 +55,12 @@ public class SeatMapService {
                             protectedSale ? showSeat.storedStatus() : showSeat.effectiveStatusAt(now));
                 })
                 .toList();
-        return new SeatMap(showtimeId, showtime.getStatus(), showtime.getStartsAt(), seats);
+        return new SeatMap(showtimeId, showtime.getStatus(), showtime.getStartsAt(), seats,
+                theaterService.getReservationDomain(showtimeId));
     }
 
     public record SeatMap(long showtimeId, ShowtimeStatus showtimeStatus, Instant startsAt,
-            List<SeatMapEntry> seats) {
+            List<SeatMapEntry> seats, String reservationDomain) {
     }
 
     public record SeatMapEntry(long seatId, String rowLabel, int seatNumber, SeatCategory category,

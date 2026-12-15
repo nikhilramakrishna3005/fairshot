@@ -152,8 +152,7 @@ public class HoldService {
         insert(hold);
         requestedSeats.values().forEach(seat -> seat.hold(hold.getId(), hold.getExpiresAt()));
 
-        return new HoldResult(hold.getId(), showtimeId, List.copyOf(requestedSeats.keySet()), hold.getStatus(),
-                hold.getExpiresAt());
+        return toHoldResult(hold, List.copyOf(requestedSeats.keySet()), hold.getStatus());
     }
 
     /**
@@ -223,7 +222,7 @@ public class HoldService {
         SeatHold hold = SeatHold.activateProtected(customer.id(), showtimeId, now, now.plus(holdTtl), entryId);
         insert(hold);
         seat.hold(hold.getId(), hold.getExpiresAt());
-        return new HoldResult(hold.getId(), showtimeId, List.of(seat.getSeatId()), hold.getStatus(), hold.getExpiresAt());
+        return toHoldResult(hold, List.of(seat.getSeatId()), hold.getStatus());
     }
 
     /**
@@ -236,8 +235,7 @@ public class HoldService {
         SeatHold hold = holds.findById(holdId).orElseThrow(ResourceNotFoundException::new);
         AccessPolicy.requireOwner(customer, hold.getCustomerId());
         List<Long> seatIds = seatsOf(hold);
-        return new HoldResult(hold.getId(), hold.getShowtimeId(), seatIds, hold.effectiveStatusAt(now),
-                hold.getExpiresAt());
+        return toHoldResult(hold, seatIds, hold.effectiveStatusAt(now));
     }
 
     /**
@@ -336,7 +334,12 @@ public class HoldService {
         }
     }
 
+    private HoldResult toHoldResult(SeatHold hold, List<Long> seatIds, HoldStatus status) {
+        return new HoldResult(hold.getId(), hold.getShowtimeId(), seatIds, status, hold.getExpiresAt(),
+                theaterService.getReservationDomain(hold.getShowtimeId()));
+    }
+
     public record HoldResult(UUID holdId, long showtimeId, List<Long> seatIds, HoldStatus status,
-            Instant expiresAt) {
+            Instant expiresAt, String reservationDomain) {
     }
 }

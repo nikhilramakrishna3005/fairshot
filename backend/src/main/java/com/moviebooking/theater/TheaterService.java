@@ -62,7 +62,7 @@ public class TheaterService {
     }
 
     public List<CityView> listCities() {
-        return cities.findAllByOrderByNameAscStateCodeAsc().stream()
+        return cities.findMovieDomainCities().stream()
                 .map(city -> new CityView(city.getId(), city.getName(), city.getStateCode(), city.getZone().getId()))
                 .toList();
     }
@@ -114,8 +114,14 @@ public class TheaterService {
                     ShowtimeRepository.VenueNames venue = venues.get(showtime.getId());
                     return new ShowtimeDetails(showtime.getId(), showtime.getMovieId(), showtime.getScreenId(),
                             showtime.getStartsAt(), venue.getTheaterName(), venue.getScreenName(),
-                            venue.getCityName() + ", " + venue.getStateCode(), ZoneId.of(venue.getTimeZone()));
+                            venue.getCityName() + ", " + venue.getStateCode(), ZoneId.of(venue.getTimeZone()),
+                            venue.getReservationDomain());
                 }));
+    }
+
+    /** Persisted domain of the showtime's movie ({@code MOVIE} or {@code VISA}). */
+    public String getReservationDomain(long showtimeId) {
+        return showtimes.findReservationDomain(showtimeId).orElseThrow(ResourceNotFoundException::new);
     }
 
     /** Seats of a screen in display order (row, then seat number). */

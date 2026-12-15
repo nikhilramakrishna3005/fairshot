@@ -70,7 +70,8 @@ public class CatalogQueryRepository {
     }
 
     public List<MovieView> findMovies() {
-        return jdbc.query(MOVIE_SELECT + MOVIE_GROUP + " ORDER BY m.title, m.id", CatalogQueryRepository::movie);
+        return jdbc.query(MOVIE_SELECT + " WHERE m.reservation_domain = 'MOVIE'" + MOVIE_GROUP
+                + " ORDER BY m.title, m.id", CatalogQueryRepository::movie);
     }
 
     public Optional<MovieView> findMovie(long movieId) {
@@ -113,7 +114,7 @@ public class CatalogQueryRepository {
 
     public Optional<ShowtimeView> findShowtime(long showtimeId) {
         String sql = """
-                SELECT st.id, st.status, st.starts_at, st.ends_at, st.movie_id,
+                SELECT st.id, st.status, st.starts_at, st.ends_at, st.movie_id, m.reservation_domain,
                        l.code AS language_code, l.name AS language_name,
                        t.id AS theater_id, t.name AS theater_name, t.address,
                        c.id AS city_id, c.name AS city_name, c.state_code, c.time_zone,
@@ -121,7 +122,8 @@ public class CatalogQueryRepository {
                 """ + SHOWTIME_FROM + " WHERE st.id = :showtimeId";
         return jdbc.query(sql, new MapSqlParameterSource("showtimeId", showtimeId), (rs, row) -> new DetailRow(
                 rs.getString("status"), instant(rs, "starts_at"), instant(rs, "ends_at"),
-                ZoneId.of(rs.getString("time_zone")), rs.getLong("movie_id"), language(rs),
+                ZoneId.of(rs.getString("time_zone")), rs.getLong("movie_id"), rs.getString("reservation_domain"),
+                language(rs),
                 new TheaterView(rs.getLong("theater_id"), rs.getString("theater_name"), rs.getString("address"),
                         new CityView(rs.getLong("city_id"), rs.getString("city_name"), rs.getString("state_code"))),
                 new ScreenView(rs.getLong("screen_id"), rs.getString("screen_name"))))
@@ -132,7 +134,7 @@ public class CatalogQueryRepository {
                             localStart.toLocalDate(), localStart.toLocalTime(),
                             detail.endsAt().atZone(detail.zone()).toLocalTime(), detail.zone().getId(),
                             findMovie(detail.movieId()).orElseThrow(), detail.language(), detail.theater(),
-                            detail.screen(), findPrices(showtimeId));
+                            detail.screen(), findPrices(showtimeId), detail.reservationDomain());
                 });
     }
 
@@ -158,6 +160,8 @@ public class CatalogQueryRepository {
         params.addValue("now", OffsetDateTime.ofInstant(now, ZoneOffset.UTC), Types.TIMESTAMP_WITH_TIMEZONE);
         conditions.add("st.status = 'SCHEDULED'");
         conditions.add("st.starts_at > :now");
+        conditions.add("m.reservation_domain = 'MOVIE'");
+        conditions.add("t.reservation_domain = 'MOVIE'");
 
         String localDay;
         if (search.date() != null) {
@@ -211,6 +215,6 @@ public class CatalogQueryRepository {
     }
 
     private record DetailRow(String status, Instant startsAt, Instant endsAt, ZoneId zone, long movieId,
-            LanguageView language, TheaterView theater, ScreenView screen) {
+            String reservationDomain, LanguageView language, TheaterView theater, ScreenView screen) {
     }
 }

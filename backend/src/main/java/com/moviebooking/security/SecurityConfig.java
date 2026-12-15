@@ -55,6 +55,7 @@ public class SecurityConfig {
                         // path segments only, so nothing below /api/showtimes/{id}/seats is opened.
                         .requestMatchers(HttpMethod.GET, "/api/cities", "/api/movies", "/api/languages", "/api/showtimes",
                                 "/api/showtimes/*", "/api/showtimes/*/seats", "/api/showtimes/*/queue").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/visa", "/api/visa/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole(Role.THEATER_ADMIN.name())
                         .requestMatchers(HttpMethod.POST, "/api/showtimes/*/holds", "/api/showtimes/*/queue")
                         .hasRole(Role.CUSTOMER.name())

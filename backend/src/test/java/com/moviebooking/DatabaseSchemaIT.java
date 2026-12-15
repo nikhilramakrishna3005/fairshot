@@ -47,7 +47,18 @@ class DatabaseSchemaIT {
                 "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank", String.class);
 
         assertThat(versions).containsExactly("1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14",
-                "15", "16");
+                "15", "16", "17");
+    }
+
+    @Test
+    void reservationDomainDefaultsToMovie() {
+        assertThat(count("SELECT count(*) FROM city WHERE reservation_domain = 'MOVIE'")).isEqualTo(3);
+        assertThat(count("SELECT count(*) FROM theater WHERE reservation_domain = 'MOVIE'")).isEqualTo(5);
+        assertThat(count("SELECT count(*) FROM movie WHERE reservation_domain = 'MOVIE'")).isEqualTo(8);
+        assertViolation(() -> jdbc.update(
+                        "INSERT INTO city (name, state_code, time_zone, reservation_domain) "
+                                + "VALUES ('El Paso', 'TX', 'America/Chicago', 'OTHER')"),
+                CHECK_VIOLATION, "city_reservation_domain_ck");
     }
 
     @Test
