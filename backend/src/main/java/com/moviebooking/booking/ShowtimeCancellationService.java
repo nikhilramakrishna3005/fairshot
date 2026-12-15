@@ -6,12 +6,16 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.moviebooking.admission.AdmissionQueue;
 import com.moviebooking.admission.AdmissionService;
+import com.moviebooking.admission.EntryStatus;
+import com.moviebooking.admission.QueueEntry;
 import com.moviebooking.config.ApiException;
 import com.moviebooking.payment.PaymentAttemptService;
 import com.moviebooking.theater.CancelledShowtime;
@@ -28,9 +32,10 @@ import com.moviebooking.theater.TheaterService;
  * live holds is not done: a customer mid-checkout keeps the hold, and an in-flight simulated
  * capture is never voided by cancellation.
  *
- * <p>Lock order: showtime row, then all {@code seat_hold} rows of the show ordered by id, then
- * any {@code show_seat} rows still HELD, ordered by seat_id. Hold creation takes the showtime
- * lock first, so a concurrent hold waits and then sees {@code CANCELLED}.
+ * <p>Lock order: showtime row, then the admission queue and its entries when the showtime is
+ * protected, then all {@code seat_hold} rows ordered by id, then {@code show_seat} rows ordered
+ * by seat_id. Hold creation and offer acceptance take the showtime lock first, so a concurrent
+ * attempt waits and then sees {@code CANCELLED}.
  */
 @Service
 public class ShowtimeCancellationService {
@@ -64,14 +69,14 @@ public class ShowtimeCancellationService {
         if (showtime.getStatus() == ShowtimeStatus.CANCELLED) {
             return theaterService.cancelledView(showtime);
         }
-        // Fail closed until cancellation can close the queue and its admissions (fairness model
-        // §6.6, conflict C4); the existing path would also reset protected seats to AVAILABLE.
-        if (admissions.isProtected(showtimeId)) {
-            throw ApiException.conflict("PROTECTED_SHOWTIME_CANCELLATION_NOT_SUPPORTED",
-                    "Protected sales cannot be cancelled yet", Map.of("showtimeId", showtimeId));
-        }
-
+        // Queue and entries sit between the showtime and the holds (C4). An unprotected showtime
+        // has no queue row, and the rest of this method is unchanged for it.
+        Optional<AdmissionQueue> queue = admissions.lockQueue(showtimeId);
+        List<QueueEntry> entries = queue.map(row -> admissions.lockEntries(row.getId())).orElse(List.of());
         List<SeatHold> lockedHolds = holds.lockAllForShowtime(showtimeId);
+        List<ShowSeat> inventory = queue.isPresent()
+                ? showSeats.lockReallocationInventory(showtimeId)
+                : List.of();
 
         long booked = showSeats.countByShowtimeIdAndStatus(showtimeId, ShowSeatStatus.BOOKED);
         if (booked > 0) {
@@ -95,11 +100,42 @@ public class ShowtimeCancellationService {
                     "Active seat holds must be released or expire before this showtime can be cancelled",
                     Map.of("activeHolds", live.size()));
         }
+        if (queue.isPresent()) {
+            long liveAdmissions = entries.stream().filter(entry -> entry.hasLiveAdmissionAt(now)).count();
+            if (liveAdmissions > 0) {
+                throw ApiException.conflict("SHOWTIME_HAS_LIVE_ADMISSIONS",
+                        "Outstanding admissions must expire before this protected showtime can be cancelled",
+                        Map.of("liveAdmissions", liveAdmissions));
+            }
+            long liveOffers = inventory.stream().filter(seat -> seat.isOfferLiveAt(now)).count();
+            if (liveOffers > 0) {
+                throw ApiException.conflict("SHOWTIME_HAS_LIVE_OFFERS",
+                        "Live offers must expire before this protected showtime can be cancelled",
+                        Map.of("liveOffers", liveOffers));
+            }
+        }
 
         List<SeatHold> stale = lockedHolds.stream()
                 .filter(hold -> hold.getStatus() == HoldStatus.ACTIVE && hold.isExpiredAt(now))
                 .toList();
-        if (!stale.isEmpty()) {
+        if (queue.isPresent()) {
+            inventory.forEach(seat -> {
+                if (seat.storedStatus() == ShowSeatStatus.RELEASED || seat.storedStatus() == ShowSeatStatus.OFFERED
+                        || seat.storedStatus() == ShowSeatStatus.HELD) {
+                    seat.release();
+                }
+            });
+            for (QueueEntry entry : entries) {
+                if (entry.getStatus() == EntryStatus.WAITING) {
+                    admissions.closeEntry(entry);
+                } else if (entry.getStatus() == EntryStatus.OFFERED
+                        || (entry.getStatus() == EntryStatus.ADMITTED && !entry.hasLiveAdmissionAt(now))) {
+                    admissions.forfeitEntry(entry);
+                }
+            }
+            admissions.closeQueue(queue.get());
+            stale.forEach(SeatHold::expire);
+        } else if (!stale.isEmpty()) {
             showSeats.lockHeldOnShowtime(showtimeId).forEach(ShowSeat::release);
             stale.forEach(SeatHold::expire);
         }

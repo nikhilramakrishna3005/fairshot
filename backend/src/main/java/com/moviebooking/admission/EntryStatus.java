@@ -4,6 +4,10 @@ package com.moviebooking.admission;
 public enum EntryStatus {
     WAITING,
     ADMITTED,
+    /** A waiting entry that currently owns one exclusive offer. An admitted fallback stays ADMITTED. */
+    OFFERED,
     CONSUMED,
-    FORFEITED
+    FORFEITED,
+    /** The showtime was cancelled while this entry was still waiting (D21). */
+    CLOSED
 }

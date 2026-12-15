@@ -59,6 +59,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/showtimes/*/holds", "/api/showtimes/*/queue")
                         .hasRole(Role.CUSTOMER.name())
                         .requestMatchers(HttpMethod.GET, "/api/showtimes/*/queue/me").hasRole(Role.CUSTOMER.name())
+                        .requestMatchers("/api/showtimes/*/offer").hasRole(Role.CUSTOMER.name())
                         .requestMatchers("/api/holds/**", "/api/payments/**", "/api/bookings/**",
                                 "/api/notifications/**", "/api/admissions/**")
                         .hasRole(Role.CUSTOMER.name())

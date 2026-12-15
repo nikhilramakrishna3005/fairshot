@@ -1,12 +1,10 @@
 package com.moviebooking.admission;
 
-import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -23,6 +21,20 @@ public interface QueueEntryRepository extends JpaRepository<QueueEntry, Long> {
 
     @Query(value = "SELECT * FROM queue_entry WHERE admission_id = :admissionId FOR UPDATE", nativeQuery = true)
     Optional<QueueEntry> lockByAdmissionId(@Param("admissionId") UUID admissionId);
+
+    /** Every entry of the queue, locked in id order. The caller already holds the queue row. */
+    @Query(value = """
+            SELECT * FROM queue_entry
+            WHERE queue_id = :queueId
+            ORDER BY id
+            FOR UPDATE""", nativeQuery = true)
+    List<QueueEntry> lockAll(@Param("queueId") long queueId);
+
+    @Query(value = """
+            SELECT * FROM queue_entry
+            WHERE queue_id = :queueId AND customer_id = :customerId
+            FOR UPDATE""", nativeQuery = true)
+    Optional<QueueEntry> lockByCustomer(@Param("queueId") long queueId, @Param("customerId") long customerId);
 
     @Query(value = """
             SELECT * FROM queue_entry
@@ -54,10 +66,4 @@ public interface QueueEntryRepository extends JpaRepository<QueueEntry, Long> {
             FOR UPDATE""", nativeQuery = true)
     List<QueueEntry> lockNextWaiting(@Param("queueId") long queueId, @Param("limit") int limit);
 
-    /** Admissions whose expiry has passed lose their place (D16). */
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query(value = """
-            UPDATE queue_entry SET status = 'FORFEITED'
-            WHERE queue_id = :queueId AND status = 'ADMITTED' AND admission_expires_at <= :now""", nativeQuery = true)
-    int forfeitExpired(@Param("queueId") long queueId, @Param("now") Instant now);
 }

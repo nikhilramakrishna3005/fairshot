@@ -97,4 +97,14 @@ public class AdmissionQueue {
         status = QueueStatus.DRAWN;
         drawnAt = now;
     }
+
+    public boolean isClosed() {
+        return status == QueueStatus.CLOSED;
+    }
+
+    void close() {
+        if (status != QueueStatus.CLOSED) {
+            status = QueueStatus.CLOSED;
+        }
+    }
 }

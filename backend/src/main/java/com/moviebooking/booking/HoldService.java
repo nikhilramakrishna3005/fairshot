@@ -159,10 +159,10 @@ public class HoldService {
     /**
      * Protected sale (D6, D25): the admission is consumed in this transaction only after the hold
      * and its seat are written, so any failure rolls everything back and leaves the admission
-     * usable. Only a seat whose stored status is AVAILABLE can be claimed: an expired hold's seat
-     * stays HELD and is never taken over here (fairness model §6.2), and a customer's own stale
-     * hold is refused rather than expired, because expiring it would release its seat to
-     * AVAILABLE.
+     * usable. Only a seat whose stored status is AVAILABLE can be claimed. An expired hold, a
+     * RELEASED seat and an OFFERED seat are refused (fairness model §6.2). The customer's own
+     * expired hold is moved to RELEASED, not AVAILABLE. A live fallback offer on this entry is
+     * returned to RELEASED in the same transaction (D24).
      */
     private HoldResult createProtectedHold(AuthenticatedUser customer, long showtimeId, Set<Long> requested,
             AdmissionQueue queue, UUID admissionId, Instant now) {
@@ -175,28 +175,55 @@ public class HoldService {
                     Map.of("maxSeats", 1));
         }
         QueueEntry entry = admissions.lockAdmission(queue, admissionId, customer, now);
-        holds.lockActiveHold(customer.id(), showtimeId).ifPresent(active -> {
-            throw ApiException.conflict("ACTIVE_HOLD_EXISTS", "You already have a hold for this showtime",
-                    Map.of("holdId", active.getId(), "expiresAt", active.getExpiresAt()));
-        });
+        Optional<SeatHold> existing = holds.lockActiveHold(customer.id(), showtimeId);
+        UUID staleHoldId = null;
+        if (existing.isPresent()) {
+            SeatHold active = existing.get();
+            if (!active.isExpiredAt(now)) {
+                throw ApiException.conflict("ACTIVE_HOLD_EXISTS", "You already have a hold for this showtime",
+                        Map.of("holdId", active.getId(), "expiresAt", active.getExpiresAt()));
+            }
+            active.expire();
+            holds.saveAndFlush(active);
+            staleHoldId = active.getId();
+        }
 
-        List<ShowSeat> locked = showSeats.lockSeats(showtimeId, requested);
-        if (locked.isEmpty()) {
+        TreeSet<Long> toLock = new TreeSet<>(requested);
+        if (staleHoldId != null) {
+            showSeats.findByHoldIdOrderBySeatId(staleHoldId).forEach(seat -> toLock.add(seat.getSeatId()));
+        }
+        showSeats.findOfferedSeatIds(showtimeId, entry.getId()).forEach(toLock::add);
+        List<ShowSeat> locked = showSeats.lockSeats(showtimeId, toLock);
+        ShowSeat seat = locked.stream().filter(row -> requested.contains(row.getSeatId())).findFirst().orElse(null);
+        if (seat == null) {
             throw ApiException.badRequest("INVALID_SEATS", "Some seats do not exist for this showtime",
                     Map.of("seatIds", List.copyOf(requested)));
         }
-        ShowSeat seat = locked.getFirst();
+        if (staleHoldId != null) {
+            UUID releasedHold = staleHoldId;
+            locked.stream().filter(row -> row.isHeldBy(releasedHold)).forEach(ShowSeat::releaseToPool);
+        }
         if (seat.storedStatus() != ShowSeatStatus.AVAILABLE) {
             throw ApiException.conflict("SEATS_UNAVAILABLE", "Some seats are already held or booked",
                     Map.of("seatIds", List.of(seat.getSeatId())));
         }
 
-        SeatHold hold = SeatHold.activateProtected(customer.id(), showtimeId, now, now.plus(holdTtl), entry.getId());
+        HoldResult result = insertProtectedHold(customer, showtimeId, seat, entry.getId(), now);
+        locked.stream()
+                .filter(row -> row.storedStatus() == ShowSeatStatus.OFFERED && entry.getId().equals(row.getOfferEntryId()))
+                .forEach(ShowSeat::endOffer);
+        admissions.consume(entry, now);
+        return result;
+    }
+
+    /** The seat is already locked. Joins the caller's transaction. */
+    @Transactional(propagation = org.springframework.transaction.annotation.Propagation.MANDATORY)
+    public HoldResult insertProtectedHold(AuthenticatedUser customer, long showtimeId, ShowSeat seat, long entryId,
+            Instant now) {
+        SeatHold hold = SeatHold.activateProtected(customer.id(), showtimeId, now, now.plus(holdTtl), entryId);
         insert(hold);
         seat.hold(hold.getId(), hold.getExpiresAt());
-        admissions.consume(entry, now);
-        return new HoldResult(hold.getId(), showtimeId, List.of(seat.getSeatId()), hold.getStatus(),
-                hold.getExpiresAt());
+        return new HoldResult(hold.getId(), showtimeId, List.of(seat.getSeatId()), hold.getStatus(), hold.getExpiresAt());
     }
 
     /**
@@ -231,22 +258,20 @@ public class HoldService {
             case CONVERTED -> throw ApiException.conflict("HOLD_CONVERTED",
                     "The hold was already converted into a booking", Map.of("holdId", holdId));
             case ACTIVE -> {
-                // Fail closed until protected release exists: resetting the seat to AVAILABLE would
-                // let any admission claim released inventory directly (D7).
-                if (hold.isProtected()) {
-                    throw ApiException.conflict("PROTECTED_RELEASE_NOT_SUPPORTED",
-                            "Holds on a protected sale cannot be released yet; the hold expires on its own",
-                            Map.of("holdId", holdId, "expiresAt", hold.getExpiresAt()));
-                }
                 // Checked under the hold lock, which every payment transaction also takes first.
                 payments.findInFlight(holdId).ifPresent(inFlight -> {
                     throw ApiException.conflict("PAYMENT_IN_PROGRESS",
                             "The hold cannot be released while its payment is in progress or unresolved",
                             Map.of("paymentId", inFlight.id()));
                 });
-                // Seats whose expired claim was taken over by another hold no longer point here,
-                // so only rows still owned by this hold are reset.
-                showSeats.lockHeldBy(hold.getShowtimeId(), holdId).forEach(ShowSeat::release);
+                // A protected release moves seats to RELEASED and does not lock the queue (C1).
+                // The entry stays CONSUMED: releasing is not a second turn (D17).
+                List<ShowSeat> owned = showSeats.lockHeldBy(hold.getShowtimeId(), holdId);
+                if (hold.isProtected()) {
+                    owned.forEach(ShowSeat::releaseToPool);
+                } else {
+                    owned.forEach(ShowSeat::release);
+                }
                 if (hold.isExpiredAt(now)) {
                     hold.expire();
                 } else {

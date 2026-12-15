@@ -74,6 +74,34 @@ class QueueEntryRulesTest {
         assertThatThrownBy(() -> entry.admit(UUID.randomUUID(), OPENS, TTL)).isInstanceOf(IllegalStateException.class);
     }
 
+    @Test
+    void anOfferIsAcceptedOnceAndAnExpiredOfferForfeits() {
+        QueueEntry offered = QueueEntry.join(queue, 2, OPENS, null);
+        offered.assignRank(2);
+        offered.markOffered();
+        offered.consumeOffer(OPENS.plusSeconds(5));
+
+        assertThat(offered.getStatus()).isEqualTo(EntryStatus.CONSUMED);
+        assertThat(offered.getAdmissionId()).isNull();
+
+        QueueEntry expired = QueueEntry.join(queue, 3, OPENS, null);
+        expired.assignRank(3);
+        expired.markOffered();
+        expired.forfeitOffer();
+        assertThat(expired.getStatus()).isEqualTo(EntryStatus.FORFEITED);
+        assertThatThrownBy(() -> expired.markOffered()).isInstanceOf(IllegalStateException.class);
+    }
+
+    @Test
+    void acceptingAFallbackOfferConsumesALiveAdmission() {
+        QueueEntry entry = admitted();
+        entry.consumeOffer(OPENS.plusSeconds(5));
+
+        assertThat(entry.getStatus()).isEqualTo(EntryStatus.CONSUMED);
+        assertThat(entry.getAdmissionId()).isNotNull();
+        assertThatThrownBy(() -> entry.consume(OPENS.plusSeconds(6))).isInstanceOf(IllegalStateException.class);
+    }
+
     private static QueueEntry admitted() {
         QueueEntry entry = QueueEntry.join(AdmissionQueue.open(10, OPENS, WINDOW, OPENS), 1, OPENS, null);
         entry.assignRank(1);

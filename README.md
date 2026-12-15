@@ -6,11 +6,10 @@ than raw speed. It builds on **Cinéva**, a full-stack movie ticket booking syst
 concurrency-safe seat holds and simulated payments, and uses movie seats as the stand-in for any
 scarce, time-limited reservation.
 
-> **Status (2026-12-14):** The admission queue is implemented (Task 05, not yet merged): one
-> queue per showtime, a randomized opening-window draw, arrival order afterwards, and
-> admission-gated one-seat holds. **Protected release and exclusive offers are not implemented.**
-> Until they are, a protected seat whose hold expires stays held and cannot be taken by anyone,
-> and a protected showtime cannot be cancelled. Showtimes without a queue stay first-come-first-served.
+> **Status (2026-12-15):** The admission queue, protected release and exclusive offers are
+> implemented (Tasks 05 and 06). A seat that comes back from a protected hold is offered to the
+> next eligible customer; it is not claimable directly. Showtimes without a queue stay
+> first-come-first-served. FairShot has not yet been measured against the FCFS baseline.
 > See [Development status](#development-status).
 
 ## Contents
@@ -108,9 +107,9 @@ The seven-day MVP is [`docs/fairshot-implementation-plan.md`](docs/fairshot-impl
 |---|---|---|
 | Randomized admission queue (one per showtime, one entry per customer, draw plus arrival order) | Mandatory | Implemented (Task 05) |
 | Admission-gated one-seat holds; admission consumed in the hold transaction (unprotected showtimes keep the 10-seat limit) | Mandatory | Implemented (Task 05) |
-| Protected release (`RELEASED` seat state) | Mandatory | Not implemented. Protected seats stay `HELD` after expiry (fail closed) |
-| Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory | Not implemented |
-| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission rules tested. Lock-order conflicts C1–C8 are still unresolved |
+| Protected release (`RELEASED` seat state) | Mandatory | Implemented (Task 06) |
+| Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory | Implemented (Task 06) |
+| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C2, C3, C4 and C8 are verified. C1, C5, C6 and C7 are not |
 | Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory | FCFS baseline measured (Task 04). FairShot runs not started |
 | Minimal queue and offer UI | Optional | Not started |
 | Anti-hoarding cooldowns | Optional | Not started |
@@ -174,8 +173,8 @@ FairShot has not been run on the same workloads:
 | Cinéva booking system | Implemented and tested (inherited) |
 | FairShot specification (fairness model, threat model, benchmark method, ADR 0004, plan) | Written and merged (Task 02) |
 | Environment setup script, isolated benchmark stack, synthetic data, invariant checker | Implemented and tested (Task 03) |
-| Admission queue, draw, allocator, admission-gated holds | Implemented (Task 05). Expired protected seats stay held; protected cancellation is refused |
-| Protected release and exclusive offers | Not started |
+| Admission queue, draw, allocator, admission-gated holds | Implemented (Task 05) |
+| Protected release and exclusive offers | Implemented (Task 06). Lock conflicts C1, C5, C6 and C7 are still unresolved |
 | k6 workload simulator, runner and report generator | Implemented (Task 04) |
 | FCFS baseline experiments | Measured: 5 runs each of the opening-drop and released-inventory scenarios ([results](docs/fcfs-baseline-results.md)) |
 | FairShot experiments and comparison | Not started; no FairShot results |
@@ -187,12 +186,12 @@ tests **54/54 passed**, via `cd frontend && npm ci && npm test`; Playwright end-
 (Chromium) **12/12 passed** against the Docker Compose stack, via `cd frontend && npx playwright test`.
 
 **Task 05 backend suite** (same machine and JDK, 2026-12-14): `cd backend && ./mvnw -B clean verify`
-exited 0. Surefire **80 tests, 0 failures, 0 errors**: the inherited unit tests, Task 03's
-`BenchmarkIsolationTest` (1), and the new `AdmissionDrawTest` (4), `QueueEntryRulesTest` (6) and
-`RandomConfigTest` (3). Failsafe **229 tests, 0 failures, 0 errors**: the inherited integration
-tests, Task 03's `BenchmarkToolingIT` (15), and the new `AdmissionQueueApiIT` (12),
-`ProtectedHoldIT` (11) and `ProtectedConcurrencyIT` (5). Frontend and Playwright were not re-run;
-this task does not change the UI.
+exited 0. Surefire **80 tests, 0 failures**. Failsafe **229 tests, 0 failures**.
+
+**Task 06 backend suite** (same machine and JDK, 2026-12-15): `cd backend && ./mvnw -B clean verify`
+exited 0. Surefire **82 tests, 0 failures, 0 errors** (`QueueEntryRulesTest` grew to 8). Failsafe
+**246 tests, 0 failures, 0 errors**, including `OfferAllocationIT` (11), `OfferConcurrencyIT` (6)
+and `ProtectedHoldIT` (11). Frontend and Playwright were not re-run; this task does not change the UI.
 
 ### Running the inherited system locally
 
