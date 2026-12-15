@@ -41,7 +41,25 @@ export interface SeatState {
   seatId: number;
   rowLabel: string;
   seatNumber: number;
-  status: 'AVAILABLE' | 'HELD' | 'BOOKED';
+  status: 'AVAILABLE' | 'HELD' | 'BOOKED' | 'RELEASED' | 'OFFERED';
+}
+
+export interface QueueEntryView {
+  showtimeId: number;
+  status: string;
+  band: string;
+  rank: number | null;
+  position: number | null;
+  joinedAt: string;
+  drawCompleted: boolean;
+  admission: { admissionId: string; expiresAt: string } | null;
+}
+
+export interface OfferView {
+  showtimeId: number;
+  seatId: number;
+  expiresAt: string;
+  entryStatus: string;
 }
 
 export function basicAuth(user: DemoUser): Record<string, string> {
@@ -147,13 +165,24 @@ export function seatName(seat: Pick<SeatState, 'rowLabel' | 'seatNumber'>): stri
   return `${seat.rowLabel}${seat.seatNumber}`;
 }
 
-export async function holdSeatsViaApi(request: APIRequestContext, user: DemoUser, showtimeId: number, seatIds: number[]) {
+export async function holdSeatsViaApi(
+  request: APIRequestContext,
+  user: DemoUser,
+  showtimeId: number,
+  seatIds: number[],
+  admissionId?: string,
+) {
   const response = await request.post(`/api/showtimes/${showtimeId}/holds`, {
     headers: basicAuth(user),
-    data: { seatIds },
+    data: admissionId !== undefined ? { seatIds, admissionId } : { seatIds },
   });
   expect(response.status(), await response.text()).toBe(201);
   return (await response.json()) as { holdId: string };
+}
+
+export async function releaseHoldViaApi(request: APIRequestContext, user: DemoUser, holdId: string) {
+  const response = await request.delete(`/api/holds/${holdId}`, { headers: basicAuth(user) });
+  expect(response.status(), await response.text()).toBe(204);
 }
 
 export async function bookingFor(request: APIRequestContext, user: DemoUser, bookingId: string) {
@@ -162,4 +191,143 @@ export async function bookingFor(request: APIRequestContext, user: DemoUser, boo
     `/api/bookings/${bookingId}`,
     user,
   );
+}
+
+/** Marks a showtime as a Fair sale (admin-only). Prefer a past opensAt and a short window so the draw can run quickly. */
+export async function protectShowtime(
+  request: APIRequestContext,
+  showtimeId: number,
+  opts: { opensAtIso: string; openingWindowSeconds: number },
+) {
+  const response = await request.post(`/api/admin/showtimes/${showtimeId}/admission-queue`, {
+    headers: basicAuth(USERS.dallasAdmin),
+    data: { opensAt: opts.opensAtIso, openingWindowSeconds: opts.openingWindowSeconds },
+  });
+  expect(response.status(), await response.text()).toBe(201);
+  return (await response.json()) as {
+    showtimeId: number;
+    opensAt: string;
+    windowClosesAt: string;
+    drawCompleted: boolean;
+  };
+}
+
+/** Past opensAt + short window so the allocator can draw and admit within a few seconds of join. */
+export function quickProtectOptions(windowSeconds = 8): { opensAtIso: string; openingWindowSeconds: number } {
+  const opensAt = new Date(Date.now() - (windowSeconds + 5) * 1000);
+  return { opensAtIso: opensAt.toISOString(), openingWindowSeconds: windowSeconds };
+}
+
+export async function joinQueueViaApi(request: APIRequestContext, user: DemoUser, showtimeId: number) {
+  const response = await request.post(`/api/showtimes/${showtimeId}/queue`, { headers: basicAuth(user) });
+  expect([200, 201], await response.text()).toContain(response.status());
+  return (await response.json()) as QueueEntryView;
+}
+
+export async function myQueueEntry(request: APIRequestContext, user: DemoUser, showtimeId: number) {
+  const response = await request.get(`/api/showtimes/${showtimeId}/queue/me`, { headers: basicAuth(user) });
+  expect(response.status(), await response.text()).toBe(200);
+  return (await response.json()) as QueueEntryView;
+}
+
+/** Polls until the customer is ADMITTED with a live admission (allocator runs about every 1s in Docker). */
+export async function waitForAdmission(
+  request: APIRequestContext,
+  user: DemoUser,
+  showtimeId: number,
+  timeoutMs = 30_000,
+): Promise<QueueEntryView> {
+  const deadline = Date.now() + timeoutMs;
+  let last: QueueEntryView | null = null;
+  while (Date.now() < deadline) {
+    const response = await request.get(`/api/showtimes/${showtimeId}/queue/me`, { headers: basicAuth(user) });
+    if (response.status() === 200) {
+      last = (await response.json()) as QueueEntryView;
+      if (last.status === 'ADMITTED' && last.admission?.admissionId) {
+        return last;
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+  throw new Error(
+    `Timed out waiting for ADMITTED on showtime ${showtimeId} for ${user.username}; last=${JSON.stringify(last)}`,
+  );
+}
+
+/** Polls GET /offer until the customer has a live exclusive offer. */
+export async function waitForOffer(
+  request: APIRequestContext,
+  user: DemoUser,
+  showtimeId: number,
+  timeoutMs = 30_000,
+): Promise<OfferView> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const response = await request.get(`/api/showtimes/${showtimeId}/offer`, { headers: basicAuth(user) });
+    if (response.status() === 200) {
+      return (await response.json()) as OfferView;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 400));
+  }
+  throw new Error(`Timed out waiting for exclusive offer on showtime ${showtimeId} for ${user.username}`);
+}
+
+/**
+ * Creates a brand-new one-seat screen and schedules a showtime on it. Scarce inventory keeps a
+ * second queue entrant WAITING so released seats become exclusive offers instead of reopening FCFS.
+ */
+export async function createOneSeatShowtime(request: APIRequestContext, movieTitle: string): Promise<FreshShowtime> {
+  const movies = await json<Array<{ id: number; title: string }>>(request, '/api/movies');
+  const movie = movies.find((candidate) => candidate.title === movieTitle);
+  if (!movie) throw new Error(`Seeded movie "${movieTitle}" not found`);
+
+  const theaters = await json<Array<{ theaterId: number; name: string }>>(request, '/api/admin/theaters', USERS.dallasAdmin);
+  const theater = theaters.find((entry) => entry.name === THEATER);
+  if (!theater) throw new Error(`Theater ${THEATER} not assigned to dallas admin`);
+
+  const screenName = `E2E Fair ${Date.now().toString(36)}${Math.floor(Math.random() * 1e4).toString(36)}`;
+  const screenResponse = await request.post(`/api/admin/theaters/${theater.theaterId}/screens`, {
+    headers: basicAuth(USERS.dallasAdmin),
+    data: { name: screenName, rows: [{ rowLabel: 'A', seatCount: 1, category: 'STANDARD' }] },
+  });
+  expect(screenResponse.status(), await screenResponse.text()).toBe(201);
+  const screen = (await screenResponse.json()) as { screenId: number };
+
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+    const response = await request.post('/api/admin/showtimes', {
+      headers: basicAuth(USERS.dallasAdmin),
+      data: {
+        movieId: movie.id,
+        screenId: screen.screenId,
+        languageCode: 'en',
+        startsAtLocal: randomSlot(),
+        standardPrice: 12.5,
+        premiumPrice: 16,
+      },
+    });
+    if (response.status() === 409) continue;
+    expect(response.status(), await response.text()).toBe(201);
+    const created = (await response.json()) as { showtimeId: number };
+    const detail = await json<{
+      localDate: string;
+      localStartTime: string;
+      theater: { id: number; name: string; address: string; city: { id: number } };
+      prices: Array<{ category: string; price: number }>;
+    }>(request, `/api/showtimes/${created.showtimeId}`);
+    const priceOf = (category: string) => detail.prices.find((entry) => entry.category === category)?.price ?? NaN;
+    return {
+      showtimeId: created.showtimeId,
+      movieId: movie.id,
+      movieTitle: movie.title,
+      cityId: detail.theater.city.id,
+      theaterId: detail.theater.id,
+      theaterName: detail.theater.name,
+      theaterAddress: detail.theater.address,
+      localDate: detail.localDate,
+      localStartTime: detail.localStartTime,
+      standardPrice: priceOf('STANDARD'),
+      premiumPrice: priceOf('PREMIUM'),
+    };
+  }
+  throw new Error(`No free slot found on one-seat screen after ${MAX_ATTEMPTS} attempts`);
 }
