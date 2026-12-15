@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Ban, CalendarDays, Clapperboard, Lock, LogIn, Plus, Sparkles } from 'lucide-react';
+import { Ban, CalendarDays, Clapperboard, Lock, LogIn, Plus, ShieldCheck, Sparkles } from 'lucide-react';
 import { useSearchParams } from 'react-router';
 import { ApiError } from '../api/client.ts';
 import type { CreatedShowtime, ScheduleEntry, ScreenDetail, ScreenSummary, TheaterOverview, TheaterSchedule } from '../api/types.ts';
@@ -18,6 +18,7 @@ import {
   type ScreenDraft,
   type ShowtimeDraft,
 } from '../features/admin/forms.ts';
+import { rememberProtectedSale } from '../features/admission/queueProbe.ts';
 import { Select } from '../components/CitySelect.tsx';
 import { DateStrip } from '../components/DateStrip.tsx';
 import { Button } from '../components/ui/Button.tsx';
@@ -595,6 +596,11 @@ function ScheduleColumn({
   );
 }
 
+function toDatetimeLocalValue(date: Date): string {
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 function ShowtimeCard({
   entry,
   date,
@@ -610,10 +616,31 @@ function ShowtimeCard({
   const [confirming, setConfirming] = useState(false);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [protectedSale, setProtectedSale] = useState<boolean | null>(null);
+  const [protecting, setProtecting] = useState(false);
+  const [opensAtLocal, setOpensAtLocal] = useState(() => toDatetimeLocalValue(new Date(Date.now() + 5 * 60_000)));
+  const [openingWindowSeconds, setOpeningWindowSeconds] = useState('60');
   // State alone can let a fast double click through before the button re-renders as disabled.
   const submitted = useRef(false);
   const open = entry.seatCount - entry.bookedSeats - entry.heldSeats;
   const cancelled = entry.status === 'CANCELLED';
+
+  useEffect(() => {
+    let cancelledProbe = false;
+    void (async () => {
+      try {
+        await api.queue(entry.showtimeId);
+        if (!cancelledProbe) setProtectedSale(true);
+      } catch (caught) {
+        if (cancelledProbe) return;
+        if (caught instanceof ApiError && caught.status === 404) setProtectedSale(false);
+        else setProtectedSale(false);
+      }
+    })();
+    return () => {
+      cancelledProbe = true;
+    };
+  }, [api, entry.showtimeId]);
 
   const cancel = async () => {
     if (submitted.current) return;
@@ -639,6 +666,40 @@ function ShowtimeCard({
     }
   };
 
+  const protect = async (event: FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    const opensAt = new Date(opensAtLocal);
+    const windowSeconds = Number(openingWindowSeconds);
+    if (Number.isNaN(opensAt.getTime())) {
+      setError('Choose a valid registration open time.');
+      return;
+    }
+    if (!Number.isInteger(windowSeconds) || windowSeconds < 1) {
+      setError('Opening window must be a whole number of seconds (at least 1).');
+      return;
+    }
+    setProtecting(true);
+    try {
+      await api.protectShowtime(entry.showtimeId, {
+        opensAt: opensAt.toISOString(),
+        openingWindowSeconds: windowSeconds,
+      });
+      rememberProtectedSale(entry.showtimeId);
+      setProtectedSale(true);
+    } catch (caught) {
+      if (caught instanceof ApiError && caught.status === 401) {
+        const user = await onAuthLost();
+        if (!user) return;
+        setError('Please try again now that you are signed in.');
+        return;
+      }
+      setError(describeAdminError(caught));
+    } finally {
+      setProtecting(false);
+    }
+  };
+
   return (
     <li
       data-testid="admin-showtime"
@@ -646,16 +707,26 @@ function ShowtimeCard({
       data-movie-id={entry.movieId}
       data-screen-id={entry.screenId}
       data-status={entry.status}
+      data-protected={protectedSale === true || undefined}
       className={`surface p-4 sm:p-5 ${cancelled ? 'opacity-70' : ''}`}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
           <p className="eyebrow">{entry.screenName}</p>
           <h3 className="mt-1 font-display text-xl text-mist-50">{entry.movieTitle}</h3>
-          <p className="mt-1 flex items-center gap-2 text-sm text-mist-300">
+          <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-mist-300">
             <CalendarDays className="size-4 text-teal-500" aria-hidden />
             {localTime(entry.localStartTime)} – {localTime(entry.localEndTime)}
             <span className="text-mist-500">· {entry.languageCode.toUpperCase()}</span>
+            {protectedSale === true && (
+              <span
+                data-testid="protected-badge"
+                className="inline-flex items-center gap-1 rounded border border-teal-500/35 bg-teal-500/10 px-1.5 py-px text-[0.7rem] font-semibold text-teal-400"
+              >
+                <ShieldCheck className="size-3" aria-hidden />
+                Fair sale
+              </span>
+            )}
             {cancelled && (
               <span className="text-danger-400" data-testid="admin-showtime-cancelled">
                 Cancelled
@@ -695,6 +766,47 @@ function ShowtimeCard({
       <p className="mt-3 text-xs text-mist-500">
         {entry.bookedSeats} booked · {entry.heldSeats} held · {open} open · {entry.seatCount} seats
       </p>
+      {!cancelled && protectedSale === false && (
+        <form
+          onSubmit={(event) => void protect(event)}
+          data-testid="protect-showtime"
+          className="mt-4 grid gap-3 rounded-2xl border border-ink-700 bg-ink-850/60 p-4 sm:grid-cols-[1fr_8rem_auto] sm:items-end"
+        >
+          <label className="block text-sm">
+            <span className="text-mist-400">Registration opens</span>
+            <input
+              type="datetime-local"
+              value={opensAtLocal}
+              onChange={(event) => setOpensAtLocal(event.target.value)}
+              className={fieldClass}
+              required
+              data-testid="protect-opens-at"
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="text-mist-400">Window (seconds)</span>
+            <input
+              type="number"
+              min={1}
+              step={1}
+              value={openingWindowSeconds}
+              onChange={(event) => setOpeningWindowSeconds(event.target.value)}
+              className={fieldClass}
+              required
+              data-testid="protect-window-seconds"
+            />
+          </label>
+          <Button
+            type="submit"
+            size="sm"
+            loading={protecting}
+            icon={<ShieldCheck className="size-4" aria-hidden />}
+            data-testid="protect-showtime-submit"
+          >
+            Protect sale
+          </Button>
+        </form>
+      )}
       {error && (
         <p role="alert" data-testid="admin-cancel-error" className="mt-3 rounded-xl bg-danger-400/10 px-3.5 py-2.5 text-sm text-danger-400">
           {error}

@@ -122,6 +122,10 @@ export function DiscoverPage() {
 
       <div className="mx-auto max-w-7xl px-4 pb-20 sm:px-6">
         <section id="find-showtimes" aria-label="Find showtimes" className="surface z-20 mt-8 space-y-4 scroll-mt-20 p-4 sm:p-5 lg:sticky lg:top-16">
+          <p className="max-w-2xl text-sm leading-relaxed text-mist-500" data-testid="discover-fairness-note">
+            Fair sales randomize admission in an opening window and pass released seats to the next eligible person —
+            so scarce showtimes stay fair.
+          </p>
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
             {cities.data ? (
               <CitySelect cities={cities.data} value={city?.id} onChange={setCity} />

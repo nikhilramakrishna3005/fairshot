@@ -7,17 +7,37 @@ import { localTime } from '../lib/dates.ts';
 import { duration } from '../lib/format.ts';
 import { Poster } from './Poster.tsx';
 
-export function ShowtimeChip({ showtime, showTheater = true }: { showtime: ShowtimeSearchResult; showTheater?: boolean }) {
+export function ShowtimeChip({
+  showtime,
+  showTheater = true,
+  protectedSale = false,
+}: {
+  showtime: ShowtimeSearchResult;
+  showTheater?: boolean;
+  /** When true, shows a Fair sale badge (caller probes GET /queue; 404 means FCFS). */
+  protectedSale?: boolean;
+}) {
   return (
     <Link
       to={`/showtimes/${showtime.showtimeId}/seats`}
       data-testid="showtime-chip"
       data-showtime-id={showtime.showtimeId}
+      data-protected={protectedSale || undefined}
       className="group flex flex-col rounded-xl border border-ink-700 bg-ink-900 px-3 py-2 transition-colors hover:border-teal-400/60 hover:bg-teal-500/8"
-      aria-label={`${showtime.movieTitle}, ${localTime(showtime.localStartTime)} at ${showtime.theaterName}, ${showtime.screenName}, ${showtime.language.name}`}
+      aria-label={`${showtime.movieTitle}, ${localTime(showtime.localStartTime)} at ${showtime.theaterName}, ${showtime.screenName}, ${showtime.language.name}${protectedSale ? ', Fair sale' : ''}`}
     >
-      <span className="text-sm font-semibold text-mist-50 group-hover:text-teal-500">
-        {localTime(showtime.localStartTime)}
+      <span className="flex items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-mist-50 group-hover:text-teal-500">
+          {localTime(showtime.localStartTime)}
+        </span>
+        {protectedSale && (
+          <span
+            data-testid="protected-badge"
+            className="rounded border border-teal-500/35 bg-teal-500/10 px-1.5 py-px text-[0.65rem] font-semibold tracking-wide text-teal-400"
+          >
+            Fair sale
+          </span>
+        )}
       </span>
       <span className="truncate text-[0.7rem] text-mist-500">
         {showTheater ? showtime.theaterName : showtime.screenName} · {showtime.language.code.toUpperCase()}

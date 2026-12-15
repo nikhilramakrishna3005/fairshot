@@ -4,6 +4,7 @@ import { motion } from 'motion/react';
 import { Link, useParams } from 'react-router';
 import { useAuth } from '../state/AuthContext.tsx';
 import { useAsync } from '../hooks/useAsync.ts';
+import { useProtectedBadges } from '../hooks/useProtectedBadges.ts';
 import { fetchShowtimes, groupByTheater } from '../features/discovery/showtimes.ts';
 import { useCityAndDate } from '../features/discovery/useCityAndDate.ts';
 import { addDays, longDate } from '../lib/dates.ts';
@@ -29,6 +30,11 @@ export function MoviePage() {
     [api, city?.id, date, movieId],
   );
   const theaters = useMemo(() => groupByTheater(showtimes.data ?? []), [showtimes.data]);
+  const showtimeIds = useMemo(
+    () => (showtimes.data ?? []).map((showtime) => showtime.showtimeId),
+    [showtimes.data],
+  );
+  const protectedFlags = useProtectedBadges(api, showtimeIds);
   const backSearch = city ? `?city=${city.id}&date=${date}` : '';
 
   if (movies.status === 'error' || cities.status === 'error') {
@@ -98,9 +104,13 @@ export function MoviePage() {
         </section>
 
         <section className="mt-8" aria-live="polite" aria-busy={showtimes.status === 'loading'}>
-          <h2 className="mb-4 font-display text-2xl font-semibold text-mist-50">
+          <h2 className="mb-2 font-display text-2xl font-semibold text-mist-50">
             Showtimes · {longDate(date)}
           </h2>
+          <p className="mb-4 max-w-2xl text-sm leading-relaxed text-mist-500" data-testid="fair-sale-explanation">
+            Showtimes marked Fair sale use randomized admission in an opening window. Seats released after a hold
+            expires go to the next eligible person in line — not whoever refreshes first.
+          </p>
           {showtimes.status === 'error' ? (
             <StateMessage tone="error" title="Showtimes could not be loaded" action={<Button size="sm" onClick={showtimes.reload}>Try again</Button>}>
               {describeError(showtimes.error)}
@@ -121,7 +131,12 @@ export function MoviePage() {
                   </h3>
                   <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
                     {theater.showtimes.map((showtime) => (
-                      <ShowtimeChip key={showtime.showtimeId} showtime={showtime} showTheater={false} />
+                      <ShowtimeChip
+                        key={showtime.showtimeId}
+                        showtime={showtime}
+                        showTheater={false}
+                        protectedSale={protectedFlags[showtime.showtimeId] === true}
+                      />
                     ))}
                   </div>
                 </article>
