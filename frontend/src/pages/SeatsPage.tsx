@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ArrowRight, Armchair, RefreshCw } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { ApiError } from '../api/client.ts';
 import type { SeatMapEntry } from '../api/types.ts';
 import { describeProtectedHoldError } from '../features/admission/holdErrors.ts';
@@ -308,6 +308,10 @@ export function SeatsPage() {
     await hold();
   };
 
+  if (detail.data?.reservationDomain === 'VISA') {
+    return <Navigate to={`/appointments/${showtimeId}`} replace />;
+  }
+
   if (detail.status === 'error' || (seatMap.status === 'error' && !seatMap.data)) {
     const notFound = detail.error instanceof ApiError && detail.error.status === 404;
     return (
@@ -319,7 +323,7 @@ export function SeatsPage() {
           testId="seat-error"
           action={
             notFound ? (
-              <ButtonLink to="/">Browse movies</ButtonLink>
+              <ButtonLink to="/movies">Browse movies</ButtonLink>
             ) : (
               <Button
                 onClick={() => {
@@ -349,7 +353,7 @@ export function SeatsPage() {
         to={
           detail.data
             ? `/movies/${detail.data.movie.id}?city=${detail.data.theater.city.id}&date=${detail.data.localDate}`
-            : '/'
+            : '/movies'
         }
         className="inline-flex items-center gap-1.5 rounded text-sm text-mist-400 hover:text-mist-50"
       >

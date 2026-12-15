@@ -17,9 +17,9 @@ export function localTime(time: string): string {
   return `${hours % 12 || 12}:${String(minutes).padStart(2, '0')} ${hours >= 12 ? 'PM' : 'AM'}`;
 }
 
-/** Discover as an anonymous visitor: search for the movie, then open the given showtime's seat map. */
+/** Movie Discover (/movies) as an anonymous visitor: search for the movie, then open the given showtime's seat map. */
 export async function openShowtimeFromDiscovery(page: Page, showtime: FreshShowtime) {
-  await page.goto(`/?city=${showtime.cityId}&date=${showtime.localDate}`);
+  await page.goto(`/movies?city=${showtime.cityId}&date=${showtime.localDate}`);
   await expect(page.getByTestId('nav-login-button')).toBeVisible();
   await expect(page.getByTestId(`date-option-${showtime.localDate}`)).toHaveAttribute('aria-checked', 'true');
 

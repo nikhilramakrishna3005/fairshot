@@ -7,6 +7,9 @@ import { Header } from './components/Header.tsx';
 import { LoginDialog } from './components/LoginDialog.tsx';
 import { ButtonLink } from './components/ui/Button.tsx';
 import { StateMessage } from './components/ui/StateMessage.tsx';
+import { VisaLandingPage } from './pages/VisaLandingPage.tsx';
+import { AppointmentsPage } from './pages/AppointmentsPage.tsx';
+import { AppointmentSlotPage } from './pages/AppointmentSlotPage.tsx';
 import { DiscoverPage } from './pages/DiscoverPage.tsx';
 import { MoviePage } from './pages/MoviePage.tsx';
 import { SeatsPage } from './pages/SeatsPage.tsx';
@@ -37,8 +40,12 @@ function Layout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
-      <footer className="border-t border-ink-700/70 py-8 text-center text-xs text-mist-500">
-        FairShot is a local demo. Payments are simulated and no real money moves.
+      <footer className="border-t border-ink-700/70 px-4 py-8 text-center text-xs leading-relaxed text-mist-400" data-testid="site-footer">
+        <p className="mx-auto max-w-3xl">
+          FairShot is an independent simulation of fair-access reservation technology. It is not affiliated with the
+          U.S. Department of State, any U.S. embassy or consulate, or any cinema. Appointments, fees and payments are
+          simulated; no real money moves.
+        </p>
       </footer>
       <LoginDialog />
     </div>
@@ -48,7 +55,16 @@ function Layout() {
 function NotFoundPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-20">
-      <StateMessage block title="Page not found" action={<ButtonLink to="/">Back to movies</ButtonLink>}>
+      <StateMessage
+        block
+        title="Page not found"
+        action={
+          <>
+            <ButtonLink to="/appointments">Find appointments</ButtonLink>
+            <ButtonLink to="/movies" variant="secondary">Browse movies</ButtonLink>
+          </>
+        }
+      >
         The page you were looking for does not exist.
       </StateMessage>
     </div>
@@ -63,7 +79,10 @@ export function App() {
           <CheckoutProvider>
             <Routes>
               <Route element={<Layout />}>
-                <Route index element={<DiscoverPage />} />
+                <Route index element={<VisaLandingPage />} />
+                <Route path="appointments" element={<AppointmentsPage />} />
+                <Route path="appointments/:slotId" element={<AppointmentSlotPage />} />
+                <Route path="movies" element={<DiscoverPage />} />
                 <Route path="movies/:movieId" element={<MoviePage />} />
                 <Route path="showtimes/:showtimeId/seats" element={<SeatsPage />} />
                 <Route path="checkout/:holdId" element={<CheckoutPage />} />

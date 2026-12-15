@@ -13,6 +13,7 @@ import {
 import { datesInMonthFrom, monthGrid, monthOf, monthTitle, moveDate, shiftMonth } from './calendar.ts';
 import { describeVisaHoldError } from './holdCopy.ts';
 import { isLateRegistration, journeyStep, remainingFraction } from './journey.ts';
+import { displayCode, factsFromSlot, unitAsSeat, unitStatusLabel } from './labels.ts';
 import { instantClock, slotDate, slotTime, slotTimeRange, wallClock, zoneLabel } from './time.ts';
 
 function slot(slotId: number, localStartsAt = '2026-12-16T09:00:00+05:30'): VisaSlot {
@@ -188,5 +189,43 @@ describe('visa hold errors', () => {
   it('describes network failures and unknown errors', () => {
     assert.equal(describeVisaHoldError(new ApiError(0, 'NETWORK_ERROR', 'x'))?.title, 'Connection lost');
     assert.equal(describeVisaHoldError(new Error('boom'))?.title, 'The appointment could not be reserved');
+  });
+});
+
+describe('visa labels', () => {
+  it('shows category codes the way applicants write them', () => {
+    assert.equal(displayCode('B1-B2'), 'B1/B2');
+    assert.equal(displayCode('F-1'), 'F-1');
+  });
+
+  it('describes unit statuses without cinema wording', () => {
+    assert.equal(unitStatusLabel('AVAILABLE'), 'Open');
+    assert.equal(unitStatusLabel('OFFERED'), 'Held for the line');
+    assert.equal(unitStatusLabel('RELEASED'), 'Held for the line');
+    assert.equal(unitStatusLabel('BOOKED'), 'Reserved');
+  });
+
+  it('maps an inventory unit to the checkout session shape', () => {
+    assert.deepEqual(unitAsSeat({ seatId: 323, label: 'A2', status: 'AVAILABLE', fee: 185 }), {
+      seatId: 323,
+      rowLabel: 'A',
+      seatNumber: 2,
+      category: 'STANDARD',
+      price: 185,
+      status: 'AVAILABLE',
+    });
+  });
+
+  it('builds appointment facts from a slot in the consulate zone', () => {
+    assert.deepEqual(factsFromSlot(slot(1), 'Simulated address'), {
+      category: 'F-1 student visa (simulated)',
+      consulate: 'Consulate (simulated)',
+      address: 'Simulated address',
+      date: '2026-12-16',
+      startTime: '09:00:00',
+      endTime: '09:45:00',
+      timeZone: 'Asia/Kolkata',
+    });
+    assert.equal(factsFromSlot(slot(2, 'bad'), null), null);
   });
 });

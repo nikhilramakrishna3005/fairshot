@@ -1,26 +1,23 @@
-import { Bell, Clapperboard, LogIn, LogOut, Ticket, UserRound } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { Bell, CalendarCheck, Clapperboard, Film, LogIn, LogOut, Ticket, UserRound } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../state/AuthContext.tsx';
 import { useCheckoutSessions } from '../state/CheckoutContext.tsx';
 import { Button, buttonClass } from './ui/Button.tsx';
+import { Logo } from './brand/FairShotLogo.tsx';
 
-export function Logo() {
+function NavItem({ to, testId, icon, label, end }: { to: string; testId: string; icon: ReactNode; label: string; end?: boolean }) {
   return (
-    <span className="flex items-center gap-2.5">
-      <svg viewBox="0 0 32 32" className="size-8" aria-hidden>
-        <rect width="32" height="32" rx="9" fill="#0F1720" />
-        <path
-          d="M8 22V10l8 6 8-6v12"
-          fill="none"
-          stroke="#14B8A6"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="16" cy="16" r="2.25" fill="#14B8A6" />
-      </svg>
-      <span className="font-display text-xl font-semibold tracking-tight text-mist-50">FairShot</span>
-    </span>
+    <NavLink
+      to={to}
+      end={end}
+      data-testid={testId}
+      className={({ isActive }) => buttonClass('ghost', 'sm', isActive ? 'bg-ink-800 text-mist-50' : '')}
+    >
+      {icon}
+      <span className="hidden sm:inline">{label}</span>
+      <span className="sr-only sm:hidden">{label}</span>
+    </NavLink>
   );
 }
 
@@ -37,47 +34,29 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-ink-700/70 bg-ink-950/80 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link to="/" className="rounded-lg" aria-label="FairShot home">
-          <Logo />
-        </Link>
-        <nav className="flex items-center gap-2" aria-label="Account">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-6">
+          <Link to="/" className="shrink-0 rounded-lg" aria-label="FairShot home">
+            <Logo />
+          </Link>
+          <nav className="flex items-center gap-1" aria-label="Primary">
+            <NavItem to="/appointments" testId="nav-appointments" label="Appointments" icon={<CalendarCheck className="size-4 text-teal-500" aria-hidden />} />
+            <NavItem to="/movies" testId="nav-movies" label="Movies" icon={<Film className="size-4 text-teal-500" aria-hidden />} />
+          </nav>
+        </div>
+        <nav className="flex items-center gap-1 sm:gap-2" aria-label="Account">
           {user?.role === 'THEATER_ADMIN' ? (
-            <NavLink
-              to="/admin"
-              data-testid="nav-admin"
-              className={({ isActive }) => buttonClass('ghost', 'sm', isActive ? 'bg-ink-800 text-mist-50' : '')}
-            >
-              <Clapperboard className="size-4 text-teal-500" aria-hidden />
-              <span className="hidden sm:inline">Admin</span>
-              <span className="sr-only sm:hidden">Admin</span>
-            </NavLink>
+            <NavItem to="/admin" testId="nav-admin" label="Admin" icon={<Clapperboard className="size-4 text-teal-500" aria-hidden />} />
           ) : (
             <>
-              <NavLink
-                to="/tickets"
-                data-testid="nav-my-tickets"
-                className={({ isActive }) => buttonClass('ghost', 'sm', isActive ? 'bg-ink-800 text-mist-50' : '')}
-              >
-                <Ticket className="size-4 text-teal-500" aria-hidden />
-                <span className="hidden sm:inline">My tickets</span>
-                <span className="sr-only sm:hidden">My tickets</span>
-              </NavLink>
-              <NavLink
-                to="/notifications"
-                data-testid="nav-notifications"
-                className={({ isActive }) => buttonClass('ghost', 'sm', isActive ? 'bg-ink-800 text-mist-50' : '')}
-              >
-                <Bell className="size-4 text-teal-500" aria-hidden />
-                <span className="hidden sm:inline">Inbox</span>
-                <span className="sr-only sm:hidden">Inbox</span>
-              </NavLink>
+              <NavItem to="/tickets" testId="nav-my-tickets" label="My reservations" icon={<Ticket className="size-4 text-teal-500" aria-hidden />} />
+              <NavItem to="/notifications" testId="nav-notifications" label="Inbox" icon={<Bell className="size-4 text-teal-500" aria-hidden />} />
             </>
           )}
           {user ? (
             <>
               <span
-                className="hidden items-center gap-2 rounded-full bg-ink-800 px-3 py-1.5 text-sm text-mist-200 sm:flex"
+                className="hidden items-center gap-2 rounded-full bg-ink-800 px-3 py-1.5 text-sm text-mist-200 lg:flex"
                 data-testid="nav-user-name"
               >
                 <UserRound className="size-4 text-teal-500" aria-hidden />
@@ -85,7 +64,8 @@ export function Header() {
                 {user.role === 'THEATER_ADMIN' && <span className="text-xs text-mist-500">· admin</span>}
               </span>
               <Button variant="ghost" size="sm" onClick={signOut} icon={<LogOut className="size-4" aria-hidden />} data-testid="nav-logout-button">
-                Sign out
+                <span className="hidden sm:inline">Sign out</span>
+                <span className="sr-only sm:hidden">Sign out</span>
               </Button>
             </>
           ) : (

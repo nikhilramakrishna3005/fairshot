@@ -37,7 +37,7 @@ type GatedWindow = Window & { renderGate: { hold: () => void; release: () => voi
 
 test('a showtime opened while the search debounce is pending stays open, and Back returns to Discover', async ({ page, request }) => {
   const showtime = await createFreshShowtime(request, 'Interstellar');
-  const discoverUrl = `/?city=${showtime.cityId}&date=${showtime.localDate}`;
+  const discoverUrl = `/movies?city=${showtime.cityId}&date=${showtime.localDate}`;
   const seatsUrl = new RegExp(`/showtimes/${showtime.showtimeId}/seats$`);
   await installRenderGate(page);
   await page.clock.install();
@@ -64,7 +64,7 @@ test('a showtime opened while the search debounce is pending stays open, and Bac
   await expect(page).toHaveURL(seatsUrl);
 
   await page.goBack();
-  await expect(page).toHaveURL((url) => url.pathname === '/'
+  await expect(page).toHaveURL((url) => url.pathname === '/movies'
     && url.searchParams.get('city') === String(showtime.cityId)
     && url.searchParams.get('date') === showtime.localDate);
   await expect(page.getByTestId(`date-option-${showtime.localDate}`)).toHaveAttribute('aria-checked', 'true');
@@ -77,7 +77,7 @@ test('a showtime opened while the search debounce is pending stays open, and Bac
 
 test('a search typed on Discover still filters the results and is kept in the history entry', async ({ page, request }) => {
   const showtime = await createFreshShowtime(request, 'Interstellar');
-  await page.goto(`/?city=${showtime.cityId}&date=${showtime.localDate}`);
+  await page.goto(`/movies?city=${showtime.cityId}&date=${showtime.localDate}`);
   await expect(page.locator('[data-testid="showtime-chip"]').first()).toBeVisible();
 
   const search = page.getByRole('searchbox', { name: 'Search movies' });
