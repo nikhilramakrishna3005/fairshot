@@ -3,6 +3,9 @@
 
 export type Role = 'CUSTOMER' | 'THEATER_ADMIN';
 
+/** Persisted on the catalog rows; decides movie vs appointment wording after refresh and deep links. */
+export type ReservationDomain = 'MOVIE' | 'VISA';
+
 export interface CurrentUser {
   id: number;
   username: string;
@@ -94,6 +97,7 @@ export interface ShowtimeDetail {
   theater: { id: number; name: string; address: string; city: { id: number; name: string; stateCode: string } };
   screen: { id: number; name: string };
   prices: PriceTier[];
+  reservationDomain: ReservationDomain;
 }
 
 /**
@@ -117,6 +121,7 @@ export interface SeatMap {
   showtimeStatus: 'SCHEDULED' | 'CANCELLED';
   startsAt: string;
   seats: SeatMapEntry[];
+  reservationDomain: ReservationDomain;
 }
 
 export interface Hold {
@@ -125,6 +130,7 @@ export interface Hold {
   seatIds: number[];
   status: 'ACTIVE' | 'CONVERTED' | 'RELEASED' | 'EXPIRED';
   expiresAt: string;
+  reservationDomain: ReservationDomain;
 }
 
 export type PaymentScenario = 'SUCCESS' | 'DECLINE' | 'TIMEOUT';
@@ -152,6 +158,7 @@ export interface BookingConfirmation {
   seats: BookedSeat[];
   totalAmount: number;
   confirmedAt: string;
+  reservationDomain: ReservationDomain;
 }
 
 /** One entry of GET /api/bookings; localDate and localStartTime are in timeZone. */
@@ -171,6 +178,7 @@ export interface BookingSummary {
   seats: BookedSeat[];
   totalAmount: number;
   confirmedAt: string;
+  reservationDomain: ReservationDomain;
 }
 
 /** The signed-in customer's bookings, newest first. */
@@ -366,4 +374,71 @@ export interface OfferView {
 export interface ProtectShowtimeRequest {
   opensAt: string;
   openingWindowSeconds: number;
+}
+
+/** GET /api/visa/categories. {@code code} is derived from the seeded category title. */
+export interface VisaCategory {
+  categoryId: number;
+  code: string;
+  name: string;
+  disclaimer: string;
+  reservationDomain: ReservationDomain;
+}
+
+/** GET /api/visa/consulates. Simulated consular locations; {@code timeZone} is an IANA zone. */
+export interface VisaConsulate {
+  consulateId: number;
+  name: string;
+  city: string;
+  stateCode: string;
+  timeZone: string;
+  address: string;
+  disclaimer: string;
+  reservationDomain: ReservationDomain;
+}
+
+export interface VisaFee {
+  amount: number;
+  currency: string;
+}
+
+/**
+ * GET /api/visa/slots and /api/visa/slots/{id}. {@code slotId} is the underlying showtime id, so
+ * queue, offer, hold and payment calls reuse it. Local times are ISO-8601 with the zone's offset.
+ */
+export interface VisaSlot {
+  slotId: number;
+  consulate: { id: number; name: string; timeZone: string };
+  category: { id: number; code: string; name: string };
+  startsAt: string;
+  endsAt: string;
+  localStartsAt: string;
+  localEndsAt: string;
+  timeZone: string;
+  capacity: number;
+  fee: VisaFee;
+  protected: boolean;
+  disclaimer: string;
+  reservationDomain: ReservationDomain;
+}
+
+/** One bookable capacity unit of a slot; {@code seatId} is what hold requests send. */
+export interface VisaUnit {
+  seatId: number;
+  label: string;
+  status: SeatStatus;
+  fee: number;
+}
+
+export interface VisaInventory {
+  slotId: number;
+  units: VisaUnit[];
+  disclaimer: string;
+  reservationDomain: ReservationDomain;
+}
+
+export interface VisaSlotQuery {
+  consulateId: number;
+  categoryId: number;
+  date: string;
 }

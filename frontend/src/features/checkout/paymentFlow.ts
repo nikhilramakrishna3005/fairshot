@@ -19,7 +19,7 @@ export type PaymentOutcome =
   | { kind: 'voided'; message: string }
   | { kind: 'expired'; message: string }
   /** No answer from the server: resend the same request (same key, same scenario) only. */
-  | { kind: 'ambiguous'; message: string }
+  | { kind: 'ambiguous'; message: string; code?: 'SEATS_BUSY' }
   /** Payment cannot proceed for this hold (attempt limit, hold no longer active, too close to expiry, ...). */
   | { kind: 'blocked'; code: string; message: string }
   | { kind: 'unauthenticated'; message: string };
@@ -98,7 +98,11 @@ export function fromPayError(error: unknown): PaymentOutcome {
     case 'IDEMPOTENCY_KEY_REUSED':
       return { kind: 'declined', message: 'That payment request could not be matched. Please try again.' };
     case 'SEATS_BUSY':
-      return { kind: 'ambiguous', message: 'The seats are busy for a moment. Try again; you will not be charged twice.' };
+      return {
+        kind: 'ambiguous',
+        code: 'SEATS_BUSY',
+        message: 'The seats are busy for a moment. Try again; you will not be charged twice.',
+      };
     default:
       // Network failures, 5xx and anything unexpected: the charge may or may not have happened.
       return {

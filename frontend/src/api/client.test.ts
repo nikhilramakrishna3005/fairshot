@@ -359,4 +359,40 @@ describe('api client', () => {
       JSON.stringify({ opensAt: '2026-11-02T12:00:00Z', openingWindowSeconds: 60 }),
     );
   });
+
+  it('reads the visa catalog anonymously with the slot query in the URL', async () => {
+    const { calls, impl } = fakeFetch([json(200, []), json(200, []), json(200, []), json(200, { slotId: 5 }), json(200, { slotId: 5, units: [] })]);
+    const api = createApiClient({ fetch: impl, getCredentials: () => null });
+
+    await api.visaCategories();
+    await api.visaConsulates();
+    await api.visaSlots({ consulateId: 6, categoryId: 9, date: '2026-12-16' });
+    await api.visaSlot(5);
+    await api.visaInventory(5);
+
+    assert.deepEqual(calls.map((call) => call.url), [
+      '/api/visa/categories',
+      '/api/visa/consulates',
+      '/api/visa/slots?consulateId=6&categoryId=9&date=2026-12-16',
+      '/api/visa/slots/5',
+      '/api/visa/slots/5/inventory',
+    ]);
+    assert.ok(calls.every((call) => call.init.method === 'GET' && header(call, 'Authorization') === undefined));
+  });
+
+  it('surfaces a visa 404 as a typed error and retries visa reads after a gateway error', async () => {
+    const { impl } = fakeFetch([json(404, { code: 'NOT_FOUND', message: 'Not found', details: null })]);
+    const api = createApiClient({ fetch: impl, getCredentials: () => null });
+    await assert.rejects(api.visaSlot(999), (error: unknown) => {
+      assert.ok(error instanceof ApiError);
+      assert.equal(error.status, 404);
+      assert.equal(error.code, 'NOT_FOUND');
+      return true;
+    });
+
+    const { calls, impl: flaky } = fakeFetch([new Response('bad gateway', { status: 502 }), json(200, { slotId: 5, units: [] })]);
+    const retrying = createApiClient({ fetch: flaky, getCredentials: () => null, sleep: noSleep });
+    assert.deepEqual(await retrying.visaInventory(5), { slotId: 5, units: [] });
+    assert.equal(calls.length, 2);
+  });
 });
