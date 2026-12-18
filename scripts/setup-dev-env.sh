@@ -47,6 +47,7 @@ apt_install() {
     sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "${missing[@]}" >/dev/null
 }
 
+[ "$(uname -s)" != Darwin ] || fail "this script is for Ubuntu; on macOS run scripts/setup-macos.sh"
 command -v sudo >/dev/null || fail "sudo is required"
 command -v apt-get >/dev/null || fail "this script supports Debian/Ubuntu (apt-get) only"
 apt_install ca-certificates curl tar acl

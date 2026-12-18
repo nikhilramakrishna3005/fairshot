@@ -47,3 +47,40 @@ bench_require_running() {
     bench_compose ps --status running --services 2>/dev/null | grep -qx postgres \
         || bench_fail "the benchmark stack is not running; start it with benchmarks/bench-env.sh up"
 }
+
+case "$(uname -s)" in
+    Darwin) SETUP_SCRIPT="scripts/setup-macos.sh" ;;
+    *) SETUP_SCRIPT="scripts/setup-dev-env.sh" ;;
+esac
+
+# Path of k6: the project-local copy installed by scripts/setup-macos.sh, otherwise k6 on PATH.
+bench_k6() {
+    if [ -x "$BENCH_DIR/.tools/k6" ]; then
+        printf '%s\n' "$BENCH_DIR/.tools/k6"
+    else
+        command -v k6
+    fi
+}
+
+# One-line host description recorded with every run. On macOS the stack runs inside Docker
+# Desktop's Linux VM while k6 runs on the Mac, so the VM's size is recorded too.
+bench_host_info() {
+    local cpus memory model vm
+    case "$(uname -s)" in
+        Darwin)
+            cpus="$(sysctl -n hw.ncpu)" || return 1
+            memory="$(sysctl -n hw.memsize | awk '{printf "%.0f GiB", $1/1073741824}')" || return 1
+            model="$(sysctl -n machdep.cpu.brand_string)" || return 1
+            vm="$(docker info --format '{{.NCPU}} {{.MemTotal}}' \
+                | awk '{printf "Docker VM %d vCPU, %.1f GiB", $1, $2/1073741824}')" || return 1
+            [ -n "$cpus" ] && [ -n "$memory" ] && [ -n "$model" ] && [ -n "$vm" ] || return 1
+            printf '%s vCPU (%s), %s, %s; %s\n' "$cpus" "$model" "$memory" "$(uname -sr)" "$vm"
+            ;;
+        *)
+            cpus="$(nproc)" || return 1
+            memory="$(awk '/MemTotal/ {printf "%.0f GiB", $2/1048576}' /proc/meminfo)" || return 1
+            [ -n "$cpus" ] && [ -n "$memory" ] || return 1
+            printf '%s vCPU, %s, %s\n' "$cpus" "$memory" "$(uname -sr)"
+            ;;
+    esac
+}
