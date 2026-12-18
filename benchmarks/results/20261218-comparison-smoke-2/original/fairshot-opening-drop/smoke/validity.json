@@ -1,0 +1,73 @@
+{
+ "valid": true,
+ "complete": true,
+ "purpose": "smoke",
+ "checks": [
+  {
+   "check": "invariants",
+   "passed": true,
+   "found": "exit 0",
+   "required": "exit 0"
+  },
+  {
+   "check": "draw_reproduced",
+   "passed": true,
+   "found": "ranks match seed: True",
+   "required": "ranks recomputed from the seed equal the stored ranks"
+  },
+  {
+   "check": "draw_covers_every_entry",
+   "passed": true,
+   "found": "200 entries, 200 accepted joins",
+   "required": "every accepted join is in the draw or behind it"
+  },
+  {
+   "check": "workload_completed",
+   "passed": true,
+   "found": "k6 exit 0, 200 of 200 finished, 200 iterations, 0 dropped",
+   "required": "k6 exit 0, everyone finished, none dropped"
+  },
+  {
+   "check": "generator_on_time",
+   "passed": true,
+   "found": "late start p95 2.0 ms, worst timer delay per participant p95 8.0 ms",
+   "required": "both at most 100 ms"
+  },
+  {
+   "check": "generator_cpu",
+   "passed": true,
+   "found": "0.07 of 8 cores",
+   "required": "at most 50% of the host's cores"
+  },
+  {
+   "check": "clock_synchronized",
+   "passed": true,
+   "found": "offset before -0.52 ms, after -0.62 ms",
+   "required": "both measured and within 100 ms"
+  },
+  {
+   "check": "observation_covers_sessions",
+   "passed": true,
+   "found": "load 96 s, last session ended at 90 s, database sampled for 96 s",
+   "required": "load outlasts every session and sampling covers 90% of it"
+  },
+  {
+   "check": "attribution_consistent",
+   "passed": true,
+   "found": "0 disagreements in 1 booked seats",
+   "required": "labels equal those recomputed from the seat history"
+  },
+  {
+   "check": "payments_reconciled",
+   "passed": true,
+   "found": "1 bookings, 1 succeeded, 1 captured, 0 unresolved",
+   "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+  },
+  {
+   "check": "raw_output_retained",
+   "passed": true,
+   "found": "sha256 438143968ad366ecb904c8ac2bd12bd51793dd1cbe6e2a9dcfd9f63a27a79e46",
+   "required": "checksum recorded and matching"
+  }
+ ]
+}

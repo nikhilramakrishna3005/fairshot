@@ -316,6 +316,12 @@ data are in [`20261218-comparison-smoke-corrected`](../benchmarks/results/202612
 By today's rules the runs are invalid as evidence: no clock check after the load and no raw output. The discarded trial
 is kept in [`20261218-comparison-trial`](../benchmarks/results/20261218-comparison-trial/).
 
+**Second smoke set.** [`20261218-comparison-smoke-2`](../benchmarks/results/20261218-comparison-smoke-2/) exercises the
+corrected runner: the opening drop in the original condition and released inventory in the extended condition, both
+policies. All four runs passed every check in §11. Reducing the retained raw output again gave identical files, and
+packing, verifying and restoring it succeeded. These runs are not measurements either. Their raw output is small
+(5 MB together) and is committed as an example.
+
 ## 11. Validity, pilots and acceptance criteria
 
 [`report/validate.py`](../benchmarks/report/validate.py) checks every run and writes `validity.json`. These limits were
