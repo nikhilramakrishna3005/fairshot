@@ -2,7 +2,7 @@ import json
 import unittest
 from collections import Counter
 
-from generate_plan import SCENARIOS, build_plan
+from generate_plan import EXTENSION_MS, ROLE_BEHAVIOR, SCENARIOS, build_plan
 
 
 def accounts(humans=16, snipers=2, hoarders=2):
@@ -63,6 +63,33 @@ class GeneratePlanTest(unittest.TestCase):
         plan = build_plan("opening-drop", "s1", accounts(humans=160, snipers=20, hoarders=20), 10, max_accounts=20)
         self.assertEqual(Counter(p["workloadClass"] for p in plan["participants"]),
                          {"HUMAN": 16, "SNIPER_BOT": 2, "HOARDER": 2})
+
+    def test_extended_condition_changes_only_every_patience_limit_by_the_same_constant(self):
+        for scenario in SCENARIOS:
+            with self.subTest(scenario):
+                original = build_plan(scenario, "s1", accounts(), 10)
+                extended = build_plan(scenario, "s1", accounts(), 10, condition="extended")
+                self.assertNotIn("condition", original)
+                self.assertEqual((extended.pop("condition"), extended.pop("extensionMs")), ("extended", EXTENSION_MS))
+                for before, after in zip(original["participants"], extended["participants"], strict=True):
+                    self.assertEqual(after["sessionMs"] - before["sessionMs"], EXTENSION_MS)
+                    after["sessionMs"] = before["sessionMs"]
+                self.assertEqual(original, extended)
+
+    def test_extension_covers_the_documented_worst_case_service_time(self):
+        # docs/comparison-experiment.md §2.2, from approved settings and plan parameters only.
+        window, allocator, cap, seats, hold_ttl, requests = 60_000, 1_000, 10, 500, 15_000, 3
+        human = ROLE_BEHAVIOR["human"]
+        turn = allocator + human["refreshMs"][1] + human["thinkMs"][1] + requests * 250
+        initial = window + allocator + seats // cap * turn
+        self.assertEqual((turn, initial), (9_250, 523_500))
+        shortest_patience = min(role["startMs"][0] + role["sessionMs"] for s in SCENARIOS.values()
+                                for role in s.values() if isinstance(role, dict)) + EXTENSION_MS
+        self.assertGreaterEqual(shortest_patience, initial + hold_ttl + turn)
+
+    def test_unknown_condition_is_refused(self):
+        with self.assertRaises(ValueError):
+            build_plan("opening-drop", "s1", accounts(), 10, condition="favourable")
 
 
 if __name__ == "__main__":

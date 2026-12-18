@@ -53,6 +53,12 @@ SCENARIOS = {
     },
 }
 
+# Experimental conditions (docs/comparison-experiment.md §2). "original" is the Task 04 workload and
+# its plans stay byte-identical. "extended" adds the same constant to every participant's patience
+# and changes nothing else. The constant was fixed before either policy was measured.
+EXTENSION_MS = 540_000
+CONDITIONS = ("original", "extended")
+
 # Human payment intent: mostly approved; some declined once and retried; some provider timeouts.
 HUMAN_PAYMENTS = [(0.90, ["SUCCESS"]), (0.05, ["DECLINE", "SUCCESS"]), (0.05, ["TIMEOUT"])]
 
@@ -76,9 +82,11 @@ def choose_payments(rng):
     return HUMAN_PAYMENTS[-1][1]
 
 
-def build_plan(scenario, seed, accounts, seat_count, max_accounts=None):
+def build_plan(scenario, seed, accounts, seat_count, max_accounts=None, condition="original"):
     if scenario not in SCENARIOS:
         raise ValueError(f"unknown scenario {scenario}")
+    if condition not in CONDITIONS:
+        raise ValueError(f"unknown condition {condition}")
     config = SCENARIOS[scenario]
     rng = random.Random(f"{seed}:{scenario}:plan")
 
@@ -132,7 +140,7 @@ def build_plan(scenario, seed, accounts, seat_count, max_accounts=None):
             **ROLE_BEHAVIOR[role],
         })
 
-    return {
+    plan = {
         "generatorVersion": GENERATOR_VERSION,
         "scenario": scenario,
         "description": config["description"],
@@ -142,6 +150,12 @@ def build_plan(scenario, seed, accounts, seat_count, max_accounts=None):
         "humanPayments": [{"probability": p, "attempts": a} for p, a in HUMAN_PAYMENTS],
         "participants": participants,
     }
+    if condition == "extended":
+        for participant in participants:
+            participant["sessionMs"] += EXTENSION_MS
+        plan["condition"] = condition
+        plan["extensionMs"] = EXTENSION_MS
+    return plan
 
 
 def main(argv=None):
@@ -151,10 +165,12 @@ def main(argv=None):
     parser.add_argument("--accounts", required=True, help="CSV with ordinal, username, workload_class, latency_ms")
     parser.add_argument("--seat-count", required=True, type=int)
     parser.add_argument("--max-accounts", type=int, help="smoke runs: stratified sample of about this many accounts")
+    parser.add_argument("--condition", choices=CONDITIONS, default="original")
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
 
-    plan = build_plan(args.scenario, args.seed, read_accounts(args.accounts), args.seat_count, args.max_accounts)
+    plan = build_plan(args.scenario, args.seed, read_accounts(args.accounts), args.seat_count, args.max_accounts,
+                      args.condition)
     with open(args.output, "w") as handle:
         json.dump(plan, handle, indent=1, sort_keys=True)
         handle.write("\n")
