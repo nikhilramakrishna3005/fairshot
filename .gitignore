@@ -6,6 +6,8 @@ out/
 node_modules/
 
 # Test and tool artifacts
+__pycache__/
+*.py[cod]
 playwright-report/
 test-results/
 *.log
@@ -29,4 +31,5 @@ Thumbs.db
 
 # Benchmark tooling: local Python environment and k6's raw output (reduced files are kept)
 benchmarks/.venv/
+benchmarks/.tools/
 benchmarks/results/**/k6-raw.json
