@@ -1,8 +1,8 @@
 # FCFS and FairShot comparison: experiment design
 
 - **Status:** Design fixed in Task 09B on 2026-12-18, **before any FairShot benchmark run and before
-  any FCFS run of the extended condition**. The harness is implemented in Task 09B. The comparative
-  measurements (Task 09C) have not been made.
+  any FCFS run of the extended condition**. The harness is implemented in Task 09B and smoke-tested
+  (§10). The comparative measurements (Task 09C) have not been made.
 - **Related:** [`benchmark-methodology.md`](benchmark-methodology.md) (metrics and controls),
   [`benchmark-environment.md`](benchmark-environment.md) (how to run),
   [`fairness-model.md`](fairness-model.md), [`threat-model.md`](threat-model.md).
@@ -234,7 +234,44 @@ harness, because nothing is scarce.
 - **Released inventory is isolated only under FCFS** (§3, difference 6).
 - **The load generator shares the machine** with the system under test. Its CPU use and timer delays are
   recorded.
+- **Lock waits are sampled.** The sampler looks twice a second, so waits that begin and end between samples
+  are missed. Read zero waits together with the p95 latencies.
 - **The instrumentation costs something.** FairShot pays for one more trigger than FCFS, on queue entries.
 - **Short hold time.** Holds last 15 s in the benchmark, not 8 minutes, under both policies.
 - **Clocks.** `t0` comes from k6's host and event times from the database. The offset is recorded with each run
   and not corrected.
+
+## 10. Smoke runs (2026-12-18)
+
+[`20261218-comparison-smoke`](../benchmarks/results/20261218-comparison-smoke/): one run per policy, scenario and
+condition, with 200 participants for 50 seats, on the Mac described in `run.json`. **These runs check
+the harness. They are not measurements, and no conclusion about either policy follows from them.**
+
+| Condition | Scenario | Policy | Seats booked (of 50) | Bookings by humans / fillers / snipers | Offers made / accepted | Violations |
+|---|---|---|---|---|---|---|
+| Original | Opening drop | FCFS | 50 | 30 / – / 20 | – | 0 |
+| Original | Opening drop | FairShot | 5 | 4 / – / 1 | 0 / 0 | 0 |
+| Original | Released inventory | FCFS | 50 | 0 / 30 / 20 | – | 0 |
+| Original | Released inventory | FairShot | 0 | 0 / 0 / 0 | 0 / 0 | 0 |
+| Extended | Opening drop | FCFS | 50 | 30 / – / 20 | – | 0 |
+| Extended | Opening drop | FairShot | 50 | 43 / – / 7 | 4 / 4 | 0 |
+| Extended | Released inventory | FCFS | 50 | 0 / 30 / 20 | – | 0 |
+| Extended | Released inventory | FairShot | 50 | 38 / 8 / 4 | 7 / 7 | 0 |
+
+What they establish about the harness:
+
+- **Complete execution:** all 200 participants finished in all eight runs, with no dropped iterations,
+  unanswered requests, server errors or unresolved payments.
+- **Comparable runs:** plans were byte-identical between policies, with the same images, host and settings.
+- **Sufficient observation time:** in the extended condition the last booking came at most 116 s after `t0`,
+  while the least patient participant stays 560 s. In the original condition FairShot ran out of
+  participants, not of observation time, as predicted in §2.1. With 500 seats service takes longer (§2.2),
+  so Task 09C must check this again.
+- **Deterministic draw, nondeterministic arrival:** every draw matched its seed. Two original-condition
+  FairShot opening-drop runs with the same seed (the second was a discarded trial) drew the same arrival
+  positions but ranked different participants; 5 and 2 seats were booked.
+- **Attribution:** in the original released-inventory run under FCFS, a sniper booked one seat that the
+  setup cohort had left over. It was counted as initial inventory.
+
+The extended runs were made at a later commit than the original ones; only report code and documentation
+changed in between. `run.json` names the commit of each run.
