@@ -10,7 +10,8 @@
 
 ## 1. Initializing a fresh environment
 
-On a fresh Ubuntu VM, such as a new Cursor Cloud Agent environment, run from the repository root:
+On a Mac, see [§1.1](#11-macos). On a fresh Ubuntu VM, such as a new Cursor Cloud Agent environment,
+run from the repository root:
 
 ```bash
 scripts/setup-dev-env.sh
@@ -45,7 +46,68 @@ This inserts `-i docker0 -o docker0 -j ACCEPT` and `-i br-+ -o br-+ -j ACCEPT` i
 chain of each backend whose policy is `DROP`, prints each rule, and leaves the policy itself at
 `DROP`. The rules are not persistent; rerun the script after a reboot.
 
-**Cursor Cloud Agent environments.** To prepare every new agent VM automatically, set the
+### 1.1 macOS
+
+On a Mac, start Docker Desktop yourself, then run from the repository root:
+
+```bash
+scripts/setup-macos.sh            # install what is missing; safe to rerun
+scripts/setup-macos.sh --check    # only report; installs nothing
+```
+
+It never uses `sudo`, never starts or stops Docker Desktop, and installs only project-local or
+per-user files:
+
+| Item | How |
+|---|---|
+| JDK 21+, Node 22.18+, Python 3.12+, Docker Desktop with Compose v2 | Checked only; if missing, the script names an install command and exits 1 |
+| Frontend packages | `npm ci`, when `package-lock.json` changed |
+| Report generator packages | Pinned versions in `benchmarks/.venv` |
+| k6 | v1.4.2 for Apple Silicon or Intel from the official release, checksum-verified, in `benchmarks/.tools/k6` (git-ignored). The runner prefers this copy, so a newer Homebrew k6 is neither used nor changed |
+| Playwright Chromium | Per-user Playwright cache, if the required build is missing |
+
+**Compatibility changes (Task 09A).** The Linux behavior is unchanged.
+
+| Problem on macOS | Change |
+|---|---|
+| Full runs crashed: Bash 3.2 treats an empty array as unbound under `set -u` | The runner builds one argument list that is never empty |
+| `nproc` and `/proc/meminfo` do not exist, so `run.json` recorded an incomplete host | `bench_host_info` in `lib.sh` uses `sysctl` and adds the Docker VM's size. If the host cannot be read, the runner stops before the first run |
+| `setup-dev-env.sh` needs `apt-get` and installs a Linux k6 | Separate `setup-macos.sh`; the Ubuntu script only points to it |
+| Committed `.pyc` files could be rewritten by a run, which blocks the next run (any platform) | Removed from Git and ignored |
+
+`benchmarks/tests/test_portability.py` covers these with stubbed system commands.
+
+**Verified on 2026-12-18** (Apple M3, 16 GiB, macOS 26.5.1; Docker VM 8 vCPU, 7.7 GiB), at harness
+commit `e91ad76`:
+
+- `./run-tests.sh` against the `fairshot-e2e` stack: backend 83 unit and 261 integration tests,
+  frontend 119 and Playwright 27, all passed with none skipped.
+- Python tests 7/7 in each of `workload`, `report` and `tests`.
+- All ten stored FCFS workload plans regenerate byte for byte.
+- FCFS smoke runs of both scenarios (200 participants) passed the invariant checker, with plans
+  identical to the Linux smoke runs
+  ([`20261218-e91ad76-macos-smoke`](../benchmarks/results/20261218-e91ad76-macos-smoke/)). They check the
+  harness and are not measurements.
+- Not run: a full 2,000-participant run on macOS. The full-run path is covered only by the stubbed
+  test. The Ubuntu setup script was not rerun.
+
+**Before measuring on a Mac:**
+
+- **Do not compare with the Linux baseline.** The stored FCFS results come from a 4-vCPU Linux
+  VM. The methodology requires identical hardware (§2), so a comparison on a Mac needs FCFS and
+  FairShot runs from that same Mac. k6 runs on macOS while the stack runs in Docker Desktop's VM.
+- Connect to power, close heavy applications, and prefix runs with `caffeinate -i` so the Mac
+  does not sleep.
+- k6 timestamps come from the Mac's clock and database timestamps from the VM's clock. Metrics
+  relative to `t0` assume they agree.
+- **Compose project name.** FairShot's main stack and the original Cinéva checkout both use the
+  project `movie-booking`, so they share containers and the database volume. On a machine with
+  both, `docker compose down -v` in either repository deletes the other's data. The benchmark,
+  E2E and visa demo stacks have their own project names and are not affected.
+
+### 1.2 Cursor Cloud Agent environments
+
+To prepare every new agent VM automatically, set the
 environment's install command to `scripts/setup-dev-env.sh` (add the flag above only if the
 VM's firewall needs it). Docker does not survive a VM snapshot as a running process; the script
 starts it again.
@@ -216,8 +278,8 @@ payments use HTTP Basic):
 | | 200 sniper bots | 5 s | As above, 55 s session |
 | | 1,300 remaining humans | 5–35 s | As above, 30 s session |
 
-Python tests: `cd benchmarks/workload && ../.venv/bin/python -m unittest` and
-`cd benchmarks/report && ../.venv/bin/python -m unittest`.
+Python tests: run `../.venv/bin/python -m unittest` in each of `benchmarks/workload`,
+`benchmarks/report` and `benchmarks/tests` (shell script portability).
 
 ## 6. Not yet implemented
 

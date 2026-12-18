@@ -198,7 +198,9 @@ and `ProtectedHoldIT` (11). Frontend and Playwright were not re-run; this task d
 **Prerequisites:** Docker with the Compose v2 plugin. Running tests on the host also needs
 JDK 21+ and Node 22.18+. On a fresh Ubuntu VM (for example a Cursor Cloud Agent),
 `scripts/setup-dev-env.sh` installs and verifies everything, including k6 and Playwright Chromium
-([`docs/benchmark-environment.md`](docs/benchmark-environment.md)).
+([`docs/benchmark-environment.md`](docs/benchmark-environment.md)). On macOS, start Docker Desktop
+and run `scripts/setup-macos.sh`, which checks the system tools and installs the project's
+dependencies without `sudo`.
 
 ```bash
 cp .env.example .env && docker compose up --build -d --wait
