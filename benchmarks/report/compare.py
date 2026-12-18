@@ -248,10 +248,13 @@ def check_comparable(pairs):
 def quality(policy, name, loaded, result):
     """Validity failures block conclusions. Notes are results worth knowing while reading the tables."""
     notes = []
+    gateway = sum(int(r["count"]) for r in loaded["responses"] if r["status"] == "502")
+    if loaded["proxy"] and loaded["proxy"]["backend_timeouts"]:
+        notes.append(f"{loaded['proxy']['backend_timeouts']} requests timed out in the backend")
     if result["requests_without_response"]:
         notes.append(f"{result['requests_without_response']} requests got no response")
     if result["server_errors"]:
-        notes.append(f"{result['server_errors']} server errors")
+        notes.append(f"{result['server_errors']} server errors" + (f", of which {gateway} from the proxy" if gateway else ""))
     if result["journey_disagreements"]:
         notes.append(f"client and database disagree about {result['journey_disagreements']} participants")
     incomplete = sum(g["incomplete"] for g in result["journeys_by_role"].values())

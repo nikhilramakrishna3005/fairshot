@@ -61,7 +61,7 @@ bench_source_tree() {
 }
 
 # Every file that can change a result: the harness and the application, but not stored results or docs.
-BENCH_SOURCES="benchmarks/k6 benchmarks/workload benchmarks/report benchmarks/sql benchmarks/collect_environment.py
+BENCH_SOURCES="benchmarks/k6 benchmarks/workload benchmarks/report benchmarks/sql benchmarks/nginx benchmarks/collect_environment.py
     benchmarks/bench.env benchmarks/compose.benchmark.yaml benchmarks/lib.sh benchmarks/bench-env.sh benchmarks/seed.sh
     benchmarks/check-invariants.sh benchmarks/run-experiment.sh docker-compose.yml backend frontend"
 

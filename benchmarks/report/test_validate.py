@@ -19,6 +19,7 @@ def valid_run(policy="fcfs"):
     for journey in run["journeys"]:
         journey["ended_ms"] = "39000"
     run["plan"]["seatCount"] = 2
+    run["proxy"] = {"requests": 100, "connections_opened": 3, "connection_failures": 0, "failure_reasons": {}, "backend_timeouts": 0}
     run["db_activity"] = [[i * 500.0, 1, 0, 0] for i in range(80)]
     run["run"] |= {"host": "8 vCPU", "purpose": "smoke", "smoke": True, "database_clock_after": CLOCK}
     if policy == "fairshot":
@@ -57,6 +58,12 @@ class ChecksTest(unittest.TestCase):
             ("unresolved payment", lambda r: r["run"].update(unresolved_after_poll=1), "payments_reconciled"),
             ("booking without capture", lambda r: r["payments"][0].update(ledger_status="VOIDED"), "payments_reconciled"),
             ("not full size", lambda r: r["run"].update(purpose="pilot"), "population"),
+            ("proxy out of ports", lambda r: r["proxy"].update(connection_failures=1), "proxy_reached_backend"),
+            ("502 from the proxy", lambda r: r["responses"].append({"endpoint": "queue_status", "status": "502", "code": "", "count": "1"}),
+             "proxy_reached_backend"),
+            ("no answer at all", lambda r: r["responses"].append({"endpoint": "queue_status", "status": "0", "code": "", "count": "1"}),
+             "proxy_reached_backend"),
+            ("proxy log missing", lambda r: r.update(proxy=None), "proxy_reached_backend"),
             ("draw differs", lambda r: r["draw"].update(ranks_match_seed=False), "draw_reproduced"),
             ("join not in the draw", lambda r: r["draw"].update(opening_entries=4), "draw_covers_every_entry"),
         ]:
@@ -77,7 +84,24 @@ class ChecksTest(unittest.TestCase):
         run = valid_run("fairshot")
         run["bookings"], run["payments"] = [], []
         run["responses"].append({"endpoint": "hold", "status": "503", "code": "", "count": "9"})
+        run["responses"].append({"endpoint": "hold", "status": "500", "code": "INTERNAL_ERROR", "count": "2"})
+        run["responses"].append({"endpoint": "hold", "status": "504", "code": "", "count": "3"})
+        run["proxy"]["backend_timeouts"] = 3
         self.assertEqual(failed(run), [])
+
+
+class ContaminatedPilotTest(unittest.TestCase):
+    """The recorded pilots that the first version of these rules accepted."""
+
+    def test_the_contaminated_fairshot_pilots_no_longer_pass(self):
+        pilots = Path(__file__).resolve().parent.parent / "results/pilot-1/original"
+        for scenario, errors in [("opening-drop", 22234), ("released-inventory", 13091)]:
+            with self.subTest(scenario):
+                run_dir = pilots / f"fairshot-{scenario}/pilot"
+                self.assertTrue(json.loads((run_dir / "validity.json").read_text())["valid"])
+                validity = validate.validate(run_dir)
+                self.assertFalse(validity["valid"])
+                self.assertIn(f"{errors} responses with status 502", " ".join(validate.failures(validity)))
 
 
 class GateTest(unittest.TestCase):

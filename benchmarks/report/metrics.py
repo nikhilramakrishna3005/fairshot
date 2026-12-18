@@ -44,6 +44,7 @@ def load_run(run_dir):
         "outcomes": read_csv(run_dir / "outcomes.csv"),
         "journeys": optional("journeys.csv"),
         "queue_entries": optional("queue_entries.csv"),
+        "proxy": json.loads((run_dir / "proxy.json").read_text()) if (run_dir / "proxy.json").exists() else None,
         "db_activity": read_db_activity(run_dir / "db-activity.csv"),
         "k6_summary": json.loads((run_dir / "k6-summary.json").read_text()) if (run_dir / "k6-summary.json").exists() else {},
         "draw": json.loads((run_dir / "draw.json").read_text()) if (run_dir / "draw.json").exists() else None,

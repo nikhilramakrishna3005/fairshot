@@ -76,6 +76,10 @@ class ComposeProjectsTest(unittest.TestCase):
             self.assertNotIn("container_name", service)
             self.assertFalse("build" in service and "image" in service)
             for mount in service.get("volumes", []):
+                if project == "fairshot-bench" and mount["type"] == "bind":
+                    # The one shared path: the benchmark's proxy configuration, which the container cannot change.
+                    self.assertEqual((mount["source"], mount["read_only"]), (str(REPO_ROOT / "benchmarks/nginx/default.conf"), True))
+                    continue
                 self.assertEqual((mount["type"], mount["source"]), ("volume", "postgres-data"))
 
     def ports(self, config):

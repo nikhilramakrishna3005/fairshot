@@ -116,6 +116,11 @@ SQL
         = "$(bench_source_tree backend) $(bench_source_tree frontend)" ] \
     || bench_fail "the running images were not built from this commit; run benchmarks/bench-env.sh up"
 
+# Connections the proxy has opened since it started (TCP ActiveOpens of its network namespace).
+proxy_connections() {
+    bench_compose exec -T frontend awk '/^Tcp:/ && !/ActiveOpens/ { print $6 }' /proc/net/snmp
+}
+
 # The caller tests run_once's status, which turns off "set -e" inside it: every step that must succeed
 # says so itself.
 run_once() {
@@ -155,7 +160,8 @@ run_once() {
     "$PYTHON" "$BENCH_DIR/collect_environment.py" --project "$BENCH_PROJECT" --user "$POSTGRES_USER" \
         --database "$POSTGRES_DB" > "$run_dir/environment.json" || bench_fail "cannot describe the environment"
 
-    local started_at k6_status=0 sampler
+    local started_at k6_status=0 sampler opened_before opened_after
+    opened_before="$(proxy_connections)" || bench_fail "cannot read the proxy's connection count"
     started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     start_sampler "$run_dir/db-activity.csv"
     sampler=$!
@@ -169,6 +175,11 @@ run_once() {
     wait "$sampler" || true
     "$PYTHON" "$BENCH_DIR/collect_environment.py" --clock-only --project "$BENCH_PROJECT" --user "$POSTGRES_USER" \
         --database "$POSTGRES_DB" > "$run_dir/clock-after.json" || bench_fail "cannot read the database clock"
+    # Before anything restarts the proxy: its log says whether every request could reach the backend.
+    opened_after="$(proxy_connections)" || bench_fail "cannot read the proxy's connection count"
+    bench_compose logs --no-log-prefix --no-color --since "$started_at" frontend 2>&1 \
+        | "$PYTHON" "$BENCH_DIR/report/proxy.py" --opened-before "$opened_before" --opened-after "$opened_after" \
+        > "$run_dir/proxy.json" || bench_fail "cannot summarize the proxy log"
     # The original output is kept, compressed. -n leaves out the time, so equal output gives equal files.
     gzip -n "$run_dir/k6-raw.json" || bench_fail "cannot compress the raw k6 output"
 
@@ -208,7 +219,7 @@ run_once() {
     K6_VERSION="$("$K6" version | awk '{print $2}')" \
     SEED_CONFIG="$(query "SELECT row_to_json(c) FROM bench.seed_config c")" \
     HOST_INFO="$HOST_INFO" \
-    SETTINGS="hold TTL $BENCH_HOLD_TTL, minimum time left to pay $BENCH_PAYMENT_MIN_REMAINING, one seat per hold, seat map polled anonymously, payment poll after load once, fresh backend with $BENCH_WARMUP_SECONDS s warm-up per run; FairShot: opening window $BENCH_OPENING_WINDOW_SECONDS s, at most $BENCH_ADMISSION_CAP outstanding admissions, admission TTL $BENCH_ADMISSION_TTL, offer TTL $BENCH_OFFER_TTL, allocator interval $BENCH_ALLOCATOR_INTERVAL" \
+    SETTINGS="hold TTL $BENCH_HOLD_TTL, minimum time left to pay $BENCH_PAYMENT_MIN_REMAINING, one seat per hold, seat map polled anonymously, payment poll after load once, fresh backend with $BENCH_WARMUP_SECONDS s warm-up per run, proxy reuses backend connections; FairShot: opening window $BENCH_OPENING_WINDOW_SECONDS s, at most $BENCH_ADMISSION_CAP outstanding admissions, admission TTL $BENCH_ADMISSION_TTL, offer TTL $BENCH_OFFER_TTL, allocator interval $BENCH_ALLOCATOR_INTERVAL" \
     "$PYTHON" - <<'EOF' || bench_fail "cannot write run.json"
 import json, os, sys
 from pathlib import Path

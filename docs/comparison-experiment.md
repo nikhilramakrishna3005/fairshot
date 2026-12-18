@@ -332,6 +332,7 @@ errors is not invalid; those are results.
 |---|---|
 | `population` | 2,000 participants and 500 seats (pilots and measurements) |
 | `workload_completed` | k6 exits 0, every participant finishes, no iteration is dropped |
+| `proxy_reached_backend` | the proxy log is recorded and shows no failed backend connection; no response has status 502 and no request stayed unanswered |
 | `generator_on_time` | p95 of late starts and p95 of each participant's worst timer delay are at most 100 ms |
 | `generator_cpu` | k6 uses at most half of the host's cores |
 | `clock_synchronized` | the database clock is within 100 ms of the host's, before and after the load |
@@ -342,6 +343,15 @@ errors is not invalid; those are results.
 | `draw_reproduced`, `draw_covers_every_entry` | FairShot: ranks recomputed from the seed equal the stored ranks, and every accepted join has a place |
 | `invariants` | `check-invariants.sh` exits 0 |
 | `raw_output_retained` | the checksum of the raw k6 output is recorded and matches |
+
+**Infrastructure failure or result?** The application never answers 502, so a 502 always means that the proxy had no
+working connection to it. Such a run says nothing about the policy and is invalid (`proxy.json` gives the reasons). Errors
+the application answers itself, and requests it accepts but does not finish in time (504), are results. This check was
+added after the first pilots; no limit was changed. It also rejects earlier runs, which have no proxy record.
+
+**The proxy.** The benchmark stack uses [`nginx/default.conf`](../benchmarks/nginx/default.conf) for both policies. It is the
+application's configuration plus reuse of backend connections; a test keeps the two in step. The application's own proxy
+still opens one connection per request and has the same limit of about 470 requests/s.
 
 **The gate.** Measurements start only with `--after-pilot`: both policies need a valid pilot of the same scenario and
 condition, made with the same harness and application files on the same host. Measurements stop at the first invalid
