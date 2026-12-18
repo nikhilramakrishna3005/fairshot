@@ -1,0 +1,79 @@
+{
+ "valid": true,
+ "complete": true,
+ "purpose": "pilot",
+ "checks": [
+  {
+   "check": "population",
+   "passed": true,
+   "found": "2000 participants, 500 seats",
+   "required": "2000 participants, 500 seats"
+  },
+  {
+   "check": "invariants",
+   "passed": true,
+   "found": "exit 0",
+   "required": "exit 0"
+  },
+  {
+   "check": "draw_reproduced",
+   "passed": true,
+   "found": "ranks match seed: True",
+   "required": "ranks recomputed from the seed equal the stored ranks"
+  },
+  {
+   "check": "draw_covers_every_entry",
+   "passed": true,
+   "found": "2000 entries, 2000 accepted joins",
+   "required": "every accepted join is in the draw or behind it"
+  },
+  {
+   "check": "workload_completed",
+   "passed": true,
+   "found": "k6 exit 0, 2000 of 2000 finished, 2000 iterations, 0 dropped",
+   "required": "k6 exit 0, everyone finished, none dropped"
+  },
+  {
+   "check": "generator_on_time",
+   "passed": true,
+   "found": "late start p95 24.0 ms, worst timer delay per participant p95 48.0 ms",
+   "required": "both at most 100 ms"
+  },
+  {
+   "check": "generator_cpu",
+   "passed": true,
+   "found": "1.61 of 8 cores",
+   "required": "at most 50% of the host's cores"
+  },
+  {
+   "check": "clock_synchronized",
+   "passed": true,
+   "found": "offset before -0.09 ms, after -0.02 ms",
+   "required": "both measured and within 100 ms"
+  },
+  {
+   "check": "observation_covers_sessions",
+   "passed": true,
+   "found": "load 123 s, last session ended at 90 s, database sampled for 123 s",
+   "required": "load outlasts every session and sampling covers 90% of it"
+  },
+  {
+   "check": "attribution_consistent",
+   "passed": true,
+   "found": "0 disagreements in 0 booked seats",
+   "required": "labels equal those recomputed from the seat history"
+  },
+  {
+   "check": "payments_reconciled",
+   "passed": true,
+   "found": "0 bookings, 0 succeeded, 0 captured, 0 unresolved",
+   "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+  },
+  {
+   "check": "raw_output_retained",
+   "passed": true,
+   "found": "sha256 86c8095b783685a69d531d466be2ba7e9c908c4a4d71a65867dd8f75f8ac98f3",
+   "required": "checksum recorded and matching"
+  }
+ ]
+}

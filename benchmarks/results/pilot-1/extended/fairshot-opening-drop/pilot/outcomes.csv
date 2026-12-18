@@ -1,0 +1,14 @@
+role,outcome,count
+hoarder,held_without_paying,33
+hoarder,hold_error_502,4
+hoarder,no_hold,163
+human,booked,197
+human,hold_error_502,31
+human,no_hold,1308
+human,offer_error_502,24
+human,pay_error_502,38
+human,payment_voided,2
+sniper,booked,43
+sniper,no_hold,154
+sniper,offer_error_502,1
+sniper,pay_error_502,2

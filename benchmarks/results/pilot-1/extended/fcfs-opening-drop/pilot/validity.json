@@ -1,0 +1,73 @@
+{
+ "valid": false,
+ "complete": true,
+ "purpose": "pilot",
+ "checks": [
+  {
+   "check": "population",
+   "passed": true,
+   "found": "2000 participants, 500 seats",
+   "required": "2000 participants, 500 seats"
+  },
+  {
+   "check": "invariants",
+   "passed": true,
+   "found": "exit 0",
+   "required": "exit 0"
+  },
+  {
+   "check": "workload_completed",
+   "passed": true,
+   "found": "k6 exit 0, 2000 of 2000 finished, 2000 iterations, 0 dropped",
+   "required": "k6 exit 0, everyone finished, none dropped"
+  },
+  {
+   "check": "generator_on_time",
+   "passed": false,
+   "found": "late start p95 24.0 ms, worst timer delay per participant p95 112.04999999999995 ms",
+   "required": "both at most 100 ms"
+  },
+  {
+   "check": "generator_cpu",
+   "passed": true,
+   "found": "0.96 of 8 cores",
+   "required": "at most 50% of the host's cores"
+  },
+  {
+   "check": "clock_synchronized",
+   "passed": true,
+   "found": "offset before 0.31 ms, after 0.05 ms",
+   "required": "both measured and within 100 ms"
+  },
+  {
+   "check": "observation_covers_sessions",
+   "passed": true,
+   "found": "load 647 s, last session ended at 609 s, database sampled for 648 s",
+   "required": "load outlasts every session and sampling covers 90% of it"
+  },
+  {
+   "check": "service_within_patience",
+   "passed": true,
+   "found": "last hold at 442 s",
+   "required": "before the first participant may leave, at 570 s"
+  },
+  {
+   "check": "attribution_consistent",
+   "passed": true,
+   "found": "0 disagreements in 500 booked seats",
+   "required": "labels equal those recomputed from the seat history"
+  },
+  {
+   "check": "payments_reconciled",
+   "passed": true,
+   "found": "500 bookings, 500 succeeded, 500 captured, 0 unresolved",
+   "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+  },
+  {
+   "check": "raw_output_retained",
+   "passed": true,
+   "found": "sha256 10d66a77e23f20981a9b5875885ab98fef01a2c3bf495bae764151cb3941dd67",
+   "required": "checksum recorded and matching"
+  }
+ ]
+}

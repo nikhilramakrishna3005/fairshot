@@ -350,7 +350,11 @@ keeps its `INCOMPLETE` marker and also blocks. After a stop, find and record the
 with a new pilot; never delete the stopped one. If `service_within_patience` fails, the premise of the extended
 condition is wrong. That is a finding for the owner to decide on, not a reason to raise the patience limit.
 
-**Pilot commands** (not run yet). One pair per scenario and condition, with its own seed (`<scenario>-pilot`):
+**First pilots (2026-12-18): not accepted.** Six of eight runs were made. The benchmark proxy ran out of connections under
+FairShot, and the load generator was late in the extended runs. Details:
+[`pilot-1`](../benchmarks/results/pilot-1/README.md). Measurements may not start from this set.
+
+**Pilot commands.** One pair per scenario and condition, with its own seed (`<scenario>-pilot`):
 
 ```bash
 benchmarks/bench-env.sh up
