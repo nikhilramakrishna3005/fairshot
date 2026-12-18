@@ -66,7 +66,8 @@ docker compose up --build -d --wait
 
 If the new backend has already started, its database is not empty and step 2 stops with an error. To
 begin again, `docker compose down -v` in the FairShot checkout deletes only the `fairshot` volume;
-confirm the name first with `docker compose config --volumes` and `docker compose config | head -1`.
+first check that
+`docker compose config | head -1` prints `name: fairshot`.
 Keep the dump out of Git and delete it when you are done.
 
 **Option 3: delete the old data.** Only if you are certain that neither Cinéva nor anything else
