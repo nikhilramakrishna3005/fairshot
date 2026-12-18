@@ -100,10 +100,8 @@ commit `e91ad76`:
   does not sleep.
 - k6 timestamps come from the Mac's clock and database timestamps from the VM's clock. Metrics
   relative to `t0` assume they agree.
-- **Compose project name.** FairShot's main stack and the original Cinéva checkout both use the
-  project `movie-booking`, so they share containers and the database volume. On a machine with
-  both, `docker compose down -v` in either repository deletes the other's data. The benchmark,
-  E2E and visa demo stacks have their own project names and are not affected.
+- **Compose project names.** Every FairShot stack has its own project, separate from the original
+  Cinéva checkout ([`compose-projects.md`](compose-projects.md)).
 
 ### 1.2 Cursor Cloud Agent environments
 
@@ -121,7 +119,7 @@ stack apart from the settings below.
 
 | Setting | Normal stack | Benchmark stack |
 |---|---|---|
-| Compose project | `movie-booking` | `fairshot-bench` |
+| Compose project | `fairshot` | `fairshot-bench` |
 | Database | `movie_booking` | `fairshot_bench` |
 | Host ports (127.0.0.1) | PostgreSQL 5432, app 3000 | PostgreSQL 5433, app 3100 |
 | Hold TTL (`booking.hold-ttl`) | 8 min (application default) | **15 s** |

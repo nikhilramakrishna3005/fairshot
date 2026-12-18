@@ -207,7 +207,10 @@ cp .env.example .env && docker compose up --build -d --wait
 ```
 
 Then open <http://localhost:3000>. This main stack is for demos and manual use; automated tests
-never run against it. `docker compose down -v` resets its database, deleting all bookings.
+never run against it. Its Compose project is `fairshot`; `docker compose down -v` resets that
+project's database, deleting all its bookings. If you ran FairShot before the project was renamed
+from `movie-booking`, your old data is still in the old volume: see
+[`docs/compose-projects.md`](docs/compose-projects.md) before removing anything.
 Application defaults keep FairShot admission TTL at 120s and offer TTL at 60s.
 
 Playwright runs against a separate, isolated stack (Compose project `fairshot-e2e`, database
@@ -274,6 +277,7 @@ working rules for agents are in [`AGENTS.md`](AGENTS.md).
 | [`docs/threat-model.md`](docs/threat-model.md) | Assets, actors, threats, and what FairShot does not protect against |
 | [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
 | [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
+| [`docs/compose-projects.md`](docs/compose-projects.md) | Docker Compose projects, their ports and volumes, and how to handle data from the old project name |
 | [`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md) | Measured FCFS baseline results and their limitations |
 | [`docs/fairshot-implementation-plan.md`](docs/fairshot-implementation-plan.md) | Seven-day plan, acceptance criteria, dependencies and scope cuts |
 | [`docs/decisions/`](docs/decisions/) | ADRs 0001–0003 (Redis, Kafka, Solr deferred) and 0004 (PostgreSQL admission, k6) |
