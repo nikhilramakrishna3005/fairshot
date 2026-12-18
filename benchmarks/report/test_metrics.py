@@ -140,7 +140,7 @@ class MetricsTest(unittest.TestCase):
 
     def test_peak_rate_uses_the_busiest_window(self):
         self.assertEqual(metrics.peak_per_second([0, 100, 200, 10_050, 40_000]), 0.3)
-        self.assertIsNone(metrics.peak_per_second([]))
+        self.assertEqual(metrics.peak_per_second([]), 0)
 
     def test_contenders_who_booked_seats_the_setup_cohort_left_over_are_reported(self):
         self.assertIsNone(self.result["leftover_initial_bookings_by_contenders"])

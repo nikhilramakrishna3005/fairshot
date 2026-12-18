@@ -2,9 +2,9 @@
 
 - **Status:** Implemented in Task 03 (2026-12-14): environment setup, the isolated benchmark
   stack, synthetic data and the correctness checker. Task 04 added the k6 simulator and measured
-  the FCFS baseline. Task 05 added the admission queue in the application; the benchmark seed
-  does not create queues, so a seeded showtime stays first-come-first-served. Offers are not
-  implemented, and no FairShot benchmark has been run.
+  the FCFS baseline. Task 09B added the FairShot client, the extended condition and the comparison
+  report ([`comparison-experiment.md`](comparison-experiment.md)). FairShot has only been smoke-tested;
+  the comparative measurements have not been made.
 - **Related:** [`benchmark-methodology.md`](benchmark-methodology.md),
   [`fairness-model.md`](fairness-model.md), [ADR 0004](decisions/0004-postgresql-admission-and-k6-workloads.md).
 
@@ -124,13 +124,15 @@ stack apart from the settings below.
 | Host ports (127.0.0.1) | PostgreSQL 5432, app 3000 | PostgreSQL 5433, app 3100 |
 | Hold TTL (`booking.hold-ttl`) | 8 min (application default) | **15 s** |
 | Minimum time left to pay (`booking.payment-min-remaining`) | 60 s (default) | **5 s** |
-| Everything else | Application defaults | Same |
+| Draw seed (`fairshot.random.seed`) | Not allowed; `SecureRandom` | One per run, permitted by the `benchmark` profile |
+| Visa demo data | On | Off |
+| Everything else | Application defaults | Same; the FairShot settings are written out explicitly so that runs record them |
 
 The settings live in [`benchmarks/bench.env`](../benchmarks/bench.env) and
 [`benchmarks/compose.benchmark.yaml`](../benchmarks/compose.benchmark.yaml). Application
 defaults in `application.yml` are unchanged. A 60-second minimum would refuse every payment on a
 15-second hold; 5 s equals the payment timeout after which a stuck attempt becomes resolvable.
-The same values apply to every future FCFS and FairShot run and are recorded with results.
+The same values apply to every FCFS and FairShot run and are recorded with results.
 
 ```bash
 benchmarks/bench-env.sh up                     # build, start, install the bench schema
@@ -217,6 +219,8 @@ every violation and every unresolved payment.
 | Captures correspond to bookings or confirmed voids | `SUCCEEDED_PAYMENT_WITHOUT_BOOKING`, `SUCCEEDED_PAYMENT_NOT_CAPTURED`, `CAPTURE_ON_FAILED_PAYMENT`, `VOID_NOT_CONFIRMED`, `DECLINE_NOT_CONFIRMED`, `CAPTURE_WITHOUT_PAYMENT_ATTEMPT` |
 | Exactly one seat per benchmark hold | `BENCHMARK_HOLD_SEAT_COUNT` (holds of synthetic accounts) |
 
+Further checks for protected sales are listed in [`comparison-experiment.md`](comparison-experiment.md) §6.
+
 **Unresolved payment outcomes** (reported, never violations): attempts still `PENDING` or
 `UNKNOWN`, with their provider ledger status (`CAPTURED`, `VOIDED`, `DECLINED` or none) and
 amount. They are never counted as declined; scheduled reconciliation is deferred
@@ -226,8 +230,9 @@ amount. They are never counted as declined; scheduled reconciliation is deferred
 ends nothing records how many seats it took. The bench schema therefore installs a trigger on
 `show_seat` in the benchmark database only, which appends every ownership change to
 `bench.seat_event`; the one-seat check counts from it. The trigger adds one small insert per seat
-change, is identical for every policy, and is listed as a benchmark confounder. It is not a
-Flyway migration and does not exist in the normal database.
+change, is identical for every policy, and is listed as a benchmark confounder. Since Task 09B a second
+trigger records status changes of queue entries, which only FairShot runs have. Neither is a Flyway
+migration or exists in the normal database.
 
 The checker is tested by `BenchmarkToolingIT` (Testcontainers): valid data passes with unresolved
 payments listed separately, and each invariant group fails on deliberately broken data. Double
@@ -242,14 +247,20 @@ benchmarks/run-experiment.sh --scenario opening-drop --runs 5    # seeds opening
 benchmarks/run-experiment.sh --scenario released-inventory --runs 5
 ```
 
-Each run, without manual steps:
+Options: `--policy fcfs|fairshot|both` (default `fcfs`) and `--condition original|extended` (default
+`original`). Results now go to `<set>/<condition>/<policy>-<scenario>/`; sets recorded before Task 09B have no
+condition directory and are unchanged.
+
+Each run, without manual steps (the fresh backend, warm-up, draw check and environment record added in
+Task 09B are described in [`comparison-experiment.md`](comparison-experiment.md) §5):
 
 1. `reset-run-state` clears holds, bookings, payments, the ledger and seat events.
 2. `seed.sh` verifies the seed data (a no-op when it matches).
 3. [`workload/generate_plan.py`](../benchmarks/workload/generate_plan.py) writes `plan.json` from the
    run seed: every participant's role, start offset, session length, payment outcomes and a
    per-participant seed for the client's think times and seat picks. Same seed, same plan.
-4. k6 runs [`k6/fcfs-client.js`](../benchmarks/k6/fcfs-client.js): one virtual user per
+4. k6 runs [`k6/fcfs-client.js`](../benchmarks/k6/fcfs-client.js) or
+   [`k6/fairshot-client.js`](../benchmarks/k6/fairshot-client.js), which share `k6/common.js`: one virtual user per
    participant, starting relative to the drop time `t0` chosen in k6's `setup()`.
 5. After a 6-second settle (longer than the 5-second payment timeout), every `PENDING` or
    `UNKNOWN` attempt is polled once as its owner; counts before and after are recorded.
@@ -260,7 +271,7 @@ Each run, without manual steps:
 
 After the repetitions, [`report/generate_report.py`](../benchmarks/report/generate_report.py)
 writes `metrics.json` per run and `report.md` plus charts per scenario, using every run. Results
-live in `benchmarks/results/<date>-<commit>/<policy>-<scenario>/`. The runner refuses to start
+live in `benchmarks/results/<date>-<commit>/<condition>/<policy>-<scenario>/`. The runner refuses to start
 when harness or backend files have uncommitted changes, so every result names the code that
 produced it.
 
@@ -279,6 +290,7 @@ payments use HTTP Basic):
 Python tests: run `../.venv/bin/python -m unittest` in each of `benchmarks/workload`,
 `benchmarks/report` and `benchmarks/tests` (shell script portability).
 
-## 6. Not yet implemented
+## 6. Not yet done
 
-- Queues, admissions, offers and anti-hoarding (plan Days 1–3), and therefore any FairShot run.
+- The comparative measurements (Task 09C) and the multiple-account experiment (methodology §5).
+- Anti-hoarding. It is not implemented in the application.

@@ -46,12 +46,12 @@ def get(path):
     return read
 
 
-# key, label, numerator / denominator or definition, unit, which direction is better (None: context only),
-# value.
+# key, label, numerator / denominator or definition, unit, which direction is better (None: context only;
+# one: closest to 1; soonest: lower, and never reaching it is worst), value.
 METRICS = [
     ("human_success", "Human success", "humans with a booking / all humans in the plan", "%", "up", get("genuine_success_rate")),
     ("human_class_success", "Human success including the setup cohort", "humans and fillers with a booking / all humans and fillers", "%", "up", get("human_class_success_rate")),
-    ("sniper_success", "Sniper success", "snipers with a booking / all snipers in the plan", "%", "down", get("by_role.sniper.success_rate")),
+    ("sniper_success", "Sniper success", "snipers with a booking / all snipers in the plan; also low when few seats are sold at all", "%", None, get("by_role.sniper.success_rate")),
     ("fast_slow_ratio", "Fastest-to-slowest human success ratio", "success at the shortest delay bucket / success at the longest (1 is equal; undefined if the slowest got nothing)", "ratio", "one", get("fastest_to_slowest_human_ratio")),
     ("bot_share_initial", "Bot share of initial inventory", "seats snipers booked that nobody had held before / all seats booked that nobody had held before", "%", "down", get("bot_share_initial")),
     ("bot_share_released", "Bot share of released inventory", "seats snipers booked that someone else had held before / all such seats booked", "%", "down", get("bot_share_released")),
@@ -59,7 +59,7 @@ METRICS = [
     ("bot_share_all", "Bot share of all booked seats", "seats snipers booked / all booked seats", "%", "down", get("bot_share_all_bookings")),
     ("utilization", "Inventory utilization", "seats booked when the run ended / all seats", "%", "up", get("inventory_utilization")),
     ("ever_held", "Seats ever held", "seats held at least once / all seats", "%", "up", get("seats_ever_held_share")),
-    ("hoarded", "Hoarded seat-minutes", "time seats spent in holds that ended without a booking", "min", "down", get("hoarded_seat_minutes")),
+    ("hoarded", "Hoarded seat-minutes", "time seats spent in holds that ended without a booking; also low when few seats are held at all", "min", None, get("hoarded_seat_minutes")),
     ("released_seats", "Released seats", "holds that ended without a booking", "count", None, get("released_seats")),
     ("released_idle_p50", "Released seat idle time, median", "from the end of a hold to the next hold on that seat; seats never held again are excluded", "s", "down", get("released_seat_idle_s.p50")),
     ("released_reclaimed", "Released seats held again", "count, out of released seats", "count", None, get("released_seats_claimed_again")),
@@ -71,12 +71,12 @@ METRICS = [
     ("turn_p95", "Time to first turn, p95", "as above", "s", None, get("seconds_to_turn.p95")),
     ("turns", "Entries that got a turn", "count", "count", None, get("seconds_to_turn.count")),
     ("forfeited", "Turns lost to expiry", "entries whose admission or offer expired unused", "count", "down", get("turns_forfeited")),
-    ("half_booked", "Time until half of the seats were booked", "from t0; undefined if fewer were booked", "s", "down", get("seconds_to_half_of_seats_booked")),
+    ("half_booked", "Time until half of the seats were booked", "from t0; n/a means it never happened, which counts as worse", "s", "soonest", get("seconds_to_half_of_seats_booked")),
     ("last_booking", "Time of the last booking", "from t0", "s", None, get("seconds_to_last_booking")),
     ("holds_peak", "Peak holds per second", "busiest 10 seconds", "/s", "up", get("holds_per_s_peak_10s")),
     ("bookings_peak", "Peak bookings per second", "busiest 10 seconds", "/s", "up", get("bookings_per_s_peak_10s")),
     ("requests_per_s", "Requests per second", "all requests / k6 run time", "/s", None, get("requests_per_s")),
-    ("lock_waiters", "Database connections waiting for a lock, mean", "sampled every 0.5 s", "count", "down", get("db_lock_waiters.mean")),
+    ("lock_waiters", "Connections waiting for a lock, mean", "sampled every 0.5 s", "count", "down", get("db_lock_waiters.mean")),
     ("lock_share", "Samples with a lock wait", "samples with at least one waiting connection / all samples", "%", "down", get("db_lock_waiters.share_of_samples_waiting")),
     ("lock_longest", "Longest lock wait seen", "in the samples", "ms", "down", get("db_lock_waiters.longest_wait_ms")),
     ("unresolved", "Unresolved payments after the final poll", "payment attempts still pending or unknown", "count", "down", get("unresolved_after_poll")),
@@ -104,6 +104,8 @@ def summary(values):
 
 def favors(better, fcfs, fairshot):
     """Which policy a pair of runs favors. A ratio is better the closer it is to 1."""
+    if better == "soonest" and (fcfs is not None or fairshot is not None):
+        better, fcfs, fairshot = "down", *(float("inf") if v is None else v for v in (fcfs, fairshot))
     if better is None or fcfs is None or fairshot is None:
         return None
     if better == "one":
@@ -276,6 +278,15 @@ def cell(values, unit):
     return text
 
 
+def caution(data):
+    """Bot shares and waiting times describe only the seats a policy sold."""
+    sold = data["metrics"]["utilization"]
+    if abs(sold["fcfs"]["median"] - sold["fairshot"]["median"]) < 0.05:
+        return []
+    return [f"> **Read with care:** FCFS sold {formatted(sold['fcfs']['median'], '%')} of the seats and FairShot "
+            f"{formatted(sold['fairshot']['median'], '%')}. Bot shares,", "> ratios and times describe only the seats a policy sold, so they can look good for a policy that sold few.", ""]
+
+
 def write_report(data, path):
     single = len(data["runs"]) == 1
     environment = data["environment"]
@@ -305,7 +316,7 @@ def write_report(data, path):
               "A metric is listed for a policy only if it did better in every run.", "",
               f"- **FCFS better:** {'; '.join(worse) or 'none'}", f"- **FairShot better:** {'; '.join(better) or 'none'}",
               f"- **Mixed across runs, or undefined in some:** {'; '.join(mixed) or 'none'}",
-              "", "## Metrics", "", "| Metric | FCFS | FairShot | Difference | Better | Definition |", "|---|---|---|---|---|---|"]
+              "", *caution(data), "## Metrics", "", "| Metric | FCFS | FairShot | Difference | Better | Definition |", "|---|---|---|---|---|---|"]
     for v in data["metrics"].values():
         difference = v["paired_difference"]
         sign = "+" if (difference["median"] or 0) > 0 else ""
@@ -423,9 +434,8 @@ def draw_charts(data, out):
     grouped(ax, ["Initial seats", "Released seats", "All booked seats"],
             [data["metrics"][k] for k in ("bot_share_initial", "bot_share_released", "bot_share_all")], 100, percent)
     snipers, people = data["journeys"]["sniper"]["participants"], sum(g["participants"] for g in data["journeys"].values())
-    ax.axhline(100 * snipers / people, color=MUTED, linewidth=1, linestyle="--")
-    ax.annotate(f"snipers' share of participants: {100 * snipers / people:.0f}%", (1, 100 * snipers / people), xycoords=("axes fraction", "data"),
-                textcoords="offset points", xytext=(0, 4), ha="right", fontsize=8, color=MUTED)
+    ax.axhline(100 * snipers / people, color=INK, linewidth=1, linestyle="--",
+               label=f"Snipers' share of participants: {100 * snipers / people:.0f}%")
     ax.set_ylim(0, 108)
     ax.set_ylabel("Booked by snipers (%)", color=MUTED)
     style(ax, "Share of booked seats that went to sniper bots")
@@ -458,7 +468,8 @@ def draw_charts(data, out):
     save(fig, data, out / "journeys.png")
 
     panels = ["human_success", "utilization", "reservation_p50", "half_booked", "bookings_peak", "hoarded", "released_idle_p50", "lock_waiters"]
-    arrows = {"up": "higher is better", "down": "lower is better"}
+    arrows = {"up": "higher is better", "down": "lower is better", "soonest": "lower is better; n/a: never",
+              None: "context; low if few seats are sold"}
     fig, axes = plt.subplots(2, 4, figsize=(12, 5.6), layout="constrained")
     for ax, key in zip(axes.flat, panels, strict=True):
         v = data["metrics"][key]
@@ -466,6 +477,7 @@ def draw_charts(data, out):
         unit = "" if v["unit"] == "count" else v["unit"]
         grouped(ax, [""], [v], scale, lambda x, unit=unit: f"{x:.0f}%" if unit == "%" else f"{x:.1f} {unit}".strip())
         style(ax, "")
+        ax.set_ylim(0, max(1, ax.get_ylim()[1]))
         ax.set_title(f"{v['label']}\n({arrows[v['better']]})", loc="left", fontsize=8.5, color=INK, wrap=True)
         if scale == 100:
             ax.set_ylim(0, 108)

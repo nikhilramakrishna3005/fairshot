@@ -86,6 +86,20 @@ class CompareTest(unittest.TestCase):
         self.assertIsNone(compare.favors("up", None, 0.2))
         self.assertIsNone(compare.favors(None, 0.1, 0.2))
 
+    def test_never_selling_half_of_the_seats_counts_against_a_policy(self):
+        self.assertEqual(compare.favors("soonest", 4.1, None), "fcfs")
+        self.assertEqual(compare.favors("soonest", None, 90.0), "fairshot")
+        self.assertIsNone(compare.favors("soonest", None, None))
+
+    def test_the_report_warns_when_the_policies_sold_different_numbers_of_seats(self):
+        data = pairs(1)
+        self.assertEqual(compare.caution(compare.build(data)), [])
+        data[0][1]["fairshot"]["bookings"] = []
+        result = compare.build(data)
+        self.assertIn("Read with care", compare.caution(result)[0])
+        self.assertEqual(result["metrics"]["bookings_peak"]["fairshot"]["values"], [0])
+        self.assertEqual(result["metrics"]["bookings_peak"]["favors"], "fcfs")
+
     def test_a_policy_is_called_better_only_if_every_run_agrees(self):
         self.assertEqual(compare.compare_metric("up", [1, 1], [2, 3])["favors"], "fairshot")
         self.assertEqual(compare.compare_metric("up", [1, 1], [2, 0])["favors"], "mixed")

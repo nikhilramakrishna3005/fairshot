@@ -155,7 +155,7 @@ def peak_per_second(times_ms, window_ms=10_000):
         while time - times[start] >= window_ms:
             start += 1
         best = max(best, end - start + 1)
-    return best / (window_ms / 1000) if times else None
+    return best / (window_ms / 1000)
 
 
 def comparison_metrics(run, participants, participant, booked_ordinals):
