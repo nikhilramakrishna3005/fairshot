@@ -41,13 +41,15 @@ done
 case "$SCENARIO" in opening-drop|released-inventory) ;; *) bench_fail "--scenario must be opening-drop or released-inventory" ;; esac
 [ "$POLICY" = "fcfs" ] || bench_fail "only --policy fcfs exists so far"
 [[ "$RUNS" =~ ^[1-9][0-9]*$ ]] || bench_fail "--runs must be a positive integer"
-[ -x "$PYTHON" ] || bench_fail "missing $PYTHON; run scripts/setup-dev-env.sh"
-command -v k6 >/dev/null || bench_fail "k6 is not installed; run scripts/setup-dev-env.sh"
+[ -x "$PYTHON" ] || bench_fail "missing $PYTHON; run $SETUP_SCRIPT"
+K6="$(bench_k6)" || bench_fail "k6 is not installed; run $SETUP_SCRIPT"
 if ! git -C "$REPO_ROOT" diff --quiet HEAD -- benchmarks/k6 benchmarks/workload benchmarks/report benchmarks/sql \
         benchmarks/*.sh benchmarks/bench.env benchmarks/compose.benchmark.yaml backend; then
     bench_fail "benchmark harness or backend has uncommitted changes; commit them so results name their code"
 fi
 bench_require_running
+# Read before any run: a result without its host description cannot be compared.
+HOST_INFO="$(bench_host_info)" || bench_fail "cannot read this host's CPU and memory details"
 
 COMMIT="$(git -C "$REPO_ROOT" rev-parse HEAD)"
 SCENARIO_DIR="$BENCH_DIR/results/$RESULTS_SET/$POLICY-$SCENARIO"
@@ -73,14 +75,15 @@ run_once() {
                        JOIN screen sc ON sc.id = st.screen_id AND sc.name = 'Arena'")"
     seat_count="$(query "SELECT count(*) FROM show_seat WHERE showtime_id = $showtime")"
 
-    local sample=()
-    [ -n "$max_accounts" ] && sample=(--max-accounts "$max_accounts")
-    "$PYTHON" "$BENCH_DIR/workload/generate_plan.py" --scenario "$SCENARIO" --seed "$seed" \
-        --accounts "$run_dir/accounts.csv" --seat-count "$seat_count" "${sample[@]}" --output "$run_dir/plan.json"
+    # Never expand an array that may be empty: under "set -u", Bash 3.2 (macOS) treats it as unbound.
+    local plan_args=(--scenario "$SCENARIO" --seed "$seed" --accounts "$run_dir/accounts.csv"
+                     --seat-count "$seat_count" --output "$run_dir/plan.json")
+    [ -z "$max_accounts" ] || plan_args+=(--max-accounts "$max_accounts")
+    "$PYTHON" "$BENCH_DIR/workload/generate_plan.py" "${plan_args[@]}"
 
     local started_at k6_status=0
     started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    k6 run --quiet --no-color --out "json=$run_dir/k6-raw.json" --summary-export "$run_dir/k6-summary.json" \
+    "$K6" run --quiet --no-color --out "json=$run_dir/k6-raw.json" --summary-export "$run_dir/k6-summary.json" \
         -e PLAN_FILE="$run_dir/plan.json" -e BASE_URL="http://127.0.0.1:${FRONTEND_HOST_PORT}/api" \
         -e SHOWTIME_ID="$showtime" -e BENCH_PASSWORD="$BENCH_PASSWORD" -e RUN_ID="$seed" \
         "$BENCH_DIR/k6/$POLICY-client.js" > "$run_dir/k6.log" 2>&1 || k6_status=$?
@@ -109,9 +112,9 @@ run_once() {
 
     BENCH_DIR="$BENCH_DIR" RUN_DIR="$run_dir" SEED="$seed" STARTED_AT="$started_at" K6_STATUS="$k6_status" BEFORE="$before" AFTER="$after" \
     INVARIANT_STATUS="$invariant_status" COMMIT="$COMMIT" POLICY="$POLICY" SCENARIO="$SCENARIO" \
-    K6_VERSION="$(k6 version | awk '{print $2}')" \
+    K6_VERSION="$("$K6" version | awk '{print $2}')" \
     SEED_CONFIG="$(query "SELECT row_to_json(c) FROM bench.seed_config c")" \
-    HOST_INFO="$(nproc) vCPU, $(awk '/MemTotal/ {printf "%.0f GiB", $2/1048576}' /proc/meminfo), $(uname -sr)" \
+    HOST_INFO="$HOST_INFO" \
     SETTINGS="hold TTL $BENCH_HOLD_TTL, minimum time left to pay $BENCH_PAYMENT_MIN_REMAINING, one seat per hold, seat map polled anonymously, payment poll after load once" \
     "$PYTHON" - <<'EOF'
 import json, os, sys

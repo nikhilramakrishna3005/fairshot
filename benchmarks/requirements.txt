@@ -1,5 +1,6 @@
 # Python dependencies of the benchmark report generator (benchmarks/report/). Pinned for
-# reproducible reports; installed into benchmarks/.venv by scripts/setup-dev-env.sh.
+# reproducible reports; installed into benchmarks/.venv by scripts/setup-dev-env.sh
+# (Ubuntu) or scripts/setup-macos.sh (macOS).
 contourpy==1.4.0
 cycler==0.12.1
 fonttools==4.69.1
