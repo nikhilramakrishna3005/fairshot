@@ -3,7 +3,12 @@
 #
 # Usage: benchmarks/run-experiment.sh --scenario <opening-drop|released-inventory>
 #                                     [--policy fcfs|fairshot|both] [--condition original|extended]
-#                                     [--runs 5] [--smoke] [--results-set NAME]
+#                                     [--smoke | --pilot | --runs 5 --after-pilot SET] [--results-set NAME]
+#
+#   --smoke        one small run per policy; checks the harness
+#   --pilot        one full-size pair (2,000 participants, 500 seats), seed <scenario>-pilot
+#   --after-pilot  required for measurements: the results set with a valid pilot pair of the same scenario
+#                  and condition, made with the same code on the same host
 #
 # Each run: start a fresh backend with the run's draw seed, warm it up, clear all run state, verify the
 # seed data, generate the workload plan from the run seed, run k6, poll unresolved payments once, stop
@@ -11,12 +16,12 @@
 # output. Every step is the same for both policies. Results go to
 # benchmarks/results/<results-set>/<condition>/<policy>-<scenario>/run-N (smoke/ for --smoke).
 #
-# Run seeds are fixed per scenario (<scenario>-s1 ... -s5, <scenario>-smoke), so run i of both policies
+# Run seeds are fixed per scenario (<scenario>-s1 ... -s5, -smoke, -pilot), so run i of both policies
 # faces the same plan. "--policy both" alternates which policy goes first, so slow drift of the host
 # does not favor one of them.
 #
-# A run with a violation is recorded and reported as failed; the script continues and exits 1 at the
-# end. Harness and application files must be committed, so results always name the code that produced
+# Every run is validated (report/validate.py). An invalid run is kept and labeled. Measurements stop at
+# the first invalid run, and the results set accepts no more of them. Harness and application files must be committed, so results always name the code that produced
 # them. Design: docs/comparison-experiment.md.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
@@ -26,7 +31,8 @@ POLICY="fcfs"
 CONDITION="original"
 SCENARIO=""
 RUNS=5
-SMOKE=false
+PURPOSE=measurement
+PILOT_SET=""
 RESULTS_SET="$(date -u +%Y%m%d)-$(git -C "$REPO_ROOT" rev-parse --short HEAD)"
 SMOKE_ACCOUNTS=200
 PYTHON="$BENCH_DIR/.venv/bin/python"
@@ -39,9 +45,11 @@ while [ $# -gt 0 ]; do
         --policy) POLICY="$2"; shift 2 ;;
         --condition) CONDITION="$2"; shift 2 ;;
         --runs) RUNS="$2"; shift 2 ;;
-        --smoke) SMOKE=true; shift ;;
+        --smoke) PURPOSE=smoke; shift ;;
+        --pilot) PURPOSE=pilot; shift ;;
+        --after-pilot) PILOT_SET="$2"; shift 2 ;;
         --results-set) RESULTS_SET="$2"; shift 2 ;;
-        -h|--help) sed -n '2,23p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,29p' "$0"; exit 0 ;;
         *) bench_fail "unknown option $1" ;;
     esac
 done
@@ -49,12 +57,17 @@ case "$SCENARIO" in opening-drop|released-inventory) ;; *) bench_fail "--scenari
 case "$POLICY" in fcfs|fairshot|both) ;; *) bench_fail "--policy must be fcfs, fairshot or both" ;; esac
 case "$CONDITION" in original|extended) ;; *) bench_fail "--condition must be original or extended" ;; esac
 [[ "$RUNS" =~ ^[1-9][0-9]*$ ]] || bench_fail "--runs must be a positive integer"
+if [ "$PURPOSE" != smoke ] && [ "$POLICY" != both ]; then
+    bench_fail "pilots and measurements are paired; use --policy both"
+fi
+if [ "$PURPOSE" = measurement ] && [ -z "$PILOT_SET" ]; then
+    bench_fail "measurements need a valid pilot of the same scenario and condition; pass --after-pilot SET"
+fi
 [ -x "$PYTHON" ] || bench_fail "missing $PYTHON; run $SETUP_SCRIPT"
 K6="$(bench_k6)" || bench_fail "k6 is not installed; run $SETUP_SCRIPT"
 # Also lists new files that were never added, which "git diff" would miss.
-if [ -n "$(git -C "$REPO_ROOT" status --porcelain -- benchmarks/k6 benchmarks/workload benchmarks/report benchmarks/sql \
-        benchmarks/collect_environment.py benchmarks/*.sh benchmarks/bench.env benchmarks/compose.benchmark.yaml \
-        docker-compose.yml backend frontend)" ]; then
+# shellcheck disable=SC2086
+if [ -n "$(git -C "$REPO_ROOT" status --porcelain -- $BENCH_SOURCES)" ]; then
     bench_fail "benchmark harness or application has uncommitted changes; commit them so results name their code"
 fi
 bench_require_running
@@ -62,7 +75,13 @@ bench_require_running
 HOST_INFO="$(bench_host_info)" || bench_fail "cannot read this host's CPU and memory details"
 
 COMMIT="$(git -C "$REPO_ROOT" rev-parse HEAD)"
+HARNESS_TREE="$(bench_harness_tree)"
 CONDITION_DIR="$BENCH_DIR/results/$RESULTS_SET/$CONDITION"
+if [ "$PURPOSE" = measurement ]; then
+    "$PYTHON" "$BENCH_DIR/report/validate.py" gate "$CONDITION_DIR" --scenario "$SCENARIO" \
+        --pilot "$BENCH_DIR/results/$PILOT_SET/$CONDITION" --harness-tree "$HARNESS_TREE" --host "$HOST_INFO" \
+        || bench_fail "measurements may not start; see the reasons above"
+fi
 API="http://127.0.0.1:${FRONTEND_HOST_PORT}/api"
 
 export_csv() {
@@ -103,6 +122,8 @@ run_once() {
     local policy="$1" seed="$2" run_dir="$3" max_accounts="$4" draw_seed showtime seat_count
     [ ! -e "$run_dir" ] || bench_fail "$run_dir exists; results are never overwritten, choose another --results-set"
     mkdir -p "$run_dir"
+    # Removed only when everything is recorded, so an interrupted run can never pass for a complete one.
+    printf '%s %s %s started %s\n' "$policy" "$CONDITION" "$seed" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$run_dir/INCOMPLETE"
     bench_log "Run $policy $CONDITION $seed -> ${run_dir#"$REPO_ROOT"/}"
 
     draw_seed="$("$PYTHON" "$BENCH_DIR/workload/draw.py" seed --run-seed "$seed")" || bench_fail "cannot derive the draw seed"
@@ -146,6 +167,10 @@ run_once() {
         "$BENCH_DIR/k6/$policy-client.js" > "$run_dir/k6.log" 2>&1 || k6_status=$?; } 2> "$run_dir/k6-time.txt"
     query "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE application_name = 'bench-sampler'" >/dev/null || true
     wait "$sampler" || true
+    "$PYTHON" "$BENCH_DIR/collect_environment.py" --clock-only --project "$BENCH_PROJECT" --user "$POSTGRES_USER" \
+        --database "$POSTGRES_DB" > "$run_dir/clock-after.json" || bench_fail "cannot read the database clock"
+    # The original output is kept, compressed. -n leaves out the time, so equal output gives equal files.
+    gzip -n "$run_dir/k6-raw.json" || bench_fail "cannot compress the raw k6 output"
 
     # Methodology §3.3: after the load, wait out the payment timeout and poll each unresolved
     # attempt once as its owner, recording counts before and after.
@@ -174,13 +199,12 @@ run_once() {
         "$PYTHON" "$BENCH_DIR/workload/draw.py" verify --run-seed "$seed" --entries "$run_dir/queue_entries.csv" \
             --output "$run_dir/draw.json" || draw_status=$?
     fi
-    "$PYTHON" "$BENCH_DIR/report/k6_reduce.py" "$run_dir/k6-raw.json" "$run_dir" >/dev/null \
+    "$PYTHON" "$BENCH_DIR/report/k6_reduce.py" "$run_dir/k6-raw.json.gz" "$run_dir" >/dev/null \
         || bench_fail "cannot reduce the k6 output; see $run_dir/k6.log"
-    rm -f "$run_dir/k6-raw.json"
 
     BENCH_DIR="$BENCH_DIR" RUN_DIR="$run_dir" SEED="$seed" STARTED_AT="$started_at" K6_STATUS="$k6_status" BEFORE="$before" AFTER="$after" \
     INVARIANT_STATUS="$invariant_status" DRAW_STATUS="$draw_status" DRAW_SEED="$draw_seed" COMMIT="$COMMIT" POLICY="$policy" \
-    SCENARIO="$SCENARIO" CONDITION="$CONDITION" SMOKE="$SMOKE" \
+    SCENARIO="$SCENARIO" CONDITION="$CONDITION" PURPOSE="$PURPOSE" HARNESS_TREE="$HARNESS_TREE" \
     K6_VERSION="$("$K6" version | awk '{print $2}')" \
     SEED_CONFIG="$(query "SELECT row_to_json(c) FROM bench.seed_config c")" \
     HOST_INFO="$HOST_INFO" \
@@ -188,47 +212,64 @@ run_once() {
     "$PYTHON" - <<'EOF' || bench_fail "cannot write run.json"
 import json, os, sys
 from pathlib import Path
-sys.path.insert(0, os.path.join(os.environ["BENCH_DIR"], "workload"))
+for directory in ("workload", "report"):
+    sys.path.insert(0, os.path.join(os.environ["BENCH_DIR"], directory))
 from generate_plan import GENERATOR_VERSION
+from validate import sha256
 run_dir = Path(os.environ["RUN_DIR"])
 elapsed, user, system = map(float, (run_dir / "k6-time.txt").read_text().split()[-3:])
 run = {
     "policy": os.environ["POLICY"], "scenario": os.environ["SCENARIO"], "seed": os.environ["SEED"],
-    "condition": os.environ["CONDITION"], "smoke": os.environ["SMOKE"] == "true", "draw_seed": os.environ["DRAW_SEED"],
+    "condition": os.environ["CONDITION"], "smoke": os.environ["PURPOSE"] == "smoke",
+    "purpose": os.environ["PURPOSE"], "harness_tree": os.environ["HARNESS_TREE"], "draw_seed": os.environ["DRAW_SEED"],
     "commit": os.environ["COMMIT"], "started_at": os.environ["STARTED_AT"],
     "k6_version": os.environ["K6_VERSION"], "k6_exit_code": int(os.environ["K6_STATUS"]),
     "k6_elapsed_s": elapsed, "k6_cpu_s": round(user + system, 3),
     "generator_version": GENERATOR_VERSION, "settings": os.environ["SETTINGS"],
     "seed_config": os.environ["SEED_CONFIG"], "host": os.environ["HOST_INFO"],
     "environment": json.loads((run_dir / "environment.json").read_text()),
+    "database_clock_after": json.loads((run_dir / "clock-after.json").read_text()),
     "unresolved_before_poll": int(os.environ["BEFORE"]), "unresolved_after_poll": int(os.environ["AFTER"]),
     "invariant_exit_code": int(os.environ["INVARIANT_STATUS"]), "draw_exit_code": int(os.environ["DRAW_STATUS"]),
 }
 (run_dir / "run.json").write_text(json.dumps(run, indent=1, sort_keys=True) + "\n")
+raw = run_dir / "k6-raw.json.gz"
+(run_dir / "k6-raw.sha256").write_text(f"{sha256(raw)}  {raw.name}  {raw.stat().st_size} bytes\n")
 (run_dir / "environment.json").unlink()
+(run_dir / "clock-after.json").unlink()
 (run_dir / "k6-time.txt").unlink()
 EOF
     bench_log "  k6 exit $k6_status, invariants exit $invariant_status, draw check exit $draw_status, unresolved payments $before -> $after"
-    [ "$invariant_status" -eq 0 ] && [ "$draw_status" -eq 0 ] && [ "$k6_status" -eq 0 ]
+    rm "$run_dir/INCOMPLETE"
+    "$PYTHON" "$BENCH_DIR/report/validate.py" run "$run_dir"
 }
 
 case "$POLICY" in both) POLICIES="fcfs fairshot" ;; *) POLICIES="$POLICY" ;; esac
 failed=0
-if [ "$SMOKE" = true ]; then
+if [ "$PURPOSE" != measurement ]; then
+    accounts=""
+    if [ "$PURPOSE" = smoke ]; then accounts="$SMOKE_ACCOUNTS"; fi
     for policy in $POLICIES; do
-        run_once "$policy" "$SCENARIO-smoke" "$CONDITION_DIR/$policy-$SCENARIO/smoke" "$SMOKE_ACCOUNTS" || failed=1
+        run_once "$policy" "$SCENARIO-$PURPOSE" "$CONDITION_DIR/$policy-$SCENARIO/$PURPOSE" "$accounts" || failed=1
     done
 else
     for i in $(seq 1 "$RUNS"); do
         order="$POLICIES"
         if [ "$POLICY" = both ] && [ $((i % 2)) -eq 0 ]; then order="fairshot fcfs"; fi
         for policy in $order; do
-            run_once "$policy" "$SCENARIO-s$i" "$CONDITION_DIR/$policy-$SCENARIO/run-$i" "" || failed=1
+            if ! run_once "$policy" "$SCENARIO-s$i" "$CONDITION_DIR/$policy-$SCENARIO/run-$i" ""; then
+                failed=1
+                echo "$policy $SCENARIO run-$i is invalid; see its validity.json" > "$CONDITION_DIR/STOPPED.txt"
+                bench_log "STOPPED: $(cat "$CONDITION_DIR/STOPPED.txt")"
+                break 2
+            fi
         done
     done
-    for policy in $POLICIES; do
-        "$PYTHON" "$BENCH_DIR/report/generate_report.py" "$CONDITION_DIR/$policy-$SCENARIO"
-    done
+    if [ "$failed" -eq 0 ]; then
+        for policy in $POLICIES; do
+            "$PYTHON" "$BENCH_DIR/report/generate_report.py" "$CONDITION_DIR/$policy-$SCENARIO"
+        done
+    fi
 fi
 # Leave a usable stack behind: backend running, no run state.
 unset BENCH_DRAW_SEED

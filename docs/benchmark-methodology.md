@@ -201,7 +201,8 @@ Implemented in Task 03 as `benchmarks/seed.sh` ([`benchmark-environment.md`](ben
 ### 6.4 Results location
 
 Results are stored under **`benchmarks/results/`**, one directory per run set, for example
-`benchmarks/results/<date>-<commit>/`, containing the raw k6 output, the settings and seeds, the
+`benchmarks/results/<date>-<commit>/`, containing the reduced k6 output and the checksum of the raw
+output (archived outside Git, [`comparison-experiment.md`](comparison-experiment.md) §8), the settings and seeds, the
 SQL used for every metric and its output, and a summary written from those files without
 extrapolation.
 

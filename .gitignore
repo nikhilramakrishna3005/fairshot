@@ -29,7 +29,11 @@ Thumbs.db
 *.pem
 *.key
 
-# Benchmark tooling: local Python environment and k6's raw output (reduced files are kept)
+# Benchmark tooling: local Python environment, and k6's raw output, which can exceed GitHub's file limit.
+# Its checksum is committed; benchmarks/archive-raw.sh packs the files for external storage. Raw output
+# of small runs may be added with "git add -f".
 benchmarks/.venv/
 benchmarks/.tools/
 benchmarks/results/**/k6-raw.json
+benchmarks/results/**/k6-raw.json.gz
+benchmarks/raw-archive/

@@ -189,14 +189,33 @@ contender books it late. The report also counts those leftover bookings separate
 intended end), gave up, lost turn, refused, payment failed, or incomplete (cut off, or the payment stayed
 unresolved).
 
-**Failed runs and warnings.** A run **fails** on an invariant violation, a wrong draw, a k6 error or an
-unfinished participant. It is still included and labeled. A run gets a **warning** for dropped
-iterations, a saturated load generator (more than 5% of participants starting over 100 ms late), a clock
-offset above 100 ms, server errors, requests without a response, or a client and database that disagree.
-Runs with different plans, seed data, settings, images or hosts are refused, not compared.
+**Three kinds of outcome, reported apart.** *End-to-end allocation* says who ended up with a seat from any
+source; it is the effect of the whole policy. *Initial inventory* covers seats nobody had held before.
+*Released inventory* covers seats that another hold had before. An initial booking is never counted as
+reallocation: in the extended released-inventory smoke run under FairShot, 39 contender bookings were
+initial seats that the setup cohort had not taken.
 
-A policy is listed as better on a metric only if it did better in **every** paired run. With five runs per
-policy, no significance is claimed.
+For released seats the report puts the snipers' share of claims next to their share of the participants
+**competing at that moment** (session running, no hold so far). The two values can be compared within one
+policy. They are not compared between policies, because the policies release different seats to different people.
+
+**Statistics.** For every metric and policy: mean, median, sample standard deviation (n − 1), minimum, maximum, the
+value of every run, the denominator of every run, and in how many runs the value is defined. The same
+statistics are given for the paired differences, FairShot minus FCFS with the same seed. An undefined value
+stays undefined ("n/a", empty in the CSV) and is never replaced by zero. Five runs per policy do not support a claim
+of statistical significance, and none is made.
+
+**When a direction is reported.** "In favor of" a policy requires all of the following:
+
+1. Five complete pairs of measurements, every run valid (§11). Smoke and pilot runs never qualify.
+2. The metric answers the same question for both policies in that scenario. Human success outside the setup
+   cohort, the fastest-to-slowest ratio and the bot share of initial seats do not in the released-inventory scenario (§3,
+   difference 6). Metrics about released seats and the queue never do.
+3. For metrics that describe only the seats sold or the customers served: both policies sold the same share of
+   the seats, within 5 percentage points, in every pair.
+4. The same direction in every pair.
+
+The report prints the reason wherever no direction is given.
 
 ## 8. Commands
 
@@ -212,15 +231,29 @@ for condition in original extended; do
     caffeinate -i benchmarks/run-experiment.sh --scenario "$scenario" --condition "$condition" \
         --policy both --smoke --results-set my-smoke
   done
-  benchmarks/.venv/bin/python benchmarks/report/compare.py "benchmarks/results/my-smoke/$condition" --smoke
+  benchmarks/.venv/bin/python benchmarks/report/compare.py "benchmarks/results/my-smoke/$condition" --kind smoke
 done
 unset BENCH_SEAT_COUNT
 benchmarks/bench-env.sh reset --yes   # back to 500 seats
 ```
 
-For the full experiment (Task 09C, not started), leave out `BENCH_SEAT_COUNT` and `--smoke` and add
-`--runs 5`. `--smoke` without `BENCH_SEAT_COUNT=50` gives 200 participants 500 seats; that only exercises the
-harness, because nothing is scarce.
+`--smoke` without `BENCH_SEAT_COUNT=50` gives 200 participants 500 seats; that only exercises the harness,
+because nothing is scarce. Pilot and measurement commands are in §11.
+
+**Raw k6 output.** Every run keeps its original k6 output as `k6-raw.json.gz`. Its SHA-256 and size are in
+`k6-raw.sha256`, which is committed. The output itself is ignored by Git because a full run can exceed
+GitHub's 100 MB file limit. Keep it outside the repository:
+
+```bash
+benchmarks/archive-raw.sh pack <results-set>      # parts of at most 1,900 MiB in benchmarks/raw-archive/<results-set>/
+benchmarks/archive-raw.sh verify <results-set>    # unpacks and checks every file against the committed checksums
+benchmarks/archive-raw.sh restore <results-set>   # puts missing raw files back into the results set
+benchmarks/.venv/bin/python benchmarks/report/k6_reduce.py <run>/k6-raw.json.gz <output-dir>   # repeats the reduction
+```
+
+The script uploads nothing. The parts fit into a GitHub release (2 GiB per file); publishing them is the owner's
+decision. The raw output of the runs made before this change was deleted after reduction and cannot be recovered; only
+their reduced files exist.
 
 ## 9. Limitations
 
@@ -231,7 +264,8 @@ harness, because nothing is scarce.
   most do not wait 60 seconds by construction of the plan.
 - **The extended condition assumes patience.** Its 540 seconds come from FairShot's settings, so it
   shows FairShot with customers who stay long enough to be served.
-- **Released inventory is isolated only under FCFS** (§3, difference 6).
+- **Released inventory is isolated only under FCFS** (§3, difference 6). §12 proposes an experiment that isolates it
+  under both.
 - **The load generator shares the machine** with the system under test. Its CPU use and timer delays are
   recorded.
 - **Lock waits are sampled.** The sampler looks twice a second, so waits that begin and end between samples
@@ -275,3 +309,106 @@ What they establish about the harness:
 
 The extended runs were made at a later commit than the original ones; only report code and documentation
 changed in between. `run.json` names the commit of each run.
+
+**Review corrections.** The reports in that folder were written before review and are kept unchanged. Their "Where each
+policy did better" lists compared values that are not comparable and should not be used. Corrected reports on the same
+data are in [`20261218-comparison-smoke-corrected`](../benchmarks/results/20261218-comparison-smoke-corrected/).
+By today's rules the runs are invalid as evidence: no clock check after the load and no raw output. The discarded trial
+is kept in [`20261218-comparison-trial`](../benchmarks/results/20261218-comparison-trial/).
+
+## 11. Validity, pilots and acceptance criteria
+
+[`report/validate.py`](../benchmarks/report/validate.py) checks every run and writes `validity.json`. These limits were
+set before any full-size run and apply to both policies alike. A policy that sells few seats, answers slowly or returns
+errors is not invalid; those are results.
+
+| Check | Accepted when |
+|---|---|
+| `population` | 2,000 participants and 500 seats (pilots and measurements) |
+| `workload_completed` | k6 exits 0, every participant finishes, no iteration is dropped |
+| `generator_on_time` | p95 of late starts and p95 of each participant's worst timer delay are at most 100 ms |
+| `generator_cpu` | k6 uses at most half of the host's cores |
+| `clock_synchronized` | the database clock is within 100 ms of the host's, before and after the load |
+| `observation_covers_sessions` | the load outlasts every session, and database sampling covers 90% of it |
+| `service_within_patience` | extended condition: the last hold comes before the first participant may leave |
+| `attribution_consistent` | initial and released labels equal those recomputed from the seat history |
+| `payments_reconciled` | bookings, succeeded attempts and captures are equal, and no attempt is unresolved |
+| `draw_reproduced`, `draw_covers_every_entry` | FairShot: ranks recomputed from the seed equal the stored ranks, and every accepted join has a place |
+| `invariants` | `check-invariants.sh` exits 0 |
+| `raw_output_retained` | the checksum of the raw k6 output is recorded and matches |
+
+**The gate.** Measurements start only with `--after-pilot`: both policies need a valid pilot of the same scenario and
+condition, made with the same harness and application files on the same host. Measurements stop at the first invalid
+run. That run is kept, `STOPPED.txt` names it, and the results set accepts no more measurements. An interrupted run
+keeps its `INCOMPLETE` marker and also blocks. After a stop, find and record the cause, then start a new results set
+with a new pilot; never delete the stopped one. If `service_within_patience` fails, the premise of the extended
+condition is wrong. That is a finding for the owner to decide on, not a reason to raise the patience limit.
+
+**Pilot commands** (not run yet). One pair per scenario and condition, with its own seed (`<scenario>-pilot`):
+
+```bash
+benchmarks/bench-env.sh up
+benchmarks/bench-env.sh reset --yes   # 2,000 accounts, 500 seats
+for condition in original extended; do
+  for scenario in opening-drop released-inventory; do
+    caffeinate -i benchmarks/run-experiment.sh --scenario "$scenario" --condition "$condition" \
+        --policy both --pilot --results-set pilot-1 || break 2
+  done
+  benchmarks/.venv/bin/python benchmarks/report/compare.py "benchmarks/results/pilot-1/$condition" --kind pilot
+done
+benchmarks/archive-raw.sh pack pilot-1 && benchmarks/archive-raw.sh verify pilot-1
+benchmarks/bench-env.sh down
+```
+
+**A pilot is accepted when** all eight runs are valid, the comparison script accepts every pair (same plan, images,
+settings and host), and the archive verifies. Whether FairShot or FCFS looks better plays no part. Pilot runs never
+enter the measurements.
+
+**Measurement command** (Task 09C, needs approval), per scenario and condition:
+
+```bash
+caffeinate -i benchmarks/run-experiment.sh --scenario opening-drop --condition extended --policy both \
+    --runs 5 --after-pilot pilot-1 --results-set measurements-1
+```
+
+## 12. Proposal: a controlled released-inventory experiment
+
+**Status: proposed, not implemented, not run.** It would be a separate scenario with its own plans. The existing
+scenarios, plans and conditions stay as they are.
+
+**Question.** When the same seats are released at the same moments to the same waiting people, who gets them?
+
+**Equal starting point.** When the contenders arrive, the setup cohort holds or has booked all 500 seats under both
+policies.
+
+1. The setup cohort has exactly 500 participants, one per seat: 300 buyers whose payments succeed and 200 hoarders.
+   Under FairShot only they join during the opening window, so the draw ranks only them. Each is admitted and takes one
+   initial seat. Under FCFS they take the seats directly.
+2. Contenders start only after every seat is taken. Under FairShot they join after the draw, behind the whole setup
+   cohort, and find no available seat.
+3. Hoarders give their seats back through the normal release request (`DELETE /holds/{id}`) at times fixed in the plan,
+   after all contenders have arrived. This replaces hold expiry, which cannot give equal conditions: with 15-second holds,
+   the first seats would be released while most of the setup cohort still waits for admission, and would go to them.
+4. Both policies use the same longer hold time, Cinéva's default of 8 minutes, so that no hoarder's hold expires
+   during setup. This is a benchmark setting. The window, admission limit, lifetimes and allocator stay unchanged.
+
+Everything uses public endpoints and normal accounts. No seat is written directly and no protection is skipped.
+Protecting the showtime after the setup cohort has taken its seats is not possible: a showtime with holds is refused
+(`SHOWTIME_HAS_HOLDS`).
+
+**Valid only if** the setup cohort took all 500 initial seats, no contender got an initial seat, and every release
+happened after the last contender arrived and within 1 s of its planned time. Primary metric: the snipers' share of
+released seats claimed, against their share of the contenders waiting. Released-only metrics could then be compared
+between policies, which they cannot be today.
+
+**What it cannot show.** Contenders join after the window, and FairShot ranks late entries by arrival (D4). The
+experiment would compare a *race at the moment of release* with a *queue in arrival order*. It would not test the
+random draw for released seats. Two arms keep this visible:
+
+- **Equal arrival:** snipers and humans arrive at random times from the same distribution. Speed at the release is
+  then the only advantage a sniper has.
+- **Early snipers:** snipers arrive first. FairShot is expected to favor them here, and the report must say so.
+
+Testing randomized ranking with equal starting points is not possible without changing the policy. Contenders who join
+during the window share the draw with the setup cohort and can win initial seats. That limitation is documented, not
+worked around.

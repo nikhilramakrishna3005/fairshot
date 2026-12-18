@@ -130,6 +130,62 @@ def hold_ends(holds, seat_events):
     return result
 
 
+def released_claims(run, participants, ordinal_of):
+    """Who got each released seat, and who was competing for it at that moment.
+
+    A seat is released when a hold ends without a booking. The competitors are the participants whose
+    session was running, according to their own client, and who had not obtained a hold before. The
+    same definition applies to both policies, so a claim can be judged against the people who
+    could have made it instead of against the whole population. Returns None without journeys.
+    """
+    if not run["journeys"]:
+        return None
+    t0 = run["t0_ms"]
+    session = {int(j["ordinal"]): (t0 + float(j["started_ms"]), t0 + float(j["ended_ms"]) if j["ended_ms"] else float("inf"))
+               for j in run["journeys"] if j["started_ms"]}
+    first_hold = {}
+    owner = {}
+    for hold in run["holds"]:
+        ordinal = ordinal_of.get(hold["user_id"])
+        owner[hold["hold_id"]] = ordinal
+        first_hold[ordinal] = min(first_hold.get(ordinal, float("inf")), float(hold["created_ms"]))
+    created = {h["hold_id"]: float(h["created_ms"]) for h in run["holds"]}
+    claimed, seen = [], set()
+    for event in sorted(run["seat_events"], key=lambda e: int(e["id"])):
+        if event["new_status"] != "HELD" or not event["hold_id"]:
+            continue
+        if event["seat_id"] not in seen:
+            seen.add(event["seat_id"])
+            continue
+        winner, at = owner.get(event["hold_id"]), created.get(event["hold_id"])
+        if winner is None or at is None:
+            continue
+        pool = {o for o, (start, end) in session.items() if start <= at <= end and first_hold.get(o, float("inf")) >= at}
+        pool.add(winner)
+        claimed.append((participants[winner]["role"], Counter(participants[o]["role"] for o in pool)))
+    bots = sum(role == "sniper" for role, _ in claimed)
+    return {
+        "claims": len(claimed),
+        "claims_by_role": dict(Counter(role for role, _ in claimed)),
+        "bot_claims": bots,
+        "bot_share_of_claims": rate(bots, len(claimed)),
+        # Mean over claims of the snipers' share of the competitors: the bot share if every competitor
+        # had had the same chance.
+        "bot_share_of_competitors": sum(pool["sniper"] / sum(pool.values()) for _, pool in claimed) / len(claimed) if claimed else None,
+        "competitors_mean": sum(sum(pool.values()) for _, pool in claimed) / len(claimed) if claimed else None,
+    }
+
+
+def attribution_errors(run):
+    """Bookings whose initial or released label disagrees with the seat history, recomputed here
+    independently of the export query that assigned the label."""
+    first_owner = {}
+    for event in sorted(run["seat_events"], key=lambda e: int(e["id"])):
+        if event["new_status"] == "HELD" and event["hold_id"]:
+            first_owner.setdefault(event["seat_id"], event["hold_id"])
+    return sum((b["from_released"] == "t") != (first_owner.get(b["seat_id"]) != b["hold_id"]) for b in run["bookings"])
+
+
 def journey_group(outcome, booked):
     """The database decides who booked; the client's outcome explains everyone else."""
     if booked:
@@ -158,7 +214,7 @@ def peak_per_second(times_ms, window_ms=10_000):
     return best / (window_ms / 1000)
 
 
-def comparison_metrics(run, participants, participant, booked_ordinals):
+def comparison_metrics(run, participants, participant, booked_ordinals, ordinal_of):
     """Metrics added for the policy comparison (docs/comparison-experiment.md section 5)."""
     t0 = run["t0_ms"]
     seats = run["plan"]["seatCount"]
@@ -232,6 +288,10 @@ def comparison_metrics(run, participants, participant, booked_ordinals):
         "journeys_by_role": groups,
         # Client and database disagree about a booking (for example a response lost after commit).
         "journey_disagreements": disagreements if journeys else None,
+        "released_only": released_claims(run, participants, ordinal_of),
+        "attribution_errors": attribution_errors(run),
+        "human_class_participants": sum(1 for p in participants.values()
+                                        if p.get("workloadClass", "HUMAN" if p["role"] in ("human", "filler") else "") == "HUMAN"),
         "human_class_success_rate": human_class_rate(),
         "fastest_to_slowest_human_ratio": speed_ratio(human_rate),
         "fastest_to_slowest_human_class_ratio": speed_ratio(human_class_rate),
@@ -377,5 +437,5 @@ def compute(run):
         "unresolved_before_poll": run["run"]["unresolved_before_poll"],
         "unresolved_after_poll": run["run"]["unresolved_after_poll"],
         "invariant_exit_code": run["run"]["invariant_exit_code"],
-        **comparison_metrics(run, participants, participant, booked_ordinals),
+        **comparison_metrics(run, participants, participant, booked_ordinals, user_to_ordinal),
     }

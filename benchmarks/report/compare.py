@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """Compares FCFS and FairShot runs of one condition.
 
-Usage: compare.py benchmarks/results/<set>/<condition> [--smoke]
+Usage: compare.py benchmarks/results/<set>/<condition> [--kind run|pilot|smoke] [--output DIR]
 
-For every scenario that has both policies, writes into comparison-<scenario>/ (or
-comparison-<scenario>-smoke/): comparison.json (everything), comparison.csv (one row per policy, run and
-metric), comparison.md and charts. Runs are paired by seed: run i of both policies used the same plan.
+For every scenario that has both policies, writes into <output>/comparison-<scenario>[-<kind>]/:
+comparison.json (everything), comparison.csv (one row per policy, run and metric), comparison.md and
+charts. An existing directory is never overwritten. Runs are paired by seed: run i of both policies used
+the same plan.
 
-Runs that are not comparable (different plans, seed data, images, settings or host) are refused. Every
-run is included, failed ones too, and every metric is shown whichever policy it favors.
+Runs that are not comparable (different plans, seed data, images, settings or host) are refused.
+Invalid runs stay in every table, but a set that contains one supports no conclusion
+(validate.py), and neither do smoke or pilot runs. Every metric is shown, whichever policy it favors.
 """
 
 import argparse
 import csv
 import json
 import statistics
+from collections import namedtuple
 from pathlib import Path
 
 import matplotlib
@@ -23,6 +26,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 import metrics as m  # noqa: E402
+import validate as v  # noqa: E402
 
 POLICIES = ["fcfs", "fairshot"]
 NAMES = {"fcfs": "FCFS", "fairshot": "FairShot"}
@@ -31,10 +35,9 @@ COLORS = dict(zip(POLICIES, SERIES))
 INK, MUTED, GRID = "#191919", "#666666", "#e6e6e6"
 ROLE_ORDER = ["human", "filler", "sniper", "hoarder"]
 
-# Warnings, not exclusions. Chosen from the workload (the smallest delay bucket is 20 ms and bots poll
-# every 500 ms), before any comparison was run.
-MAX_LATE_START_P95_MS = 100
-MAX_CLOCK_OFFSET_MS = 100
+PLANNED_RUNS = 5
+# Below this difference in the share of seats sold, both policies sold practically the same inventory.
+SOLD_TOLERANCE = 0.05
 
 
 def get(path):
@@ -46,42 +49,106 @@ def get(path):
     return read
 
 
-# key, label, numerator / denominator or definition, unit, which direction is better (None: context only;
-# one: closest to 1; soonest: lower, and never reaching it is worst), value.
+def ratio_counts(result):
+    """Bookings / humans in the fastest and the slowest delay bucket, behind the ratio."""
+    buckets = sorted((int(k.split(":")[1]), b) for k, b in result["by_bucket"].items() if k.startswith("human:"))
+    if len(buckets) < 2:
+        return None
+    return f"{buckets[0][1]['booked']}/{buckets[0][1]['participants']} and {buckets[-1][1]['booked']}/{buckets[-1][1]['participants']}"
+
+
+def always(reason):
+    return dict.fromkeys(("opening-drop", "released-inventory"), reason)
+
+
+COHORTS = ("under FCFS the setup cohort takes the initial seats before contenders arrive; under FairShot everyone is in one draw")
+OTHER_POOL = "the policies release different numbers of seats to different competitors"
+# Not a benefit or a cost in itself.
+CONTEXT = always("context only")
+
+# better: up, down, one (closest to 1), soonest (lower; never reaching it is worst) or None.
+# denominator: what the value was computed from, per run. not_comparable: by scenario, why the two
+# policies' values do not answer the same question; no direction is then reported.
+# sold: the value describes only the seats sold or customers served, so a direction also requires that both
+# policies sold the same share of the seats.
+Metric = namedtuple("Metric", "group key label definition unit better read denominator not_comparable sold", defaults=({}, False))
+
+GROUPS = {
+    "end_to_end": ("End-to-end allocation", "Who ended up with a seat, from any source. This is the outcome of the whole policy: "
+                   "draw or race, admission, and reallocation together. It does not show how fair reallocation is."),
+    "initial": ("Initial inventory only", "Seats nobody had held before. In the released-inventory scenario these include seats the setup cohort "
+                "left over. They say nothing about reallocation."),
+    "released": ("Released inventory only", "Seats that another hold had before. Read the bot share of claims against the bots' share of the people "
+                 "competing at that moment, within one policy; the two policies release seats to different people."),
+    "service": ("Speed and service", "Times cover only participants who reached that step."),
+    "load": ("Throughput and serialization (C5)", "Sampled or counted over the whole run."),
+    "health": ("Payments and errors", "Counted over the whole run."),
+}
+
 METRICS = [
-    ("human_success", "Human success", "humans with a booking / all humans in the plan", "%", "up", get("genuine_success_rate")),
-    ("human_class_success", "Human success including the setup cohort", "humans and fillers with a booking / all humans and fillers", "%", "up", get("human_class_success_rate")),
-    ("sniper_success", "Sniper success", "snipers with a booking / all snipers in the plan; also low when few seats are sold at all", "%", None, get("by_role.sniper.success_rate")),
-    ("fast_slow_ratio", "Fastest-to-slowest human success ratio", "success at the shortest delay bucket / success at the longest (1 is equal; undefined if the slowest got nothing)", "ratio", "one", get("fastest_to_slowest_human_ratio")),
-    ("bot_share_initial", "Bot share of initial inventory", "seats snipers booked that nobody had held before / all seats booked that nobody had held before", "%", "down", get("bot_share_initial")),
-    ("bot_share_released", "Bot share of released inventory", "seats snipers booked that someone else had held before / all such seats booked", "%", "down", get("bot_share_released")),
-    ("bot_share_released_contenders", "Bot share of released inventory, contenders only", "as above, without seats booked by fillers; not like for like (design §3, difference 6)", "%", None, get("bot_share_released_contenders")),
-    ("bot_share_all", "Bot share of all booked seats", "seats snipers booked / all booked seats", "%", "down", get("bot_share_all_bookings")),
-    ("utilization", "Inventory utilization", "seats booked when the run ended / all seats", "%", "up", get("inventory_utilization")),
-    ("ever_held", "Seats ever held", "seats held at least once / all seats", "%", "up", get("seats_ever_held_share")),
-    ("hoarded", "Hoarded seat-minutes", "time seats spent in holds that ended without a booking; also low when few seats are held at all", "min", None, get("hoarded_seat_minutes")),
-    ("released_seats", "Released seats", "holds that ended without a booking", "count", None, get("released_seats")),
-    ("released_idle_p50", "Released seat idle time, median", "from the end of a hold to the next hold on that seat; seats never held again are excluded", "s", "down", get("released_seat_idle_s.p50")),
-    ("released_reclaimed", "Released seats held again", "count, out of released seats", "count", None, get("released_seats_claimed_again")),
-    ("leftover", "Contender bookings of seats the setup cohort left", "initial inventory booked by humans and snipers (released-inventory scenario); counted as initial, never as released", "count", None, get("leftover_initial_bookings_by_contenders")),
-    ("reservation_p50", "Time to reservation, median", "planned start to confirmed booking; participants with a booking only", "s", "down", get("seconds_to_reservation.p50")),
-    ("reservation_p95", "Time to reservation, p95", "as above", "s", "down", get("seconds_to_reservation.p95")),
-    ("admission_p50", "Time to admission, median", "joining to admission; admitted entries only", "s", None, get("seconds_to_admission.p50")),
-    ("turn_p50", "Time to first turn, median", "joining to an admission or offer, whichever came first; entries with a turn only", "s", None, get("seconds_to_turn.p50")),
-    ("turn_p95", "Time to first turn, p95", "as above", "s", None, get("seconds_to_turn.p95")),
-    ("turns", "Entries that got a turn", "count", "count", None, get("seconds_to_turn.count")),
-    ("forfeited", "Turns lost to expiry", "entries whose admission or offer expired unused", "count", "down", get("turns_forfeited")),
-    ("half_booked", "Time until half of the seats were booked", "from t0; n/a means it never happened, which counts as worse", "s", "soonest", get("seconds_to_half_of_seats_booked")),
-    ("last_booking", "Time of the last booking", "from t0", "s", None, get("seconds_to_last_booking")),
-    ("holds_peak", "Peak holds per second", "busiest 10 seconds", "/s", "up", get("holds_per_s_peak_10s")),
-    ("bookings_peak", "Peak bookings per second", "busiest 10 seconds", "/s", "up", get("bookings_per_s_peak_10s")),
-    ("requests_per_s", "Requests per second", "all requests / k6 run time", "/s", None, get("requests_per_s")),
-    ("lock_waiters", "Connections waiting for a lock, mean", "sampled every 0.5 s", "count", "down", get("db_lock_waiters.mean")),
-    ("lock_share", "Samples with a lock wait", "samples with at least one waiting connection / all samples", "%", "down", get("db_lock_waiters.share_of_samples_waiting")),
-    ("lock_longest", "Longest lock wait seen", "in the samples", "ms", "down", get("db_lock_waiters.longest_wait_ms")),
-    ("unresolved", "Unresolved payments after the final poll", "payment attempts still pending or unknown", "count", "down", get("unresolved_after_poll")),
-    ("no_response", "Requests without a response", "timeouts and connection errors", "count", "down", get("requests_without_response")),
-    ("server_errors", "Server errors", "responses with status 500 or above", "count", "down", get("server_errors")),
+    Metric("end_to_end", "human_success", "Human success", "humans with a booking / all humans in the plan", "%", "up",
+           get("genuine_success_rate"), get("by_role.human.participants"),
+           {"released-inventory": COHORTS + ", so humans outside the setup cohort start from unequal positions"}),
+    Metric("end_to_end", "human_class_success", "Human success including the setup cohort", "humans and fillers with a booking / all humans and fillers",
+           "%", "up", get("human_class_success_rate"), get("human_class_participants")),
+    Metric("end_to_end", "sniper_success", "Sniper success", "snipers with a booking / all snipers in the plan; also low when few seats are sold",
+           "%", None, get("by_role.sniper.success_rate"), get("by_role.sniper.participants"), CONTEXT),
+    Metric("end_to_end", "fast_slow_ratio", "Fastest-to-slowest human success ratio",
+           "success at the shortest delay / success at the longest; 1 is equal, undefined if the slowest got nothing", "ratio", "one",
+           get("fastest_to_slowest_human_ratio"), ratio_counts, {"released-inventory": COHORTS}, True),
+    Metric("end_to_end", "bot_share_all", "Bot share of all booked seats", "seats snipers booked / all booked seats", "%", "down",
+           get("bot_share_all_bookings"), get("booked_seats"), {}, True),
+    Metric("end_to_end", "utilization", "Inventory utilization", "seats booked when the run ended / all seats", "%", "up",
+           get("inventory_utilization"), get("seats")),
+    Metric("end_to_end", "ever_held", "Seats ever held", "seats held at least once / all seats", "%", "up", get("seats_ever_held_share"), get("seats")),
+    Metric("initial", "bot_share_initial", "Bot share of initial inventory", "initial seats snipers booked / all initial seats booked", "%", "down",
+           get("bot_share_initial"), get("bookings_initial"), {"released-inventory": COHORTS}, True),
+    Metric("initial", "leftover", "Contender bookings of seats the setup cohort left", "initial seats booked by humans and snipers; released-inventory scenario only",
+           "count", None, get("leftover_initial_bookings_by_contenders"), get("bookings_initial"), CONTEXT),
+    Metric("released", "released_seats", "Released seats", "holds that ended without a booking", "count", None, get("released_seats"), get("holds"), CONTEXT),
+    Metric("released", "released_reclaimed", "Released seats held again", "released seats that another hold took / released seats", "count", None,
+           get("released_seats_claimed_again"), get("released_seats"), CONTEXT),
+    Metric("released", "claims_bot", "Bot share of claims on released seats", "released seats taken by snipers / released seats taken", "%", None,
+           get("released_only.bot_share_of_claims"), get("released_only.claims"), always(OTHER_POOL)),
+    Metric("released", "claims_expected", "Bots' share of those competing for them",
+           "mean over claims of snipers / participants present without a hold so far; the bot share if all had the same chance", "%", None,
+           get("released_only.bot_share_of_competitors"), get("released_only.claims"), always(OTHER_POOL)),
+    Metric("released", "competitors", "Participants competing per released seat", "mean over claims", "count", None,
+           get("released_only.competitors_mean"), get("released_only.claims"), always(OTHER_POOL)),
+    Metric("released", "bot_share_released", "Bot share of bookings from released seats", "released seats snipers booked / all released seats booked", "%", None,
+           get("bot_share_released"), get("bookings_released"), always(OTHER_POOL)),
+    Metric("released", "released_idle_p50", "Released seat idle time, median", "end of a hold to the next hold on that seat; seats never held again are excluded", "s", None,
+           get("released_seat_idle_s.p50"), get("released_seat_idle_s.count"), always(OTHER_POOL)),
+    Metric("released", "hoarded", "Hoarded seat-minutes", "time seats spent in holds that ended without a booking; also low when few seats are held", "min", None,
+           get("hoarded_seat_minutes"), get("released_seats"), CONTEXT),
+    Metric("service", "reservation_p50", "Time to reservation, median", "planned start to confirmed booking; participants with a booking only", "s", "down",
+           get("seconds_to_reservation.p50"), get("seconds_to_reservation.count"), {}, True),
+    Metric("service", "reservation_p95", "Time to reservation, p95", "as above", "s", "down",
+           get("seconds_to_reservation.p95"), get("seconds_to_reservation.count"), {}, True),
+    Metric("service", "half_booked", "Time until half of the seats were booked", "from t0; undefined means it never happened, which counts as worse", "s", "soonest",
+           get("seconds_to_half_of_seats_booked"), get("booked_seats")),
+    Metric("service", "last_booking", "Time of the last booking", "from t0", "s", None, get("seconds_to_last_booking"), get("booked_seats"), CONTEXT),
+    Metric("service", "admission_p50", "Time to admission, median", "joining to admission; admitted entries only", "s", None,
+           get("seconds_to_admission.p50"), get("seconds_to_admission.count"), always("FCFS has no queue")),
+    Metric("service", "turn_p50", "Time to first turn, median", "joining to an admission or offer; entries with a turn only", "s", None,
+           get("seconds_to_turn.p50"), get("seconds_to_turn.count"), always("FCFS has no queue")),
+    Metric("service", "turn_p95", "Time to first turn, p95", "as above", "s", None,
+           get("seconds_to_turn.p95"), get("seconds_to_turn.count"), always("FCFS has no queue")),
+    Metric("service", "forfeited", "Turns lost to expiry", "entries whose admission or offer expired unused", "count", None,
+           get("turns_forfeited"), get("queue_entries"), always("FCFS has no queue")),
+    Metric("load", "holds_peak", "Peak holds per second", "busiest 10 seconds", "/s", "up", get("holds_per_s_peak_10s"), get("holds")),
+    Metric("load", "bookings_peak", "Peak bookings per second", "busiest 10 seconds", "/s", "up", get("bookings_per_s_peak_10s"), get("booked_seats")),
+    Metric("load", "requests_per_s", "Requests per second", "all requests / k6 run time", "/s", None, get("requests_per_s"), get("latency_ms.all.count"), CONTEXT),
+    Metric("load", "lock_waiters", "Connections waiting for a lock, mean", "sampled every 0.5 s; shorter waits can be missed", "count", "down",
+           get("db_lock_waiters.mean"), get("db_lock_waiters.samples")),
+    Metric("load", "lock_share", "Samples with a lock wait", "samples with a waiting connection / all samples", "%", "down",
+           get("db_lock_waiters.share_of_samples_waiting"), get("db_lock_waiters.samples")),
+    Metric("load", "lock_longest", "Longest lock wait seen", "in the samples", "ms", "down", get("db_lock_waiters.longest_wait_ms"), get("db_lock_waiters.samples")),
+    Metric("health", "unresolved", "Unresolved payments after the final poll", "attempts still pending or unknown", "count", "down",
+           get("unresolved_after_poll"), get("payment_attempts")),
+    Metric("health", "no_response", "Requests without a response", "timeouts and connection errors", "count", "down",
+           get("requests_without_response"), get("latency_ms.all.count")),
+    Metric("health", "server_errors", "Server errors", "responses with status 500 or above", "count", "down", get("server_errors"), get("latency_ms.all.count")),
 ]
 
 
@@ -96,10 +163,13 @@ def formatted(value, unit):
 
 
 def summary(values):
-    present = [v for v in values if v is not None]
+    """Statistics over the runs in which the metric is defined; undefined values stay in "values"."""
+    present = [value for value in values if value is not None]
     if not present:
-        return {"median": None, "min": None, "max": None, "values": values}
-    return {"median": statistics.median(present), "min": min(present), "max": max(present), "values": values}
+        return {"mean": None, "median": None, "sample_sd": None, "min": None, "max": None, "defined": 0, "runs": len(values), "values": values}
+    return {"mean": statistics.mean(present), "median": statistics.median(present),
+            "sample_sd": statistics.stdev(present) if len(present) > 1 else None,  # undefined for a single value
+            "min": min(present), "max": max(present), "defined": len(present), "runs": len(values), "values": values}
 
 
 def favors(better, fcfs, fairshot):
@@ -115,16 +185,39 @@ def favors(better, fcfs, fairshot):
     return "fairshot" if (fairshot > fcfs) == (better == "up") else "fcfs"
 
 
-def compare_metric(better, fcfs, fairshot):
-    pairs = list(zip(fcfs, fairshot, strict=True))
-    verdicts = [favors(better, a, b) for a, b in pairs]
-    known = [v for v in verdicts if v]
-    return {
-        "fcfs": summary(fcfs), "fairshot": summary(fairshot),
+def compare_metric(metric, scenario, results, conclusions):
+    values = {p: [metric.read(r) for r in results[p]] for p in POLICIES}
+    pairs = list(zip(values["fcfs"], values["fairshot"], strict=True))
+    compared = {
+        "group": metric.group, "label": metric.label, "definition": metric.definition, "unit": metric.unit, "better": metric.better,
+        **{p: summary(values[p]) | {"denominators": [metric.denominator(r) for r in results[p]]} for p in POLICIES},
         "paired_difference": summary([None if a is None or b is None else b - a for a, b in pairs]),
-        "favors_per_run": verdicts,
-        "favors": (known[0] if len(set(known)) == 1 and len(known) == len(pairs) else "mixed") if known else None,
     }
+    reason = metric.not_comparable.get(scenario)
+    sold = [abs(a["inventory_utilization"] - b["inventory_utilization"]) for a, b in zip(results["fcfs"], results["fairshot"], strict=True)]
+    if not reason and metric.sold and max(sold) >= SOLD_TOLERANCE:
+        reason = "the policies sold different shares of the seats, and this describes only seats sold"
+    if not reason and not conclusions["allowed"]:
+        reason = "no conclusions from this set"
+    if reason:
+        return compared | {"direction": None, "no_direction_because": reason}
+    verdicts = {favors(metric.better, a, b) for a, b in pairs}
+    return compared | {"direction": verdicts.pop() if len(verdicts) == 1 and None not in verdicts else "varies", "no_direction_because": None}
+
+
+def conclusions_allowed(pairs, incomplete):
+    """Directions are reported only for a full, valid set of measurements."""
+    reasons = []
+    purposes = {v.purpose_of(runs[p]["run"]) for _, runs in pairs for p in POLICIES}
+    if purposes != {"measurement"}:
+        reasons.append(f"these are {' and '.join(sorted(purposes))} runs, not measurements")
+    elif len(pairs) < PLANNED_RUNS:
+        reasons.append(f"{len(pairs)} of {PLANNED_RUNS} planned pairs are complete")
+    reasons += incomplete
+    for name, runs in pairs:
+        for p in POLICIES:
+            reasons += [f"{name} {NAMES[p]} is invalid ({failure})" for failure in v.failures(runs[p]["validity"])]
+    return {"allowed": not reasons, "reasons": reasons}
 
 
 def check_comparable(pairs):
@@ -138,7 +231,7 @@ def check_comparable(pairs):
             run = runs[policy]["run"]
             if run["policy"] != policy:
                 problems.append(f"{name}: the {policy} directory holds a {run['policy']} run")
-            for field in ("commit", "seed_config", "settings", "k6_version", "generator_version", "host", "condition", "smoke"):
+            for field in ("commit", "seed_config", "settings", "k6_version", "generator_version", "host", "condition", "smoke", "purpose", "harness_tree"):
                 if run.get(field) != reference.get(field):
                     problems.append(f"{name} {policy}: {field} differs: {run.get(field)!r} instead of {reference.get(field)!r}")
             for field, read in {
@@ -153,58 +246,55 @@ def check_comparable(pairs):
 
 
 def quality(policy, name, loaded, result):
-    """Correctness failures make a run failed; warnings limit how far it can be interpreted."""
-    failures, warnings = [], []
-    run, generator = loaded["run"], result["generator"]
-    if run["invariant_exit_code"]:
-        failures.append("invariant violation" if run["invariant_exit_code"] == 1 else "the invariant check could not run")
-    if policy == "fairshot" and (run["draw_exit_code"] or not loaded["draw"]):
-        failures.append("the draw does not match its seed")
-    if run["k6_exit_code"]:
-        failures.append(f"k6 exited with {run['k6_exit_code']}")
-    if generator["participants_finished"] != result["participants"]:
-        failures.append(f"only {generator['participants_finished']} of {result['participants']} participants finished")
-    if generator["dropped_iterations"]:
-        warnings.append(f"{generator['dropped_iterations']} dropped iterations")
-    late = generator["late_start_ms"]["p95"]
-    if late is not None and late > MAX_LATE_START_P95_MS:
-        warnings.append(f"load generator saturated: 5% of participants started more than {late:.0f} ms late")
-    clock = run["environment"]["database_clock"]
-    if abs(clock["offset_ms"]) > MAX_CLOCK_OFFSET_MS:
-        warnings.append(f"database clock differs from the load generator's by {clock['offset_ms']} ms")
+    """Validity failures block conclusions. Notes are results worth knowing while reading the tables."""
+    notes = []
     if result["requests_without_response"]:
-        warnings.append(f"{result['requests_without_response']} requests got no response")
+        notes.append(f"{result['requests_without_response']} requests got no response")
     if result["server_errors"]:
-        warnings.append(f"{result['server_errors']} server errors")
+        notes.append(f"{result['server_errors']} server errors")
     if result["journey_disagreements"]:
-        warnings.append(f"client and database disagree about {result['journey_disagreements']} participants")
+        notes.append(f"client and database disagree about {result['journey_disagreements']} participants")
     incomplete = sum(g["incomplete"] for g in result["journeys_by_role"].values())
     if incomplete:
-        warnings.append(f"{incomplete} participants without a final outcome")
-    return {"policy": policy, "run": name, "seed": run["seed"], "failures": failures, "warnings": warnings}
+        notes.append(f"{incomplete} participants without a final outcome")
+    return {"policy": policy, "run": name, "seed": loaded["run"]["seed"], "valid": loaded["validity"]["valid"],
+            "failures": v.failures(loaded["validity"]), "checks": loaded["validity"]["checks"], "notes": notes}
 
 
-def load_pairs(condition_dir, scenario, smoke):
+def load_pairs(condition_dir, scenario, kind):
+    """Complete pairs, and a line for every run that has no complete partner or is itself incomplete."""
     dirs = {p: condition_dir / f"{p}-{scenario}" for p in POLICIES}
-    names = {p: {d.name for d in dirs[p].glob("smoke" if smoke else "run-*")} for p in POLICIES}
-    if names["fcfs"] != names["fairshot"]:
-        raise SystemExit(f"{scenario}: the policies have different runs: {sorted(names['fcfs'])} and {sorted(names['fairshot'])}")
-    pairs = []
-    for name in sorted(names["fcfs"], key=lambda n: (len(n), n)):
+    names = {d.name for p in POLICIES for d in dirs[p].glob("run-*" if kind == "run" else kind)}
+    pairs, incomplete = [], []
+    for name in sorted(names, key=lambda n: (len(n), n)):
         runs = {}
         for policy in POLICIES:
             run_dir = dirs[policy] / name
-            loaded = m.load_run(run_dir)
-            loaded["plan_bytes"] = (run_dir / "plan.json").read_bytes()
-            runs[policy] = loaded
-        pairs.append((name, runs))
-    return pairs
+            if not run_dir.exists():
+                incomplete.append(f"{name} {NAMES[policy]} was not run")
+                continue
+            validity = v.validate(run_dir)
+            if not validity["complete"]:
+                incomplete.append(f"{name} {NAMES[policy]} is incomplete ({v.failures(validity)[0]})")
+                continue
+            runs[policy] = m.load_run(run_dir) | {"plan_bytes": (run_dir / "plan.json").read_bytes(), "validity": validity}
+        if len(runs) == len(POLICIES):
+            pairs.append((name, runs))
+        else:
+            incomplete += [f"{name} {NAMES[p]} has no partner and is left out of the tables" for p in runs]
+    return pairs, incomplete
 
 
-def build(pairs):
+def build(pairs, incomplete=()):
     check_comparable(pairs)
+    conclusions = conclusions_allowed(pairs, list(incomplete))
     results = {p: [m.compute(runs[p]) for _, runs in pairs] for p in POLICIES}
+    for result in (r for p in POLICIES for r in results[p]):
+        result["seats"] = pairs[0][1]["fcfs"]["plan"]["seatCount"]
+        result["holds"] = sum(result["holds_by_status"].values())
+        result["payment_attempts"] = sum(result["payments_by_status"].values())
     first = pairs[0][1]["fcfs"]
+    scenario = first["plan"]["scenario"]
     buckets = sorted({k for p in POLICIES for r in results[p] for k in r["by_bucket"]},
                      key=lambda k: (ROLE_ORDER.index(k.split(":")[0]), int(k.split(":")[1])))
     endpoints = [e for e in m.ENDPOINTS if any(r["latency_ms"][e]["count"] for p in POLICIES for r in results[p])]
@@ -218,16 +308,15 @@ def build(pairs):
         return {k: both(lambda r, k=k: r[field].get(k, 0)) for k in keys}
 
     return {
-        "scenario": first["plan"]["scenario"], "condition": first["run"]["condition"], "smoke": first["run"]["smoke"],
+        "scenario": scenario, "condition": first["run"]["condition"], "purpose": v.purpose_of(first["run"]),
+        "conclusions": conclusions,
         "description": first["plan"]["description"], "commit": first["run"]["commit"], "settings": first["run"]["settings"],
         "host": first["run"]["host"], "environment": first["run"]["environment"], "seed_config": first["run"]["seed_config"],
         "k6_version": first["run"]["k6_version"], "seats": first["plan"]["seatCount"],
         "runs": [name for name, _ in pairs], "seeds": [runs["fcfs"]["run"]["seed"] for _, runs in pairs],
         "draw": [r["draw"] for r in results["fairshot"]],
         "quality": [quality(p, name, runs[p], results[p][i]) for i, (name, runs) in enumerate(pairs) for p in POLICIES],
-        "metrics": {key: {"label": label, "definition": definition, "unit": unit, "better": better,
-                          **compare_metric(better, [read(r) for r in results["fcfs"]], [read(r) for r in results["fairshot"]])}
-                    for key, label, definition, unit, better, read in METRICS},
+        "metrics": {metric.key: compare_metric(metric, scenario, results, conclusions) for metric in METRICS},
         "success_by_bucket": {k: {"participants": results["fcfs"][0]["by_bucket"][k]["participants"],
                                   **both(lambda r, k=k: r["by_bucket"][k]["success_rate"])} for k in buckets},
         "journeys": {role: {"participants": results["fcfs"][0]["by_role"][role]["participants"],
@@ -244,15 +333,18 @@ def build(pairs):
 
 
 def write_csv(data, path):
-    """One row per policy, run and metric; empty when undefined."""
+    """One row per policy, run and metric. An undefined value is empty, never zero."""
     with open(path, "w", newline="") as handle:
         writer = csv.writer(handle)
-        writer.writerow(["condition", "scenario", "policy", "run", "seed", "metric", "unit", "value"])
+        writer.writerow(["condition", "scenario", "policy", "run", "seed", "metric", "unit", "value", "denominator", "valid_run"])
+        valid = {(q["policy"], q["run"]): q["valid"] for q in data["quality"]}
 
         def rows(name, unit, by_policy):
             for policy in POLICIES:
-                for run, seed, value in zip(data["runs"], data["seeds"], by_policy[policy]["values"], strict=True):
-                    writer.writerow([data["condition"], data["scenario"], policy, run, seed, name, unit, "" if value is None else value])
+                denominators = by_policy[policy].get("denominators") or [None] * len(data["runs"])
+                for run, seed, value, denominator in zip(data["runs"], data["seeds"], by_policy[policy]["values"], denominators, strict=True):
+                    writer.writerow([data["condition"], data["scenario"], policy, run, seed, name, unit, "" if value is None else value,
+                                     "" if denominator is None else denominator, valid[policy, run]])
 
         for key, metric in data["metrics"].items():
             rows(key, metric["unit"], metric)
@@ -278,59 +370,86 @@ def cell(values, unit):
     return text
 
 
-def caution(data):
-    """Bot shares and waiting times describe only the seats a policy sold."""
-    sold = data["metrics"]["utilization"]
-    if abs(sold["fcfs"]["median"] - sold["fairshot"]["median"]) < 0.05:
-        return []
-    return [f"> **Read with care:** FCFS sold {formatted(sold['fcfs']['median'], '%')} of the seats and FairShot "
-            f"{formatted(sold['fairshot']['median'], '%')}. Bot shares,", "> ratios and times describe only the seats a policy sold, so they can look good for a policy that sold few.", ""]
+BANNERS = {
+    "smoke": ["> **Smoke run. This checks the harness and is not a measurement.** One run with a reduced population;",
+              "> no conclusion about either policy can be drawn from it.", ""],
+    "pilot": ["> **Pilot run. This decides whether the experiment may start and is not a measurement.**", ""],
+}
+
+
+def conclusion_lines(data):
+    if not data["conclusions"]["allowed"]:
+        return ["## No conclusions", "", "This set does not support a comparison between the policies:", "",
+                *[f"- {reason}" for reason in data["conclusions"]["reasons"]], ""]
+    named = {d: [x["label"] for x in data["metrics"].values() if x["direction"] == d] for d in ("fcfs", "fairshot", "equal", "varies")}
+    return ["## Direction of the differences", "",
+            f"Metrics that differed in the same direction in all {len(data['runs'])} pairs. This describes these runs; it is not a test of statistical significance.",
+            "", f"- **In favor of FCFS:** {'; '.join(named['fcfs']) or 'none'}", f"- **In favor of FairShot:** {'; '.join(named['fairshot']) or 'none'}",
+            f"- **Equal in every pair:** {'; '.join(named['equal']) or 'none'}", f"- **Not the same in every pair:** {'; '.join(named['varies']) or 'none'}", ""]
+
+
+def points(value, unit):
+    """A difference; percentages differ by percentage points."""
+    if value is None:
+        return "n/a"
+    sign = "+" if value > 0 else ""
+    return f"{sign}{value * 100:.1f} pp" if unit == "%" else sign + formatted(value, unit)
+
+
+def metric_tables(data):
+    lines = []
+    for group, (title, explanation) in GROUPS.items():
+        metrics = [x for x in data["metrics"].values() if x["group"] == group]
+        lines += [f"## {title}", "", explanation, "",
+                  "| Metric | Policy | Mean | Median | Sample SD | Min | Max | Every run | Denominators | Runs defined |", "|---|---|---|---|---|---|---|---|---|---|"]
+        for x in metrics:
+            unit = x["unit"]
+            label = x["label"] + ("" if unit in ("%", "count", "ratio") else f" ({unit})")
+            for policy in POLICIES:
+                stats = x[policy]
+                lines.append(f"| {label} | {NAMES[policy]} | " + " | ".join(formatted(stats[k], unit) for k in ("mean", "median", "sample_sd", "min", "max"))
+                             + f" | {', '.join(formatted(value, unit) for value in stats['values'])} | "
+                             f"{', '.join('n/a' if d is None else str(d) for d in stats['denominators'])} | {stats['defined']} of {stats['runs']} |")
+            stats = x["paired_difference"]
+            sd = "n/a" if stats["sample_sd"] is None else points(stats["sample_sd"], unit).lstrip("+")
+            lines.append(f"| {label} | FairShot minus FCFS | {points(stats['mean'], unit)} | {points(stats['median'], unit)} | {sd} | "
+                         f"{points(stats['min'], unit)} | {points(stats['max'], unit)} | {', '.join(points(value, unit) for value in stats['values'])} | "
+                         f"pairs | {stats['defined']} of {stats['runs']} |")
+        lines += ["", *[f"- **{x['label']}:** {x['definition']}." for x in metrics], ""]
+        blocked = {}
+        for x in metrics:
+            if x["no_direction_because"] and x["no_direction_because"] != "no conclusions from this set":
+                blocked.setdefault(x["no_direction_because"], []).append(x["label"])
+        if blocked:
+            lines += ["No direction is reported for:", "", *[f"- {'; '.join(labels)}: {reason}." for reason, labels in blocked.items()], ""]
+    return lines
 
 
 def write_report(data, path):
     single = len(data["runs"]) == 1
     environment = data["environment"]
-    lines = [f"# FCFS and FairShot: {data['scenario']}, {data['condition']} condition", ""]
-    if data["smoke"]:
-        lines += ["> **Smoke run. This checks the harness and is not a measurement.** One run with a reduced population;",
-                  "> no conclusion about either policy can be drawn from it.", ""]
+    lines = [f"# FCFS and FairShot: {data['scenario']}, {data['condition']} condition", "", *BANNERS.get(data["purpose"], [])]
     lines += [
         "Generated by `benchmarks/report/compare.py`. Design, definitions and limitations:",
-        "`docs/comparison-experiment.md`. Every run is included and every metric is shown, whichever policy it favors.",
+        "`docs/comparison-experiment.md`. Every run is listed and every metric is shown, whichever policy it favors.",
         "", f"- **Scenario:** {data['description']}",
         f"- **Runs:** {len(data['runs'])} per policy, paired by seed: {', '.join(data['seeds'])}",
         f"- **Seats:** {data['seats']}. **Participants:** "
         + ", ".join(f"{g['participants']} {role}" for role, g in data["journeys"].items()),
         f"- **Commit:** `{data['commit']}`; k6 {data['k6_version']}; {environment['java']}; PostgreSQL {environment['postgres']['server_version']}",
         f"- **Settings:** {data['settings']}", f"- **Host:** {data['host']}", "",
-        "Values are medians over the runs" + ("." if single else ", with the minimum and maximum in brackets."), "",
-        "## Run quality", "", "| Run | Policy | Seed | Correctness | Warnings |", "|---|---|---|---|---|"]
+        *conclusion_lines(data), "## Validity of each run", "", "| Run | Policy | Seed | Valid | Failed checks | Notes |", "|---|---|---|---|---|---|"]
     for q in data["quality"]:
-        lines.append(f"| {q['run']} | {NAMES[q['policy']]} | {q['seed']} | "
-                     f"{'**FAILED:** ' + '; '.join(q['failures']) if q['failures'] else 'pass'} | {'; '.join(q['warnings']) or 'none'} |")
-
-    worse = [v["label"] for v in data["metrics"].values() if v["favors"] == "fcfs"]
-    better = [v["label"] for v in data["metrics"].values() if v["favors"] == "fairshot"]
-    mixed = [v["label"] for v in data["metrics"].values() if v["favors"] == "mixed"]
-    lines += ["", "## Where each policy did better", "",
-              "A metric is listed for a policy only if it did better in every run.", "",
-              f"- **FCFS better:** {'; '.join(worse) or 'none'}", f"- **FairShot better:** {'; '.join(better) or 'none'}",
-              f"- **Mixed across runs, or undefined in some:** {'; '.join(mixed) or 'none'}",
-              "", *caution(data), "## Metrics", "", "| Metric | FCFS | FairShot | Difference | Better | Definition |", "|---|---|---|---|---|---|"]
-    for v in data["metrics"].values():
-        difference = v["paired_difference"]
-        sign = "+" if (difference["median"] or 0) > 0 else ""
-        text = "n/a" if difference["median"] is None else sign + (
-            f"{difference['median'] * 100:.1f} pp" if v["unit"] == "%" else formatted(difference["median"], v["unit"]))
-        lines.append(f"| {v['label']}{'' if v['unit'] in ('%', 'count', 'ratio') else ' (' + v['unit'] + ')'} | {cell(v['fcfs'], v['unit'])} | "
-                     f"{cell(v['fairshot'], v['unit'])} | {text} | {NAMES.get(v['favors'], v['favors'] or '–')} | {v['definition']} |")
+        lines.append(f"| {q['run']} | {NAMES[q['policy']]} | {q['seed']} | {'yes' if q['valid'] else '**NO**'} | "
+                     f"{'; '.join(q['failures']) or 'none'} | {'; '.join(q['notes']) or 'none'} |")
+    lines += ["", *metric_tables(data), "The tables below show medians" + ("." if single else ", with the minimum and maximum in brackets.")]
 
     lines += ["", "## Success by role and client-side delay", "",
               "Bookings / participants in the bucket. Delays are added by the client; they are not network latency.", "",
               "| Role | Delay (ms) | Participants | FCFS | FairShot |", "|---|---|---|---|---|"]
-    for key, v in data["success_by_bucket"].items():
+    for key, stats in data["success_by_bucket"].items():
         role, delay = key.split(":")
-        lines.append(f"| {role} | {delay} | {v['participants']} | {cell(v['fcfs'], '%')} | {cell(v['fairshot'], '%')} |")
+        lines.append(f"| {role} | {delay} | {stats['participants']} | {cell(stats['fcfs'], '%')} | {cell(stats['fairshot'], '%')} |")
 
     lines += ["", "## How every journey ended", "", "Each participant is counted once, so a row adds up to the role's population.", "",
               "- **Gave up:** patience ended without a hold. **Lost turn:** the admission or offer expired before it was used.",
@@ -343,20 +462,20 @@ def write_report(data, path):
 
     lines += ["", "## Seats booked by role and source", "", "| Role | Source | FCFS | FairShot |", "|---|---|---|---|"]
     for role, sources in data["bookings_by_role"].items():
-        for source, v in sources.items():
-            lines.append(f"| {role} | {source} | {cell(v['fcfs'], 'count')} | {cell(v['fairshot'], 'count')} |")
+        for source, stats in sources.items():
+            lines.append(f"| {role} | {source} | {cell(stats['fcfs'], 'count')} | {cell(stats['fairshot'], 'count')} |")
 
     lines += ["", "## API latency (ms, measured by k6)", "",
               "| Operation | FCFS requests | FCFS p50 | FCFS p95 | FairShot requests | FairShot p50 | FairShot p95 |", "|---|---|---|---|---|---|---|"]
-    for endpoint, v in data["latency_ms"].items():
+    for endpoint, stats in data["latency_ms"].items():
         lines.append(f"| {endpoint} | " + " | ".join(
-            " | ".join([cell(v["count"][p], "count"), cell(v["p50"][p], "ms"), cell(v["p95"][p], "ms")]) for p in POLICIES) + " |")
+            " | ".join([cell(stats["count"][p], "count"), cell(stats["p50"][p], "ms"), cell(stats["p95"][p], "ms")]) for p in POLICIES) + " |")
 
     lines += ["", "## Conflicts, errors, payments and final seats", "", "| Group | Outcome | FCFS | FairShot |", "|---|---|---|---|"]
     for field, label in [("errors", "error response"), ("holds", "holds"), ("payments", "payment attempts"),
                          ("ledger", "provider ledger"), ("final_seats", "seats at the end")]:
-        for key, v in data[field].items():
-            lines.append(f"| {label} | {key} | {cell(v['fcfs'], 'count')} | {cell(v['fairshot'], 'count')} |")
+        for key, stats in data[field].items():
+            lines.append(f"| {label} | {key} | {cell(stats['fcfs'], 'count')} | {cell(stats['fairshot'], 'count')} |")
 
     lines += ["", "## Load generator", "",
               "| Run | Policy | Participants finished | Dropped iterations | CPU cores used | Start delay p95 (ms) | Worst timer delay (ms) | Run time (s) |",
@@ -401,15 +520,17 @@ def grouped(ax, labels, values, scale, label_format):
             if len(runs) > 1:
                 ax.scatter([x] * len(runs), runs, s=14, color=INK, alpha=0.55, zorder=3, linewidths=0)
             ax.annotate(label_format(top) if runs else "n/a", (x, max([top, *runs])), textcoords="offset points", xytext=(0, 4),
-                        ha="center", fontsize=8, color=INK)
+                        ha="center", fontsize=8, color=INK, zorder=4, bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
     ax.set_xticks(range(len(labels)), labels)
     ax.margins(y=0.15)
 
 
 def save(fig, data, path):
     note = f"{data['scenario']}, {data['condition']} condition, {len(data['runs'])} run(s) per policy"
-    if data["smoke"]:
-        note += ". SMOKE RUN: checks the harness, not a measurement"
+    if data["purpose"] != "measurement":
+        note += f". {data['purpose'].upper()} RUN: not a measurement"
+    elif not data["conclusions"]["allowed"]:
+        note += ". INVALID OR INCOMPLETE SET: supports no conclusion"
     fig.text(0.01, 0.005, note, fontsize=8, color=MUTED)
     fig.savefig(path, dpi=130, facecolor="white")
     plt.close(fig)
@@ -430,17 +551,20 @@ def draw_charts(data, out):
     fig.get_layout_engine().set(rect=(0, 0.04, 1, 0.96))
     save(fig, data, out / "success_by_delay.png")
 
-    fig, ax = plt.subplots(figsize=(7.5, 4.2), layout="constrained")
-    grouped(ax, ["Initial seats", "Released seats", "All booked seats"],
-            [data["metrics"][k] for k in ("bot_share_initial", "bot_share_released", "bot_share_all")], 100, percent)
+    fig, (ax, released) = plt.subplots(1, 2, figsize=(11, 4.4), layout="constrained", sharey=True)
+    grouped(ax, ["Initial seats", "All booked seats"], [data["metrics"][k] for k in ("bot_share_initial", "bot_share_all")], 100, percent)
     snipers, people = data["journeys"]["sniper"]["participants"], sum(g["participants"] for g in data["journeys"].values())
     ax.axhline(100 * snipers / people, color=INK, linewidth=1, linestyle="--",
                label=f"Snipers' share of participants: {100 * snipers / people:.0f}%")
-    ax.set_ylim(0, 108)
-    ax.set_ylabel("Booked by snipers (%)", color=MUTED)
-    style(ax, "Share of booked seats that went to sniper bots")
-    ax.legend(frameon=False, loc="upper right")
-    fig.get_layout_engine().set(rect=(0, 0.04, 1, 0.96))
+    ax.set_ylim(0, 118)
+    ax.set_yticks(range(0, 101, 20))
+    ax.set_ylabel("Snipers' share (%)", color=MUTED)
+    style(ax, "Booked seats")
+    ax.legend(frameon=False, loc="upper right", fontsize=8)
+    grouped(released, ["Released seats\nsnipers took", "Snipers' share of\nthose competing"],
+            [data["metrics"][k] for k in ("claims_bot", "claims_expected")], 100, percent)
+    style(released, "Released seats only: compare within a policy")
+    fig.get_layout_engine().set(rect=(0, 0.05, 1, 0.95))
     save(fig, data, out / "bot_share.png")
 
     fig, ax = plt.subplots(figsize=(8.5, 0.55 * 2 * len(data["journeys"]) + 1.8), layout="constrained")
@@ -467,18 +591,18 @@ def draw_charts(data, out):
     fig.get_layout_engine().set(rect=(0, 0.05, 1, 0.95))
     save(fig, data, out / "journeys.png")
 
-    panels = ["human_success", "utilization", "reservation_p50", "half_booked", "bookings_peak", "hoarded", "released_idle_p50", "lock_waiters"]
+    panels = ["human_class_success", "utilization", "reservation_p50", "half_booked", "bookings_peak", "hoarded", "released_idle_p50", "lock_waiters"]
     arrows = {"up": "higher is better", "down": "lower is better", "soonest": "lower is better; n/a: never",
-              None: "context; low if few seats are sold"}
+              None: "context, not better or worse"}
     fig, axes = plt.subplots(2, 4, figsize=(12, 5.6), layout="constrained")
     for ax, key in zip(axes.flat, panels, strict=True):
-        v = data["metrics"][key]
-        scale = 100 if v["unit"] == "%" else 1
-        unit = "" if v["unit"] == "count" else v["unit"]
-        grouped(ax, [""], [v], scale, lambda x, unit=unit: f"{x:.0f}%" if unit == "%" else f"{x:.1f} {unit}".strip())
+        metric = data["metrics"][key]
+        scale = 100 if metric["unit"] == "%" else 1
+        unit = "" if metric["unit"] == "count" else metric["unit"]
+        grouped(ax, [""], [metric], scale, lambda x, unit=unit: f"{x:.0f}%" if unit == "%" else f"{x:.1f} {unit}".strip())
         style(ax, "")
         ax.set_ylim(0, max(1, ax.get_ylim()[1]))
-        ax.set_title(f"{v['label']}\n({arrows[v['better']]})", loc="left", fontsize=8.5, color=INK, wrap=True)
+        ax.set_title(f"{metric['label']}\n({arrows[metric['better']]})", loc="left", fontsize=8.5, color=INK, wrap=True)
         if scale == 100:
             ax.set_ylim(0, 108)
     handles, names = axes.flat[0].get_legend_handles_labels()
@@ -515,26 +639,30 @@ def draw_charts(data, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("condition_dir", type=Path)
-    parser.add_argument("--smoke", action="store_true", help="compare the smoke runs; the output says it is not a measurement")
+    parser.add_argument("--kind", choices=["run", "pilot", "smoke"], default="run", help="run: the measurements")
+    parser.add_argument("--output", type=Path, help="where to write; default: the condition directory")
     args = parser.parse_args()
-    scenarios = [s for s in ("opening-drop", "released-inventory")
-                 if any((args.condition_dir / f"{p}-{s}").glob("smoke" if args.smoke else "run-*") for p in POLICIES)]
     written = 0
-    for scenario in scenarios:
-        pairs = load_pairs(args.condition_dir, scenario, args.smoke)
+    for scenario in ("opening-drop", "released-inventory"):
+        pairs, incomplete = load_pairs(args.condition_dir, scenario, args.kind)
+        for line in incomplete:
+            print(f"{scenario}: {line}")
         if not pairs:
             continue
-        data = build(pairs)
-        out = args.condition_dir / f"comparison-{scenario}{'-smoke' if args.smoke else ''}"
-        out.mkdir(exist_ok=True)
+        out = (args.output or args.condition_dir) / f"comparison-{scenario}{'' if args.kind == 'run' else '-' + args.kind}"
+        if out.exists():
+            raise SystemExit(f"{out} exists; reports are never overwritten, choose another --output")
+        data = build(pairs, incomplete)
+        out.mkdir(parents=True)
         (out / "comparison.json").write_text(json.dumps(data, indent=1, sort_keys=True) + "\n")
         write_csv(data, out / "comparison.csv")
         draw_charts(data, out)
         write_report(data, out / "comparison.md")
-        print(f"wrote {out / 'comparison.md'} from {len(pairs)} run(s) per policy")
+        print(f"wrote {out / 'comparison.md'} from {len(pairs)} run(s) per policy"
+              + ("" if data["conclusions"]["allowed"] else "; it supports no conclusions"))
         written += 1
     if not written:
-        raise SystemExit(f"no runs of both policies in {args.condition_dir}")
+        raise SystemExit(f"no complete pairs of both policies in {args.condition_dir}")
 
 
 if __name__ == "__main__":

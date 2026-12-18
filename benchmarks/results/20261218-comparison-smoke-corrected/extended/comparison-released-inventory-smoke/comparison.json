@@ -1,0 +1,4553 @@
+{
+ "booking_times_s": {
+  "fairshot": [
+   [
+    61.93138403320312,
+    62.34401489257812,
+    62.578826904296875,
+    63.22442993164063,
+    64.55606494140625,
+    65.36423095703125,
+    66.93360498046874,
+    67.38767407226563,
+    67.95461401367187,
+    68.9835859375,
+    69.20660693359375,
+    69.9243291015625,
+    70.03111401367188,
+    70.16648803710937,
+    71.00460888671876,
+    71.42602099609375,
+    71.64763891601562,
+    72.18232299804687,
+    72.31222607421876,
+    72.50631396484376,
+    73.4979599609375,
+    73.56524194335938,
+    73.87048291015626,
+    74.05885498046875,
+    74.73115209960937,
+    74.76510009765624,
+    74.79439306640624,
+    75.07901904296875,
+    75.46350390625,
+    76.94980688476562,
+    77.67792993164062,
+    77.68597802734375,
+    78.72943408203125,
+    78.84111889648437,
+    80.0866689453125,
+    80.5572890625,
+    80.75906494140625,
+    81.61402392578125,
+    82.40771899414062,
+    82.64907788085938,
+    83.54794311523438,
+    84.61986401367187,
+    84.7773291015625,
+    85.59402905273437,
+    88.3906630859375,
+    90.88548193359375,
+    92.4067041015625,
+    92.633083984375,
+    95.29773388671875,
+    115.7564619140625
+   ]
+  ],
+  "fcfs": [
+   [
+    1.358864013671875,
+    1.58181689453125,
+    1.621958984375,
+    1.66589794921875,
+    1.8564150390625,
+    1.906320068359375,
+    1.923826904296875,
+    1.99956591796875,
+    2.03239794921875,
+    2.1133310546875,
+    2.150287109375,
+    2.500756103515625,
+    2.514403076171875,
+    2.54720703125,
+    2.71610693359375,
+    2.726248046875,
+    2.86264599609375,
+    3.047843017578125,
+    3.110955078125,
+    3.15931494140625,
+    3.285819091796875,
+    3.36047607421875,
+    3.415083984375,
+    3.56523291015625,
+    3.936802001953125,
+    4.033197021484375,
+    4.0648369140625,
+    4.252166015625,
+    4.598547119140625,
+    4.972412109375,
+    5.051387939453125,
+    15.888947998046875,
+    15.889319091796875,
+    15.901160888671875,
+    15.91154296875,
+    15.91239794921875,
+    15.912777099609375,
+    15.93184912109375,
+    16.426169921875,
+    16.454638916015625,
+    16.4555830078125,
+    16.456756103515627,
+    16.460618896484377,
+    16.46660791015625,
+    16.983574951171875,
+    16.98652197265625,
+    17.510962890625,
+    17.511531005859375,
+    18.033427001953125,
+    19.068843994140625
+   ]
+  ]
+ },
+ "bookings_by_role": {
+  "filler": {
+   "initial": {
+    "fairshot": {
+     "defined": 1,
+     "max": 6,
+     "mean": 6,
+     "median": 6,
+     "min": 6,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      6
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 30,
+     "mean": 30,
+     "median": 30,
+     "min": 30,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      30
+     ]
+    }
+   },
+   "released": {
+    "fairshot": {
+     "defined": 1,
+     "max": 2,
+     "mean": 2,
+     "median": 2,
+     "min": 2,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      2
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   }
+  },
+  "hoarder": {
+   "initial": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "released": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   }
+  },
+  "human": {
+   "initial": {
+    "fairshot": {
+     "defined": 1,
+     "max": 36,
+     "mean": 36,
+     "median": 36,
+     "min": 36,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      36
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "released": {
+    "fairshot": {
+     "defined": 1,
+     "max": 2,
+     "mean": 2,
+     "median": 2,
+     "min": 2,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      2
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   }
+  },
+  "sniper": {
+   "initial": {
+    "fairshot": {
+     "defined": 1,
+     "max": 3,
+     "mean": 3,
+     "median": 3,
+     "min": 3,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      3
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 1,
+     "mean": 1,
+     "median": 1,
+     "min": 1,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      1
+     ]
+    }
+   },
+   "released": {
+    "fairshot": {
+     "defined": 1,
+     "max": 1,
+     "mean": 1,
+     "median": 1,
+     "min": 1,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      1
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 19,
+     "mean": 19,
+     "median": 19,
+     "min": 19,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      19
+     ]
+    }
+   }
+  }
+ },
+ "commit": "4dd24a7e5bd011c63a1d7d95349b3e0d01e43e13",
+ "conclusions": {
+  "allowed": false,
+  "reasons": [
+   "these are smoke runs, not measurements",
+   "smoke FCFS is invalid (clock_synchronized: offset before -1.28 ms, after None ms)",
+   "smoke FCFS is invalid (raw_output_retained: no checksum of the raw k6 output; it was not retained)",
+   "smoke FairShot is invalid (clock_synchronized: offset before -0.44 ms, after None ms)",
+   "smoke FairShot is invalid (raw_output_retained: no checksum of the raw k6 output; it was not retained)"
+  ]
+ },
+ "condition": "extended",
+ "description": "Contenders compete only for seats released when hoarder holds expire.",
+ "draw": [
+  {
+   "draw_seed": -624473044662940230,
+   "late_entries": 0,
+   "late_entries_in_arrival_order": true,
+   "opening_entries": 200,
+   "participants_in_rank_order_sha256": "af4a39d29a90daddc537fc426b9b46824f080e211daa13af73be46e6bedef92c",
+   "rank_by_arrival_position_sha256": "b0ea095dec62bb8257379961f057a419ebd7f28e89a7048a017d2b0470174688",
+   "ranks_match_seed": true,
+   "unranked_entries": 0
+  }
+ ],
+ "environment": {
+  "database_clock": {
+   "offset_ms": -1.28,
+   "uncertainty_ms": 0.13
+  },
+  "docker": {
+   "architecture": "aarch64",
+   "kernel": "6.10.14-linuxkit",
+   "os": "Docker Desktop",
+   "server_version": "28.5.1",
+   "vm_cpus": 8,
+   "vm_memory_bytes": 8218316800
+  },
+  "images": {
+   "backend": {
+    "created": "2026-12-18T18:10:34.542973375Z",
+    "id": "sha256:07c130aceb4fb684968e669e0584d3f49259ea03690e6cf1c9852694885ad3f4",
+    "name": "fairshot-bench-backend",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "fairshot-bench-backend@sha256:07c130aceb4fb684968e669e0584d3f49259ea03690e6cf1c9852694885ad3f4"
+    ]
+   },
+   "frontend": {
+    "created": "2026-12-18T17:23:11.851899666Z",
+    "id": "sha256:0eeb69698937ae0594cd8e1b566aa21ee46004eaad8a6c1276e5ba6a533aa1f5",
+    "name": "fairshot-bench-frontend",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "fairshot-bench-frontend@sha256:0eeb69698937ae0594cd8e1b566aa21ee46004eaad8a6c1276e5ba6a533aa1f5"
+    ]
+   },
+   "postgres": {
+    "created": "2026-12-16T02:25:10.144737275Z",
+    "id": "sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+    "name": "postgres:16-alpine",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    ]
+   }
+  },
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "other_running_containers": 0,
+  "postgres": {
+   "fsync": "on",
+   "max_connections": "100",
+   "server_version": "16.16",
+   "shared_buffers": "128MB",
+   "synchronous_commit": "on",
+   "work_mem": "4MB"
+  }
+ },
+ "errors": {
+  "hold 409 SEATS_UNAVAILABLE": {
+   "fairshot": {
+    "defined": 1,
+    "max": 9,
+    "mean": 9,
+    "median": 9,
+    "min": 9,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     9
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 105,
+    "mean": 105,
+    "median": 105,
+    "min": 105,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     105
+    ]
+   }
+  },
+  "pay 402 PAYMENT_DECLINED": {
+   "fairshot": {
+    "defined": 1,
+    "max": 1,
+    "mean": 1,
+    "median": 1,
+    "min": 1,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   }
+  }
+ },
+ "final_seats": {
+  "AVAILABLE": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   }
+  },
+  "BOOKED": {
+   "fairshot": {
+    "defined": 1,
+    "max": 50,
+    "mean": 50,
+    "median": 50,
+    "min": 50,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     50
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 50,
+    "mean": 50,
+    "median": 50,
+    "min": 50,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     50
+    ]
+   }
+  },
+  "never held": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   }
+  }
+ },
+ "generator": {
+  "fairshot": [
+   {
+    "cpu_cores_used": 0.06563975981596543,
+    "dropped_iterations": 0,
+    "elapsed_s": 613.363,
+    "iterations": 200,
+    "k6_exit_code": 0,
+    "late_start_ms": {
+     "count": 200,
+     "p50": 1.0,
+     "p95": 2.049999999999983,
+     "p99": 4.0
+    },
+    "participants_finished": 200,
+    "planned_s": 604.624,
+    "worst_timer_lag_ms": {
+     "count": 200,
+     "max": 55.0,
+     "p50": 4.0,
+     "p95": 43.04999999999998,
+     "p99": 53.01999999999998
+    }
+   }
+  ],
+  "fcfs": [
+   {
+    "cpu_cores_used": 0.05225130412399686,
+    "dropped_iterations": 0,
+    "elapsed_s": 613.822,
+    "iterations": 200,
+    "k6_exit_code": 0,
+    "late_start_ms": {
+     "count": 200,
+     "p50": 1.0,
+     "p95": 3.0,
+     "p99": 5.0
+    },
+    "participants_finished": 200,
+    "planned_s": 604.624,
+    "worst_timer_lag_ms": {
+     "count": 200,
+     "max": 38.0,
+     "p50": 3.0,
+     "p95": 17.0,
+     "p99": 29.039999999999964
+    }
+   }
+  ]
+ },
+ "holds": {
+  "ACTIVE": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 19,
+    "mean": 19,
+    "median": 19,
+    "min": 19,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     19
+    ]
+   }
+  },
+  "CONVERTED": {
+   "fairshot": {
+    "defined": 1,
+    "max": 50,
+    "mean": 50,
+    "median": 50,
+    "min": 50,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     50
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 50,
+    "mean": 50,
+    "median": 50,
+    "min": 50,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     50
+    ]
+   }
+  },
+  "EXPIRED": {
+   "fairshot": {
+    "defined": 1,
+    "max": 7,
+    "mean": 7,
+    "median": 7,
+    "min": 7,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     7
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   }
+  }
+ },
+ "host": "8 vCPU (Apple M3), 16 GiB, Darwin 25.5.0; Docker VM 8 vCPU, 7.7 GiB",
+ "journeys": {
+  "filler": {
+   "booked": {
+    "fairshot": {
+     "defined": 1,
+     "max": 8,
+     "mean": 8,
+     "median": 8,
+     "min": 8,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      8
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 30,
+     "mean": 30,
+     "median": 30,
+     "min": 30,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      30
+     ]
+    }
+   },
+   "gave_up": {
+    "fairshot": {
+     "defined": 1,
+     "max": 22,
+     "mean": 22,
+     "median": 22,
+     "min": 22,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      22
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "held_without_paying": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "incomplete": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "lost_turn": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "participants": 30,
+   "payment_failed": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "refused": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   }
+  },
+  "hoarder": {
+   "booked": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "gave_up": {
+    "fairshot": {
+     "defined": 1,
+     "max": 13,
+     "mean": 13,
+     "median": 13,
+     "min": 13,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      13
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 1,
+     "mean": 1,
+     "median": 1,
+     "min": 1,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      1
+     ]
+    }
+   },
+   "held_without_paying": {
+    "fairshot": {
+     "defined": 1,
+     "max": 7,
+     "mean": 7,
+     "median": 7,
+     "min": 7,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      7
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 19,
+     "mean": 19,
+     "median": 19,
+     "min": 19,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      19
+     ]
+    }
+   },
+   "incomplete": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "lost_turn": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "participants": 20,
+   "payment_failed": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "refused": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   }
+  },
+  "human": {
+   "booked": {
+    "fairshot": {
+     "defined": 1,
+     "max": 38,
+     "mean": 38,
+     "median": 38,
+     "min": 38,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      38
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "gave_up": {
+    "fairshot": {
+     "defined": 1,
+     "max": 92,
+     "mean": 92,
+     "median": 92,
+     "min": 92,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      92
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 130,
+     "mean": 130,
+     "median": 130,
+     "min": 130,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      130
+     ]
+    }
+   },
+   "held_without_paying": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "incomplete": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "lost_turn": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "participants": 130,
+   "payment_failed": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "refused": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   }
+  },
+  "sniper": {
+   "booked": {
+    "fairshot": {
+     "defined": 1,
+     "max": 4,
+     "mean": 4,
+     "median": 4,
+     "min": 4,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      4
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 20,
+     "mean": 20,
+     "median": 20,
+     "min": 20,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      20
+     ]
+    }
+   },
+   "gave_up": {
+    "fairshot": {
+     "defined": 1,
+     "max": 16,
+     "mean": 16,
+     "median": 16,
+     "min": 16,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      16
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "held_without_paying": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "incomplete": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "lost_turn": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "participants": 20,
+   "payment_failed": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "refused": {
+    "fairshot": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   }
+  }
+ },
+ "k6_version": "v1.4.2",
+ "latency_ms": {
+  "accept_offer": {
+   "count": {
+    "fairshot": {
+     "defined": 1,
+     "max": 7,
+     "mean": 7,
+     "median": 7,
+     "min": 7,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      7
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "p50": {
+    "fairshot": {
+     "defined": 1,
+     "max": 10.574,
+     "mean": 10.574,
+     "median": 10.574,
+     "min": 10.574,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      10.574
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p95": {
+    "fairshot": {
+     "defined": 1,
+     "max": 16.701499999999996,
+     "mean": 16.701499999999996,
+     "median": 16.701499999999996,
+     "min": 16.701499999999996,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      16.701499999999996
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p99": {
+    "fairshot": {
+     "defined": 1,
+     "max": 17.6195,
+     "mean": 17.6195,
+     "median": 17.6195,
+     "min": 17.6195,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      17.6195
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   }
+  },
+  "hold": {
+   "count": {
+    "fairshot": {
+     "defined": 1,
+     "max": 59,
+     "mean": 59,
+     "median": 59,
+     "min": 59,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      59
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 174,
+     "mean": 174,
+     "median": 174,
+     "min": 174,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      174
+     ]
+    }
+   },
+   "p50": {
+    "fairshot": {
+     "defined": 1,
+     "max": 6.32,
+     "mean": 6.32,
+     "median": 6.32,
+     "min": 6.32,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      6.32
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 9.512,
+     "mean": 9.512,
+     "median": 9.512,
+     "min": 9.512,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      9.512
+     ]
+    }
+   },
+   "p95": {
+    "fairshot": {
+     "defined": 1,
+     "max": 11.154999999999992,
+     "mean": 11.154999999999992,
+     "median": 11.154999999999992,
+     "min": 11.154999999999992,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      11.154999999999992
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 25.103049999999996,
+     "mean": 25.103049999999996,
+     "median": 25.103049999999996,
+     "min": 25.103049999999996,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      25.103049999999996
+     ]
+    }
+   },
+   "p99": {
+    "fairshot": {
+     "defined": 1,
+     "max": 14.789640000000004,
+     "mean": 14.789640000000004,
+     "median": 14.789640000000004,
+     "min": 14.789640000000004,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      14.789640000000004
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 28.261540000000018,
+     "mean": 28.261540000000018,
+     "median": 28.261540000000018,
+     "min": 28.261540000000018,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      28.261540000000018
+     ]
+    }
+   }
+  },
+  "join": {
+   "count": {
+    "fairshot": {
+     "defined": 1,
+     "max": 200,
+     "mean": 200,
+     "median": 200,
+     "min": 200,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      200
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "p50": {
+    "fairshot": {
+     "defined": 1,
+     "max": 7.0535,
+     "mean": 7.0535,
+     "median": 7.0535,
+     "min": 7.0535,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      7.0535
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p95": {
+    "fairshot": {
+     "defined": 1,
+     "max": 35.19455,
+     "mean": 35.19455,
+     "median": 35.19455,
+     "min": 35.19455,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      35.19455
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p99": {
+    "fairshot": {
+     "defined": 1,
+     "max": 44.35534999999998,
+     "mean": 44.35534999999998,
+     "median": 44.35534999999998,
+     "min": 44.35534999999998,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      44.35534999999998
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   }
+  },
+  "offer_status": {
+   "count": {
+    "fairshot": {
+     "defined": 1,
+     "max": 7,
+     "mean": 7,
+     "median": 7,
+     "min": 7,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      7
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "p50": {
+    "fairshot": {
+     "defined": 1,
+     "max": 6.111,
+     "mean": 6.111,
+     "median": 6.111,
+     "min": 6.111,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      6.111
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p95": {
+    "fairshot": {
+     "defined": 1,
+     "max": 9.766999999999998,
+     "mean": 9.766999999999998,
+     "median": 9.766999999999998,
+     "min": 9.766999999999998,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      9.766999999999998
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p99": {
+    "fairshot": {
+     "defined": 1,
+     "max": 10.5278,
+     "mean": 10.5278,
+     "median": 10.5278,
+     "min": 10.5278,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      10.5278
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   }
+  },
+  "pay": {
+   "count": {
+    "fairshot": {
+     "defined": 1,
+     "max": 51,
+     "mean": 51,
+     "median": 51,
+     "min": 51,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      51
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 50,
+     "mean": 50,
+     "median": 50,
+     "min": 50,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      50
+     ]
+    }
+   },
+   "p50": {
+    "fairshot": {
+     "defined": 1,
+     "max": 12.105,
+     "mean": 12.105,
+     "median": 12.105,
+     "min": 12.105,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      12.105
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 14.3295,
+     "mean": 14.3295,
+     "median": 14.3295,
+     "min": 14.3295,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      14.3295
+     ]
+    }
+   },
+   "p95": {
+    "fairshot": {
+     "defined": 1,
+     "max": 21.5095,
+     "mean": 21.5095,
+     "median": 21.5095,
+     "min": 21.5095,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      21.5095
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 26.715499999999995,
+     "mean": 26.715499999999995,
+     "median": 26.715499999999995,
+     "min": 26.715499999999995,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      26.715499999999995
+     ]
+    }
+   },
+   "p99": {
+    "fairshot": {
+     "defined": 1,
+     "max": 24.7435,
+     "mean": 24.7435,
+     "median": 24.7435,
+     "min": 24.7435,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      24.7435
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 29.407549999999997,
+     "mean": 29.407549999999997,
+     "median": 29.407549999999997,
+     "min": 29.407549999999997,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      29.407549999999997
+     ]
+    }
+   }
+  },
+  "payment_status": {
+   "count": {
+    "fairshot": {
+     "defined": 1,
+     "max": 3,
+     "mean": 3,
+     "median": 3,
+     "min": 3,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      3
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "p50": {
+    "fairshot": {
+     "defined": 1,
+     "max": 9.319,
+     "mean": 9.319,
+     "median": 9.319,
+     "min": 9.319,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      9.319
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p95": {
+    "fairshot": {
+     "defined": 1,
+     "max": 13.6579,
+     "mean": 13.6579,
+     "median": 13.6579,
+     "min": 13.6579,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      13.6579
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p99": {
+    "fairshot": {
+     "defined": 1,
+     "max": 14.04358,
+     "mean": 14.04358,
+     "median": 14.04358,
+     "min": 14.04358,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      14.04358
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   }
+  },
+  "queue_status": {
+   "count": {
+    "fairshot": {
+     "defined": 1,
+     "max": 51202,
+     "mean": 51202,
+     "median": 51202,
+     "min": 51202,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      51202
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 0,
+     "mean": 0,
+     "median": 0,
+     "min": 0,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      0
+     ]
+    }
+   },
+   "p50": {
+    "fairshot": {
+     "defined": 1,
+     "max": 5.345,
+     "mean": 5.345,
+     "median": 5.345,
+     "min": 5.345,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      5.345
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p95": {
+    "fairshot": {
+     "defined": 1,
+     "max": 13.626899999999996,
+     "mean": 13.626899999999996,
+     "median": 13.626899999999996,
+     "min": 13.626899999999996,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      13.626899999999996
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   },
+   "p99": {
+    "fairshot": {
+     "defined": 1,
+     "max": 20.599929999999986,
+     "mean": 20.599929999999986,
+     "median": 20.599929999999986,
+     "min": 20.599929999999986,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      20.599929999999986
+     ]
+    },
+    "fcfs": {
+     "defined": 0,
+     "max": null,
+     "mean": null,
+     "median": null,
+     "min": null,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      null
+     ]
+    }
+   }
+  },
+  "seat_map": {
+   "count": {
+    "fairshot": {
+     "defined": 1,
+     "max": 59,
+     "mean": 59,
+     "median": 59,
+     "min": 59,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      59
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 16936,
+     "mean": 16936,
+     "median": 16936,
+     "min": 16936,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      16936
+     ]
+    }
+   },
+   "p50": {
+    "fairshot": {
+     "defined": 1,
+     "max": 2.3,
+     "mean": 2.3,
+     "median": 2.3,
+     "min": 2.3,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      2.3
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 6.91,
+     "mean": 6.91,
+     "median": 6.91,
+     "min": 6.91,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      6.91
+     ]
+    }
+   },
+   "p95": {
+    "fairshot": {
+     "defined": 1,
+     "max": 4.887,
+     "mean": 4.887,
+     "median": 4.887,
+     "min": 4.887,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      4.887
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 13.08,
+     "mean": 13.08,
+     "median": 13.08,
+     "min": 13.08,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      13.08
+     ]
+    }
+   },
+   "p99": {
+    "fairshot": {
+     "defined": 1,
+     "max": 6.164640000000001,
+     "mean": 6.164640000000001,
+     "median": 6.164640000000001,
+     "min": 6.164640000000001,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      6.164640000000001
+     ]
+    },
+    "fcfs": {
+     "defined": 1,
+     "max": 20.402600000000035,
+     "mean": 20.402600000000035,
+     "median": 20.402600000000035,
+     "min": 20.402600000000035,
+     "runs": 1,
+     "sample_sd": null,
+     "values": [
+      20.402600000000035
+     ]
+    }
+   }
+  }
+ },
+ "ledger": {
+  "CAPTURED": {
+   "fairshot": {
+    "defined": 1,
+    "max": 50,
+    "mean": 50,
+    "median": 50,
+    "min": 50,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     50
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 50,
+    "mean": 50,
+    "median": 50,
+    "min": 50,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     50
+    ]
+   }
+  },
+  "DECLINED": {
+   "fairshot": {
+    "defined": 1,
+    "max": 1,
+    "mean": 1,
+    "median": 1,
+    "min": 1,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   }
+  }
+ },
+ "metrics": {
+  "admission_p50": {
+   "better": null,
+   "definition": "joining to admission; admitted entries only",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 53.452869018554686,
+    "mean": 53.452869018554686,
+    "median": 53.452869018554686,
+    "min": 53.452869018554686,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     53.452869018554686
+    ]
+   },
+   "fcfs": {
+    "defined": 0,
+    "denominators": [
+     0
+    ],
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     null
+    ]
+   },
+   "group": "service",
+   "label": "Time to admission, median",
+   "no_direction_because": "FCFS has no queue",
+   "paired_difference": {
+    "defined": 0,
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     null
+    ]
+   },
+   "unit": "s"
+  },
+  "bookings_peak": {
+   "better": "up",
+   "definition": "busiest 10 seconds",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 2.5,
+    "mean": 2.5,
+    "median": 2.5,
+    "min": 2.5,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     2.5
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 3.1,
+    "mean": 3.1,
+    "median": 3.1,
+    "min": 3.1,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     3.1
+    ]
+   },
+   "group": "load",
+   "label": "Peak bookings per second",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": -0.6000000000000001,
+    "mean": -0.6000000000000001,
+    "median": -0.6000000000000001,
+    "min": -0.6000000000000001,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -0.6000000000000001
+    ]
+   },
+   "unit": "/s"
+  },
+  "bot_share_all": {
+   "better": "down",
+   "definition": "seats snipers booked / all booked seats",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 0.08,
+    "mean": 0.08,
+    "median": 0.08,
+    "min": 0.08,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.08
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 0.4,
+    "mean": 0.4,
+    "median": 0.4,
+    "min": 0.4,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.4
+    ]
+   },
+   "group": "end_to_end",
+   "label": "Bot share of all booked seats",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": -0.32,
+    "mean": -0.32,
+    "median": -0.32,
+    "min": -0.32,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -0.32
+    ]
+   },
+   "unit": "%"
+  },
+  "bot_share_initial": {
+   "better": "down",
+   "definition": "initial seats snipers booked / all initial seats booked",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     45
+    ],
+    "max": 0.06666666666666667,
+    "mean": 0.06666666666666667,
+    "median": 0.06666666666666667,
+    "min": 0.06666666666666667,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.06666666666666667
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     31
+    ],
+    "max": 0.03225806451612903,
+    "mean": 0.03225806451612903,
+    "median": 0.03225806451612903,
+    "min": 0.03225806451612903,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.03225806451612903
+    ]
+   },
+   "group": "initial",
+   "label": "Bot share of initial inventory",
+   "no_direction_because": "under FCFS the setup cohort takes the initial seats before contenders arrive; under FairShot everyone is in one draw",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0.034408602150537634,
+    "mean": 0.034408602150537634,
+    "median": 0.034408602150537634,
+    "min": 0.034408602150537634,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.034408602150537634
+    ]
+   },
+   "unit": "%"
+  },
+  "bot_share_released": {
+   "better": null,
+   "definition": "released seats snipers booked / all released seats booked",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     5
+    ],
+    "max": 0.2,
+    "mean": 0.2,
+    "median": 0.2,
+    "min": 0.2,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     19
+    ],
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "group": "released",
+   "label": "Bot share of bookings from released seats",
+   "no_direction_because": "the policies release different numbers of seats to different competitors",
+   "paired_difference": {
+    "defined": 1,
+    "max": -0.8,
+    "mean": -0.8,
+    "median": -0.8,
+    "min": -0.8,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -0.8
+    ]
+   },
+   "unit": "%"
+  },
+  "claims_bot": {
+   "better": null,
+   "definition": "released seats taken by snipers / released seats taken",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     7
+    ],
+    "max": 0.14285714285714285,
+    "mean": 0.14285714285714285,
+    "median": 0.14285714285714285,
+    "min": 0.14285714285714285,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.14285714285714285
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     19
+    ],
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "group": "released",
+   "label": "Bot share of claims on released seats",
+   "no_direction_because": "the policies release different numbers of seats to different competitors",
+   "paired_difference": {
+    "defined": 1,
+    "max": -0.8571428571428572,
+    "mean": -0.8571428571428572,
+    "median": -0.8571428571428572,
+    "min": -0.8571428571428572,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -0.8571428571428572
+    ]
+   },
+   "unit": "%"
+  },
+  "claims_expected": {
+   "better": null,
+   "definition": "mean over claims of snipers / participants present without a hold so far; the bot share if all had the same chance",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     7
+    ],
+    "max": 0.1104531519875391,
+    "mean": 0.1104531519875391,
+    "median": 0.1104531519875391,
+    "min": 0.1104531519875391,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.1104531519875391
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     19
+    ],
+    "max": 0.15402569537059085,
+    "mean": 0.15402569537059085,
+    "median": 0.15402569537059085,
+    "min": 0.15402569537059085,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.15402569537059085
+    ]
+   },
+   "group": "released",
+   "label": "Bots' share of those competing for them",
+   "no_direction_because": "the policies release different numbers of seats to different competitors",
+   "paired_difference": {
+    "defined": 1,
+    "max": -0.04357254338305175,
+    "mean": -0.04357254338305175,
+    "median": -0.04357254338305175,
+    "min": -0.04357254338305175,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -0.04357254338305175
+    ]
+   },
+   "unit": "%"
+  },
+  "competitors": {
+   "better": null,
+   "definition": "mean over claims",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     7
+    ],
+    "max": 147.42857142857142,
+    "mean": 147.42857142857142,
+    "median": 147.42857142857142,
+    "min": 147.42857142857142,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     147.42857142857142
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     19
+    ],
+    "max": 64.3157894736842,
+    "mean": 64.3157894736842,
+    "median": 64.3157894736842,
+    "min": 64.3157894736842,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     64.3157894736842
+    ]
+   },
+   "group": "released",
+   "label": "Participants competing per released seat",
+   "no_direction_because": "the policies release different numbers of seats to different competitors",
+   "paired_difference": {
+    "defined": 1,
+    "max": 83.11278195488721,
+    "mean": 83.11278195488721,
+    "median": 83.11278195488721,
+    "min": 83.11278195488721,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     83.11278195488721
+    ]
+   },
+   "unit": "count"
+  },
+  "ever_held": {
+   "better": "up",
+   "definition": "seats held at least once / all seats",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "group": "end_to_end",
+   "label": "Seats ever held",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "unit": "%"
+  },
+  "fast_slow_ratio": {
+   "better": "one",
+   "definition": "success at the shortest delay / success at the longest; 1 is equal, undefined if the slowest got nothing",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     "12/44 and 16/44"
+    ],
+    "max": 0.7499999999999999,
+    "mean": 0.7499999999999999,
+    "median": 0.7499999999999999,
+    "min": 0.7499999999999999,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.7499999999999999
+    ]
+   },
+   "fcfs": {
+    "defined": 0,
+    "denominators": [
+     "0/44 and 0/44"
+    ],
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     null
+    ]
+   },
+   "group": "end_to_end",
+   "label": "Fastest-to-slowest human success ratio",
+   "no_direction_because": "under FCFS the setup cohort takes the initial seats before contenders arrive; under FairShot everyone is in one draw",
+   "paired_difference": {
+    "defined": 0,
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     null
+    ]
+   },
+   "unit": "ratio"
+  },
+  "forfeited": {
+   "better": null,
+   "definition": "entries whose admission or offer expired unused",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     200
+    ],
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     0
+    ],
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "group": "service",
+   "label": "Turns lost to expiry",
+   "no_direction_because": "FCFS has no queue",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "unit": "count"
+  },
+  "half_booked": {
+   "better": "soonest",
+   "definition": "from t0; undefined means it never happened, which counts as worse",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 74.73115209960937,
+    "mean": 74.73115209960937,
+    "median": 74.73115209960937,
+    "min": 74.73115209960937,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     74.73115209960937
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 3.936802001953125,
+    "mean": 3.936802001953125,
+    "median": 3.936802001953125,
+    "min": 3.936802001953125,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     3.936802001953125
+    ]
+   },
+   "group": "service",
+   "label": "Time until half of the seats were booked",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 70.79435009765625,
+    "mean": 70.79435009765625,
+    "median": 70.79435009765625,
+    "min": 70.79435009765625,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     70.79435009765625
+    ]
+   },
+   "unit": "s"
+  },
+  "hoarded": {
+   "better": null,
+   "definition": "time seats spent in holds that ended without a booking; also low when few seats are held",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     7
+    ],
+    "max": 1.75,
+    "mean": 1.75,
+    "median": 1.75,
+    "min": 1.75,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.75
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     19
+    ],
+    "max": 4.75,
+    "mean": 4.75,
+    "median": 4.75,
+    "min": 4.75,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     4.75
+    ]
+   },
+   "group": "released",
+   "label": "Hoarded seat-minutes",
+   "no_direction_because": "context only",
+   "paired_difference": {
+    "defined": 1,
+    "max": -3.0,
+    "mean": -3.0,
+    "median": -3.0,
+    "min": -3.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -3.0
+    ]
+   },
+   "unit": "min"
+  },
+  "holds_peak": {
+   "better": "up",
+   "definition": "busiest 10 seconds",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     57
+    ],
+    "max": 3.1,
+    "mean": 3.1,
+    "median": 3.1,
+    "min": 3.1,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     3.1
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     69
+    ],
+    "max": 5.0,
+    "mean": 5.0,
+    "median": 5.0,
+    "min": 5.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     5.0
+    ]
+   },
+   "group": "load",
+   "label": "Peak holds per second",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": -1.9,
+    "mean": -1.9,
+    "median": -1.9,
+    "min": -1.9,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -1.9
+    ]
+   },
+   "unit": "/s"
+  },
+  "human_class_success": {
+   "better": "up",
+   "definition": "humans and fillers with a booking / all humans and fillers",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     160
+    ],
+    "max": 0.2875,
+    "mean": 0.2875,
+    "median": 0.2875,
+    "min": 0.2875,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2875
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     160
+    ],
+    "max": 0.1875,
+    "mean": 0.1875,
+    "median": 0.1875,
+    "min": 0.1875,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.1875
+    ]
+   },
+   "group": "end_to_end",
+   "label": "Human success including the setup cohort",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0.09999999999999998,
+    "mean": 0.09999999999999998,
+    "median": 0.09999999999999998,
+    "min": 0.09999999999999998,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.09999999999999998
+    ]
+   },
+   "unit": "%"
+  },
+  "human_success": {
+   "better": "up",
+   "definition": "humans with a booking / all humans in the plan",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     130
+    ],
+    "max": 0.2923076923076923,
+    "mean": 0.2923076923076923,
+    "median": 0.2923076923076923,
+    "min": 0.2923076923076923,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2923076923076923
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     130
+    ],
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "group": "end_to_end",
+   "label": "Human success",
+   "no_direction_because": "under FCFS the setup cohort takes the initial seats before contenders arrive; under FairShot everyone is in one draw, so humans outside the setup cohort start from unequal positions",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0.2923076923076923,
+    "mean": 0.2923076923076923,
+    "median": 0.2923076923076923,
+    "min": 0.2923076923076923,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2923076923076923
+    ]
+   },
+   "unit": "%"
+  },
+  "last_booking": {
+   "better": null,
+   "definition": "from t0",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 115.7564619140625,
+    "mean": 115.7564619140625,
+    "median": 115.7564619140625,
+    "min": 115.7564619140625,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     115.7564619140625
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 19.068843994140625,
+    "mean": 19.068843994140625,
+    "median": 19.068843994140625,
+    "min": 19.068843994140625,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     19.068843994140625
+    ]
+   },
+   "group": "service",
+   "label": "Time of the last booking",
+   "no_direction_because": "context only",
+   "paired_difference": {
+    "defined": 1,
+    "max": 96.68761791992188,
+    "mean": 96.68761791992188,
+    "median": 96.68761791992188,
+    "min": 96.68761791992188,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     96.68761791992188
+    ]
+   },
+   "unit": "s"
+  },
+  "leftover": {
+   "better": null,
+   "definition": "initial seats booked by humans and snipers; released-inventory scenario only",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     45
+    ],
+    "max": 39,
+    "mean": 39,
+    "median": 39,
+    "min": 39,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     39
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     31
+    ],
+    "max": 1,
+    "mean": 1,
+    "median": 1,
+    "min": 1,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1
+    ]
+   },
+   "group": "initial",
+   "label": "Contender bookings of seats the setup cohort left",
+   "no_direction_because": "context only",
+   "paired_difference": {
+    "defined": 1,
+    "max": 38,
+    "mean": 38,
+    "median": 38,
+    "min": 38,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     38
+    ]
+   },
+   "unit": "count"
+  },
+  "lock_longest": {
+   "better": "down",
+   "definition": "in the samples",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     1227
+    ],
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     1228
+    ],
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "group": "load",
+   "label": "Longest lock wait seen",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "unit": "ms"
+  },
+  "lock_share": {
+   "better": "down",
+   "definition": "samples with a waiting connection / all samples",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     1227
+    ],
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     1228
+    ],
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "group": "load",
+   "label": "Samples with a lock wait",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "unit": "%"
+  },
+  "lock_waiters": {
+   "better": "down",
+   "definition": "sampled every 0.5 s; shorter waits can be missed",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     1227
+    ],
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     1228
+    ],
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "group": "load",
+   "label": "Connections waiting for a lock, mean",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "unit": "count"
+  },
+  "no_response": {
+   "better": "down",
+   "definition": "timeouts and connection errors",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     51591
+    ],
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     17160
+    ],
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "group": "health",
+   "label": "Requests without a response",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "unit": "count"
+  },
+  "released_idle_p50": {
+   "better": null,
+   "definition": "end of a hold to the next hold on that seat; seats never held again are excluded",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     7
+    ],
+    "max": 2.057065185546875,
+    "mean": 2.057065185546875,
+    "median": 2.057065185546875,
+    "min": 2.057065185546875,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     2.057065185546875
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     19
+    ],
+    "max": 0.19343994140625,
+    "mean": 0.19343994140625,
+    "median": 0.19343994140625,
+    "min": 0.19343994140625,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.19343994140625
+    ]
+   },
+   "group": "released",
+   "label": "Released seat idle time, median",
+   "no_direction_because": "the policies release different numbers of seats to different competitors",
+   "paired_difference": {
+    "defined": 1,
+    "max": 1.863625244140625,
+    "mean": 1.863625244140625,
+    "median": 1.863625244140625,
+    "min": 1.863625244140625,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.863625244140625
+    ]
+   },
+   "unit": "s"
+  },
+  "released_reclaimed": {
+   "better": null,
+   "definition": "released seats that another hold took / released seats",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     7
+    ],
+    "max": 7,
+    "mean": 7,
+    "median": 7,
+    "min": 7,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     7
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     19
+    ],
+    "max": 19,
+    "mean": 19,
+    "median": 19,
+    "min": 19,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     19
+    ]
+   },
+   "group": "released",
+   "label": "Released seats held again",
+   "no_direction_because": "context only",
+   "paired_difference": {
+    "defined": 1,
+    "max": -12,
+    "mean": -12,
+    "median": -12,
+    "min": -12,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -12
+    ]
+   },
+   "unit": "count"
+  },
+  "released_seats": {
+   "better": null,
+   "definition": "holds that ended without a booking",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     57
+    ],
+    "max": 7,
+    "mean": 7,
+    "median": 7,
+    "min": 7,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     7
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     69
+    ],
+    "max": 19,
+    "mean": 19,
+    "median": 19,
+    "min": 19,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     19
+    ]
+   },
+   "group": "released",
+   "label": "Released seats",
+   "no_direction_because": "context only",
+   "paired_difference": {
+    "defined": 1,
+    "max": -12,
+    "mean": -12,
+    "median": -12,
+    "min": -12,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -12
+    ]
+   },
+   "unit": "count"
+  },
+  "requests_per_s": {
+   "better": null,
+   "definition": "all requests / k6 run time",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     51591
+    ],
+    "max": 84.11169242357298,
+    "mean": 84.11169242357298,
+    "median": 84.11169242357298,
+    "min": 84.11169242357298,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     84.11169242357298
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     17160
+    ],
+    "max": 27.955987240600695,
+    "mean": 27.955987240600695,
+    "median": 27.955987240600695,
+    "min": 27.955987240600695,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     27.955987240600695
+    ]
+   },
+   "group": "load",
+   "label": "Requests per second",
+   "no_direction_because": "context only",
+   "paired_difference": {
+    "defined": 1,
+    "max": 56.155705182972284,
+    "mean": 56.155705182972284,
+    "median": 56.155705182972284,
+    "min": 56.155705182972284,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     56.155705182972284
+    ]
+   },
+   "unit": "/s"
+  },
+  "reservation_p50": {
+   "better": "down",
+   "definition": "planned start to confirmed booking; participants with a booking only",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 60.018422485351564,
+    "mean": 60.018422485351564,
+    "median": 60.018422485351564,
+    "min": 60.018422485351564,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     60.018422485351564
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 1.6673720703125001,
+    "mean": 1.6673720703125001,
+    "median": 1.6673720703125001,
+    "min": 1.6673720703125001,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.6673720703125001
+    ]
+   },
+   "group": "service",
+   "label": "Time to reservation, median",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 58.35105041503906,
+    "mean": 58.35105041503906,
+    "median": 58.35105041503906,
+    "min": 58.35105041503906,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     58.35105041503906
+    ]
+   },
+   "unit": "s"
+  },
+  "reservation_p95": {
+   "better": "down",
+   "definition": "as above",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 83.4463592651367,
+    "mean": 83.4463592651367,
+    "median": 83.4463592651367,
+    "min": 83.4463592651367,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     83.4463592651367
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 12.511275354003907,
+    "mean": 12.511275354003907,
+    "median": 12.511275354003907,
+    "min": 12.511275354003907,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     12.511275354003907
+    ]
+   },
+   "group": "service",
+   "label": "Time to reservation, p95",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 70.9350839111328,
+    "mean": 70.9350839111328,
+    "median": 70.9350839111328,
+    "min": 70.9350839111328,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     70.9350839111328
+    ]
+   },
+   "unit": "s"
+  },
+  "server_errors": {
+   "better": "down",
+   "definition": "responses with status 500 or above",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     51591
+    ],
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     17160
+    ],
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "group": "health",
+   "label": "Server errors",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "unit": "count"
+  },
+  "sniper_success": {
+   "better": null,
+   "definition": "snipers with a booking / all snipers in the plan; also low when few seats are sold",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     20
+    ],
+    "max": 0.2,
+    "mean": 0.2,
+    "median": 0.2,
+    "min": 0.2,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     20
+    ],
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "group": "end_to_end",
+   "label": "Sniper success",
+   "no_direction_because": "context only",
+   "paired_difference": {
+    "defined": 1,
+    "max": -0.8,
+    "mean": -0.8,
+    "median": -0.8,
+    "min": -0.8,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     -0.8
+    ]
+   },
+   "unit": "%"
+  },
+  "turn_p50": {
+   "better": null,
+   "definition": "joining to an admission or offer; entries with a turn only",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     57
+    ],
+    "max": 55.57846899414063,
+    "mean": 55.57846899414063,
+    "median": 55.57846899414063,
+    "min": 55.57846899414063,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     55.57846899414063
+    ]
+   },
+   "fcfs": {
+    "defined": 0,
+    "denominators": [
+     0
+    ],
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     null
+    ]
+   },
+   "group": "service",
+   "label": "Time to first turn, median",
+   "no_direction_because": "FCFS has no queue",
+   "paired_difference": {
+    "defined": 0,
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     null
+    ]
+   },
+   "unit": "s"
+  },
+  "turn_p95": {
+   "better": null,
+   "definition": "as above",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     57
+    ],
+    "max": 81.89590703124996,
+    "mean": 81.89590703124996,
+    "median": 81.89590703124996,
+    "min": 81.89590703124996,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     81.89590703124996
+    ]
+   },
+   "fcfs": {
+    "defined": 0,
+    "denominators": [
+     0
+    ],
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     null
+    ]
+   },
+   "group": "service",
+   "label": "Time to first turn, p95",
+   "no_direction_because": "FCFS has no queue",
+   "paired_difference": {
+    "defined": 0,
+    "max": null,
+    "mean": null,
+    "median": null,
+    "min": null,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     null
+    ]
+   },
+   "unit": "s"
+  },
+  "unresolved": {
+   "better": "down",
+   "definition": "attempts still pending or unknown",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     51
+    ],
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "group": "health",
+   "label": "Unresolved payments after the final poll",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   },
+   "unit": "count"
+  },
+  "utilization": {
+   "better": "up",
+   "definition": "seats booked when the run ended / all seats",
+   "direction": null,
+   "fairshot": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "denominators": [
+     50
+    ],
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "group": "end_to_end",
+   "label": "Inventory utilization",
+   "no_direction_because": "no conclusions from this set",
+   "paired_difference": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "unit": "%"
+  }
+ },
+ "payments": {
+  "DECLINED": {
+   "fairshot": {
+    "defined": 1,
+    "max": 1,
+    "mean": 1,
+    "median": 1,
+    "min": 1,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0,
+    "mean": 0,
+    "median": 0,
+    "min": 0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0
+    ]
+   }
+  },
+  "SUCCEEDED": {
+   "fairshot": {
+    "defined": 1,
+    "max": 50,
+    "mean": 50,
+    "median": 50,
+    "min": 50,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     50
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 50,
+    "mean": 50,
+    "median": 50,
+    "min": 50,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     50
+    ]
+   }
+  }
+ },
+ "purpose": "smoke",
+ "quality": [
+  {
+   "checks": [
+    {
+     "check": "invariants",
+     "found": "exit 0",
+     "passed": true,
+     "required": "exit 0"
+    },
+    {
+     "check": "workload_completed",
+     "found": "k6 exit 0, 200 of 200 finished, 200 iterations, 0 dropped",
+     "passed": true,
+     "required": "k6 exit 0, everyone finished, none dropped"
+    },
+    {
+     "check": "generator_on_time",
+     "found": "late start p95 3.0 ms, worst timer delay per participant p95 17.0 ms",
+     "passed": true,
+     "required": "both at most 100 ms"
+    },
+    {
+     "check": "generator_cpu",
+     "found": "0.05 of 8 cores",
+     "passed": true,
+     "required": "at most 50% of the host's cores"
+    },
+    {
+     "check": "clock_synchronized",
+     "found": "offset before -1.28 ms, after None ms",
+     "passed": false,
+     "required": "both measured and within 100 ms"
+    },
+    {
+     "check": "observation_covers_sessions",
+     "found": "load 614 s, last session ended at 608 s, database sampled for 614 s",
+     "passed": true,
+     "required": "load outlasts every session and sampling covers 90% of it"
+    },
+    {
+     "check": "service_within_patience",
+     "found": "last hold at 19 s",
+     "passed": true,
+     "required": "before the first participant may leave, at 560 s"
+    },
+    {
+     "check": "attribution_consistent",
+     "found": "0 disagreements in 50 booked seats",
+     "passed": true,
+     "required": "labels equal those recomputed from the seat history"
+    },
+    {
+     "check": "payments_reconciled",
+     "found": "50 bookings, 50 succeeded, 50 captured, 0 unresolved",
+     "passed": true,
+     "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+    },
+    {
+     "check": "raw_output_retained",
+     "found": "no checksum of the raw k6 output; it was not retained",
+     "passed": false,
+     "required": "checksum recorded and matching"
+    }
+   ],
+   "failures": [
+    "clock_synchronized: offset before -1.28 ms, after None ms",
+    "raw_output_retained: no checksum of the raw k6 output; it was not retained"
+   ],
+   "notes": [],
+   "policy": "fcfs",
+   "run": "smoke",
+   "seed": "released-inventory-smoke",
+   "valid": false
+  },
+  {
+   "checks": [
+    {
+     "check": "invariants",
+     "found": "exit 0",
+     "passed": true,
+     "required": "exit 0"
+    },
+    {
+     "check": "draw_reproduced",
+     "found": "ranks match seed: True",
+     "passed": true,
+     "required": "ranks recomputed from the seed equal the stored ranks"
+    },
+    {
+     "check": "draw_covers_every_entry",
+     "found": "200 entries, 200 accepted joins",
+     "passed": true,
+     "required": "every accepted join is in the draw or behind it"
+    },
+    {
+     "check": "workload_completed",
+     "found": "k6 exit 0, 200 of 200 finished, 200 iterations, 0 dropped",
+     "passed": true,
+     "required": "k6 exit 0, everyone finished, none dropped"
+    },
+    {
+     "check": "generator_on_time",
+     "found": "late start p95 2.049999999999983 ms, worst timer delay per participant p95 43.04999999999998 ms",
+     "passed": true,
+     "required": "both at most 100 ms"
+    },
+    {
+     "check": "generator_cpu",
+     "found": "0.07 of 8 cores",
+     "passed": true,
+     "required": "at most 50% of the host's cores"
+    },
+    {
+     "check": "clock_synchronized",
+     "found": "offset before -0.44 ms, after None ms",
+     "passed": false,
+     "required": "both measured and within 100 ms"
+    },
+    {
+     "check": "observation_covers_sessions",
+     "found": "load 613 s, last session ended at 608 s, database sampled for 614 s",
+     "passed": true,
+     "required": "load outlasts every session and sampling covers 90% of it"
+    },
+    {
+     "check": "service_within_patience",
+     "found": "last hold at 115 s",
+     "passed": true,
+     "required": "before the first participant may leave, at 560 s"
+    },
+    {
+     "check": "attribution_consistent",
+     "found": "0 disagreements in 50 booked seats",
+     "passed": true,
+     "required": "labels equal those recomputed from the seat history"
+    },
+    {
+     "check": "payments_reconciled",
+     "found": "50 bookings, 50 succeeded, 50 captured, 0 unresolved",
+     "passed": true,
+     "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+    },
+    {
+     "check": "raw_output_retained",
+     "found": "no checksum of the raw k6 output; it was not retained",
+     "passed": false,
+     "required": "checksum recorded and matching"
+    }
+   ],
+   "failures": [
+    "clock_synchronized: offset before -0.44 ms, after None ms",
+    "raw_output_retained: no checksum of the raw k6 output; it was not retained"
+   ],
+   "notes": [],
+   "policy": "fairshot",
+   "run": "smoke",
+   "seed": "released-inventory-smoke",
+   "valid": false
+  }
+ ],
+ "runs": [
+  "smoke"
+ ],
+ "scenario": "released-inventory",
+ "seats": 50,
+ "seed_config": "{\"singleton\":true,\"seed\":\"fairshot-task03\",\"seat_count\":50,\"seats_per_row\":25,\"customer_count\":2000,\"sniper_count\":200,\"hoarder_count\":200,\"human_latencies_ms\":[20,100,250],\"sniper_latency_ms\":0,\"showtime_starts_at\":\"2030-06-01T18:00:00+00:00\",\"seat_price\":15.00}",
+ "seeds": [
+  "released-inventory-smoke"
+ ],
+ "settings": "hold TTL 15s, minimum time left to pay 5s, one seat per hold, seat map polled anonymously, payment poll after load once, fresh backend with 15 s warm-up per run; FairShot: opening window 60 s, at most 10 outstanding admissions, admission TTL 120s, offer TTL 60s, allocator interval 1s",
+ "success_by_bucket": {
+  "filler:100": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.2222222222222222,
+    "mean": 0.2222222222222222,
+    "median": 0.2222222222222222,
+    "min": 0.2222222222222222,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2222222222222222
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "participants": 9
+  },
+  "filler:20": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.2857142857142857,
+    "mean": 0.2857142857142857,
+    "median": 0.2857142857142857,
+    "min": 0.2857142857142857,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2857142857142857
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "participants": 14
+  },
+  "filler:250": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.2857142857142857,
+    "mean": 0.2857142857142857,
+    "median": 0.2857142857142857,
+    "min": 0.2857142857142857,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2857142857142857
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "participants": 7
+  },
+  "hoarder:100": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "participants": 9
+  },
+  "hoarder:20": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "participants": 7
+  },
+  "hoarder:250": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "participants": 4
+  },
+  "human:100": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.23809523809523808,
+    "mean": 0.23809523809523808,
+    "median": 0.23809523809523808,
+    "min": 0.23809523809523808,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.23809523809523808
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "participants": 42
+  },
+  "human:20": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.2727272727272727,
+    "mean": 0.2727272727272727,
+    "median": 0.2727272727272727,
+    "min": 0.2727272727272727,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2727272727272727
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "participants": 44
+  },
+  "human:250": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.36363636363636365,
+    "mean": 0.36363636363636365,
+    "median": 0.36363636363636365,
+    "min": 0.36363636363636365,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.36363636363636365
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 0.0,
+    "mean": 0.0,
+    "median": 0.0,
+    "min": 0.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.0
+    ]
+   },
+   "participants": 44
+  },
+  "sniper:0": {
+   "fairshot": {
+    "defined": 1,
+    "max": 0.2,
+    "mean": 0.2,
+    "median": 0.2,
+    "min": 0.2,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     0.2
+    ]
+   },
+   "fcfs": {
+    "defined": 1,
+    "max": 1.0,
+    "mean": 1.0,
+    "median": 1.0,
+    "min": 1.0,
+    "runs": 1,
+    "sample_sd": null,
+    "values": [
+     1.0
+    ]
+   },
+   "participants": 20
+  }
+ }
+}

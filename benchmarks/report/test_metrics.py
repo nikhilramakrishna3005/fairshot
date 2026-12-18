@@ -150,6 +150,31 @@ class MetricsTest(unittest.TestCase):
         self.assertEqual(result["leftover_initial_bookings_by_contenders"], 1)
         self.assertEqual(result["bookings_released"], 1)
 
+    def test_released_claims_are_judged_against_those_competing_at_that_moment(self):
+        run = run_fixture()
+        run["journeys"] = [{"ordinal": str(o), "started_ms": "0", "ended_ms": ended, "held_ms": "", "outcome": "no_hold", "timer_lag_ms": "0"}
+                           for o, ended in [(1, "30000"), (2, "30000"), (3, "10000"), (4, "30000"), (5, "30000")]]
+        # At 20 s: 1, 2 and 4 already had a hold and 3 had left, so only sniper 5 was competing.
+        only = metrics.compute(run)["released_only"]
+        self.assertEqual((only["claims"], only["bot_share_of_claims"], only["bot_share_of_competitors"]), (1, 1.0, 1.0))
+        run["journeys"][2]["ended_ms"] = "30000"
+        run["plan"]["participants"][2]["role"] = "human"
+        self.assertEqual(metrics.compute(run)["released_only"]["bot_share_of_competitors"], 0.5)
+
+    def test_no_released_claims_is_undefined_not_zero(self):
+        run = run_fixture()
+        run["journeys"] = [{"ordinal": "1", "started_ms": "0", "ended_ms": "9", "held_ms": "", "outcome": "booked", "timer_lag_ms": "0"}]
+        run["seat_events"] = [e for e in run["seat_events"] if e["hold_id"] != "h-snipe"]
+        only = metrics.compute(run)["released_only"]
+        self.assertEqual(only["claims"], 0)
+        self.assertIsNone(only["bot_share_of_claims"])
+
+    def test_a_wrong_initial_or_released_label_is_detected(self):
+        run = run_fixture()
+        self.assertEqual(metrics.compute(run)["attribution_errors"], 0)
+        run["bookings"][1]["from_released"] = "f"
+        self.assertEqual(metrics.compute(run)["attribution_errors"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

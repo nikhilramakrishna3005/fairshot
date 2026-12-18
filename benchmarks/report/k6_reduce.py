@@ -37,7 +37,8 @@ def reduce(raw_path, out_dir):
     journeys = {}
     t0 = None
     requests = 0
-    with open(raw_path) as raw, gzip.open(out_dir / "requests.csv.gz", "wt", newline="") as gz:
+    opener = gzip.open if str(raw_path).endswith(".gz") else open
+    with opener(raw_path, "rt") as raw, gzip.open(out_dir / "requests.csv.gz", "wt", newline="") as gz:
         writer = csv.writer(gz)
         writer.writerow(["time_ms", "endpoint", "role", "status", "duration_ms"])
         for line in raw:

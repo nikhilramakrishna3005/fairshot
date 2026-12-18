@@ -1,9 +1,10 @@
-import copy
 import csv
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import compare
 from test_metrics import run_fixture
@@ -21,14 +22,15 @@ def recorded_run(policy, seed="s1"):
     run["plan_bytes"] = json.dumps(run["plan"]).encode()
     run["run"] |= {
         "policy": policy, "seed": seed, "commit": "c", "seed_config": "{}", "settings": "s", "k6_version": "v", "generator_version": 1,
-        "host": "h", "condition": "original", "smoke": False, "k6_exit_code": 0, "draw_exit_code": 0, "k6_elapsed_s": 40.0, "k6_cpu_s": 4.0,
+        "host": "h", "condition": "original", "smoke": False, "purpose": "measurement", "harness_tree": "t", "k6_exit_code": 0, "draw_exit_code": 0, "k6_elapsed_s": 40.0, "k6_cpu_s": 4.0,
         "environment": {"images": {"backend": {"id": "sha256:1"}}, "docker": {"vm_cpus": 8}, "postgres": {"server_version": "16"},
                         "java": "21", "database_clock": CLOCK},
     }
+    run["validity"] = {"valid": True, "complete": True, "checks": []}
     return run
 
 
-def pairs(count=2):
+def pairs(count=5):
     return [(f"run-{i}", {p: recorded_run(p, f"s{i}") for p in compare.POLICIES}) for i in range(1, count + 1)]
 
 
@@ -56,26 +58,59 @@ class CompareTest(unittest.TestCase):
                 with self.assertRaisesRegex(SystemExit, message):
                     compare.build(changed)
 
-    def test_failed_runs_stay_in_the_aggregates_and_are_labeled(self):
+    def test_an_invalid_run_stays_in_the_tables_and_blocks_every_conclusion(self):
         data = pairs()
-        data[1][1]["fairshot"]["run"]["invariant_exit_code"] = 1
-        data[0][1]["fairshot"]["journeys"][1]["outcome"] = ""
+        data[1][1]["fairshot"]["validity"] = {"valid": False, "complete": True, "checks": [
+            {"check": "generator_on_time", "passed": False, "found": "late start p95 900 ms", "required": "100 ms"}]}
         result = compare.build(data)
-        failures = {(q["run"], q["policy"]): q["failures"] for q in result["quality"]}
-        self.assertEqual(failures[("run-2", "fairshot")], ["invariant violation"])
-        self.assertEqual(failures[("run-1", "fairshot")], ["only 4 of 5 participants finished"])
-        self.assertEqual(failures[("run-1", "fcfs")], [])
-        self.assertEqual(len(result["metrics"]["human_success"]["fairshot"]["values"]), 2)
+        self.assertEqual(len(result["metrics"]["utilization"]["fairshot"]["values"]), 5)
+        self.assertTrue(all(x["direction"] is None for x in result["metrics"].values()))
+        self.assertIn("run-2 FairShot is invalid (generator_on_time", result["conclusions"]["reasons"][0])
+        report = self.report(result)
+        self.assertIn("## No conclusions", report)
+        self.assertNotIn("In favor of", report)
+        self.assertIn("**NO**", report)
 
-    def test_generator_saturation_and_clock_offset_are_warnings(self):
-        data = pairs(1)
-        run = data[0][1]["fcfs"]
-        for journey in run["journeys"]:
-            journey["started_ms"] = "450"
-        run["run"]["environment"] = copy.deepcopy(run["run"]["environment"]) | {"database_clock": {"offset_ms": -400, "uncertainty_ms": 1}}
-        warnings = compare.build(data)["quality"][0]["warnings"]
-        self.assertIn("load generator saturated", warnings[0])
-        self.assertIn("database clock differs", warnings[1])
+    def test_only_a_complete_set_of_measurements_supports_conclusions(self):
+        self.assertTrue(compare.build(pairs())["conclusions"]["allowed"])
+        self.assertIn("2 of 5 planned pairs", compare.build(pairs(2))["conclusions"]["reasons"][0])
+        self.assertEqual(compare.build(pairs(), ["run-6 FCFS was not run"])["conclusions"]["reasons"], ["run-6 FCFS was not run"])
+        for purpose in ("pilot", "smoke"):
+            data = pairs()
+            for _, runs in data:
+                for run in runs.values():
+                    run["run"]["purpose"] = purpose
+            result = compare.build(data)
+            self.assertFalse(result["conclusions"]["allowed"])
+            self.assertIn("not a measurement", self.report(result))
+
+    def test_runs_without_a_partner_are_named(self):
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / "fcfs-opening-drop/run-1").mkdir(parents=True)
+            found, incomplete = compare.load_pairs(Path(temp), "opening-drop", "run")
+        self.assertEqual(found, [])
+        self.assertIn("run-1 FCFS is incomplete", incomplete[0])
+        self.assertIn("run-1 FairShot was not run", incomplete[1])
+
+    def test_released_inventory_has_no_direction_where_the_cohorts_start_differently(self):
+        data = pairs()
+        for _, runs in data:
+            for run in runs.values():
+                run["plan"]["scenario"] = "released-inventory"
+                run["plan_bytes"] = b"same"
+        metrics = compare.build(data)["metrics"]
+        for key in ("human_success", "fast_slow_ratio", "bot_share_initial"):
+            self.assertIn("setup cohort", metrics[key]["no_direction_because"])
+        self.assertIsNotNone(metrics["utilization"]["direction"])
+
+    def test_released_seats_never_get_a_direction_and_are_kept_apart_from_initial_ones(self):
+        result = compare.build(pairs())
+        released = [x for x in result["metrics"].values() if x["group"] == "released"]
+        self.assertTrue(released)
+        self.assertTrue(all(x["direction"] is None and x["no_direction_because"] for x in released))
+        report = self.report(result)
+        self.assertLess(report.index("## End-to-end allocation"), report.index("## Initial inventory only"))
+        self.assertLess(report.index("## Initial inventory only"), report.index("## Released inventory only"))
 
     def test_direction_of_each_metric(self):
         self.assertEqual(compare.favors("up", 0.2, 0.3), "fairshot")
@@ -91,20 +126,46 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(compare.favors("soonest", None, 90.0), "fairshot")
         self.assertIsNone(compare.favors("soonest", None, None))
 
-    def test_the_report_warns_when_the_policies_sold_different_numbers_of_seats(self):
-        data = pairs(1)
-        self.assertEqual(compare.caution(compare.build(data)), [])
-        data[0][1]["fairshot"]["bookings"] = []
-        result = compare.build(data)
-        self.assertIn("Read with care", compare.caution(result)[0])
-        self.assertEqual(result["metrics"]["bookings_peak"]["fairshot"]["values"], [0])
-        self.assertEqual(result["metrics"]["bookings_peak"]["favors"], "fcfs")
+    def test_seat_shares_have_no_direction_when_the_policies_sold_different_numbers_of_seats(self):
+        data = pairs()
+        self.assertEqual(compare.build(data)["metrics"]["bot_share_all"]["direction"], "equal")
+        for _, runs in data:
+            runs["fairshot"]["bookings"] = []
+        result = compare.build(data)["metrics"]
+        self.assertIn("different shares of the seats", result["bot_share_all"]["no_direction_because"])
+        self.assertEqual(result["bookings_peak"]["fairshot"]["values"], [0] * 5)
+        self.assertEqual(result["bookings_peak"]["direction"], "fcfs")
 
-    def test_a_policy_is_called_better_only_if_every_run_agrees(self):
-        self.assertEqual(compare.compare_metric("up", [1, 1], [2, 3])["favors"], "fairshot")
-        self.assertEqual(compare.compare_metric("up", [1, 1], [2, 0])["favors"], "mixed")
-        self.assertEqual(compare.compare_metric("up", [1, 1], [2, None])["favors"], "mixed")
-        self.assertEqual(compare.compare_metric("up", [1, 4], [2, 8])["paired_difference"]["values"], [1, 4])
+    def compared(self, fcfs, fairshot):
+        results = {p: [{"value": value, "inventory_utilization": 1.0} for value in values] for p, values in (("fcfs", fcfs), ("fairshot", fairshot))}
+        metric = compare.Metric("end_to_end", "k", "K", "d", "%", "up", compare.get("value"), lambda r: 10)
+        return compare.compare_metric(metric, "opening-drop", results, {"allowed": True})
+
+    def test_a_direction_needs_every_pair_to_agree(self):
+        self.assertEqual(self.compared([1, 1], [2, 3])["direction"], "fairshot")
+        self.assertEqual(self.compared([1, 1], [2, 0])["direction"], "varies")
+        self.assertEqual(self.compared([1, 1], [2, None])["direction"], "varies")
+
+    def test_statistics_and_paired_differences(self):
+        result = self.compared([1, 2, 6], [2, 4, 3])
+        self.assertEqual({k: result["fcfs"][k] for k in ("mean", "median", "min", "max", "defined", "runs")},
+                         {"mean": 3, "median": 2, "min": 1, "max": 6, "defined": 3, "runs": 3})
+        self.assertAlmostEqual(result["fcfs"]["sample_sd"], 7 ** 0.5)  # n - 1, not n
+        self.assertEqual(result["paired_difference"]["values"], [1, 2, -3])
+        self.assertEqual(result["paired_difference"]["mean"], 0)
+
+    def test_undefined_values_are_kept_and_counted_not_replaced(self):
+        result = self.compared([None, 2], [1, 4])
+        self.assertEqual(result["fcfs"]["values"], [None, 2])
+        self.assertEqual((result["fcfs"]["mean"], result["fcfs"]["defined"], result["fcfs"]["runs"]), (2, 1, 2))
+        self.assertIsNone(result["fcfs"]["sample_sd"])
+        self.assertEqual(result["paired_difference"]["values"], [None, 2])
+        self.assertIsNone(compare.summary([None, None])["mean"])
+
+    def report(self, data):
+        with tempfile.TemporaryDirectory() as temp:
+            compare.write_report(data, Path(temp) / "r.md")
+            return (Path(temp) / "r.md").read_text()
 
     def test_every_metric_has_a_definition_and_reaches_the_report_and_the_csv(self):
         data = compare.build(pairs())
@@ -117,19 +178,20 @@ class CompareTest(unittest.TestCase):
             with open(out / "comparison.csv", newline="") as handle:
                 rows = list(csv.DictReader(handle))
             self.assertEqual({p.stem for p in out.glob("*.png")}, {name for name, _ in compare.CHARTS})
-        for key, label, definition, *_ in compare.METRICS:
-            self.assertTrue(definition)
-            self.assertIn(f"| {label}", report)
-            self.assertEqual(sum(r["metric"] == key for r in rows), 4, key)
+        for metric in compare.METRICS:
+            self.assertIn(f"| {metric.label}", report)
+            self.assertIn(f"- **{metric.label}:** {metric.definition}.", report)
+            self.assertEqual(sum(r["metric"] == metric.key for r in rows), 10, metric.key)
+        self.assertEqual({r["denominator"] for r in rows if r["metric"] == "human_success"}, {"2"})
         self.assertNotIn("Smoke run", report)
+        self.assertIn("not a test of statistical significance", report)
 
-    def test_smoke_output_says_it_is_not_a_measurement(self):
-        data = pairs(1)
-        for run in data[0][1].values():
-            run["run"]["smoke"] = True
+    def test_an_existing_report_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temp:
-            compare.write_report(compare.build(data), Path(temp) / "r.md")
-            self.assertIn("not a measurement", (Path(temp) / "r.md").read_text())
+            (Path(temp) / "comparison-opening-drop").mkdir()
+            with mock.patch.object(compare, "load_pairs", return_value=(pairs(), [])), \
+                    mock.patch.object(sys, "argv", ["compare.py", temp]), self.assertRaisesRegex(SystemExit, "never overwritten"):
+                compare.main()
 
 
 if __name__ == "__main__":

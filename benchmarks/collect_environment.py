@@ -49,8 +49,12 @@ def main():
     parser.add_argument("--project", required=True)
     parser.add_argument("--user", required=True)
     parser.add_argument("--database", required=True)
+    parser.add_argument("--clock-only", action="store_true", help="only the clock offset, for the check after the load")
     args = parser.parse_args()
     running = containers(args.project)
+    if args.clock_only:
+        print(json.dumps(clock_offset(running["postgres"], args.user, args.database)))
+        return
     info = json.loads(docker("info", "--format", "{{json .}}"))
     settings = ["server_version", "shared_buffers", "max_connections", "work_mem", "synchronous_commit", "fsync"]
     values = docker("exec", running["postgres"], "psql", "-X", "-At", "-F", "=", "-U", args.user, "-d", args.database, "-c",

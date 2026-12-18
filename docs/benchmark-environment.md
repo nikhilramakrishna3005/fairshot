@@ -242,14 +242,15 @@ constraint in its throwaway database to prove the checker detects it independent
 ## 5. Running experiments (Task 04)
 
 ```bash
-benchmarks/run-experiment.sh --scenario opening-drop --smoke     # ~200 participants, checks the harness
-benchmarks/run-experiment.sh --scenario opening-drop --runs 5    # seeds opening-drop-s1 ... -s5
-benchmarks/run-experiment.sh --scenario released-inventory --runs 5
+benchmarks/run-experiment.sh --scenario opening-drop --smoke                  # ~200 participants, checks the harness
+benchmarks/run-experiment.sh --scenario opening-drop --policy both --pilot    # one full-size pair
+benchmarks/run-experiment.sh --scenario opening-drop --policy both --runs 5 --after-pilot <pilot results set>
 ```
 
 Options: `--policy fcfs|fairshot|both` (default `fcfs`) and `--condition original|extended` (default
 `original`). Results now go to `<set>/<condition>/<policy>-<scenario>/`; sets recorded before Task 09B have no
-condition directory and are unchanged.
+condition directory and are unchanged. Measurements need a valid pilot and stop at the first invalid run
+([`comparison-experiment.md`](comparison-experiment.md) §11).
 
 Each run, without manual steps (the fresh backend, warm-up, draw check and environment record added in
 Task 09B are described in [`comparison-experiment.md`](comparison-experiment.md) §5):
@@ -264,10 +265,11 @@ Task 09B are described in [`comparison-experiment.md`](comparison-experiment.md)
    participant, starting relative to the drop time `t0` chosen in k6's `setup()`.
 5. After a 6-second settle (longer than the 5-second payment timeout), every `PENDING` or
    `UNKNOWN` attempt is polled once as its owner; counts before and after are recorded.
-6. `check-invariants.sh` runs; a violation marks the run failed (it is still reported).
+6. `check-invariants.sh` runs; a violation makes the run invalid (it is still reported).
 7. Holds, bookings (with initial or released provenance), payments and seat events are exported
-   as CSV; k6's raw output is reduced to `requests.csv.gz`, `responses.csv`, `outcomes.csv` and
+   as CSV; k6's raw output is kept compressed with its checksum (outside Git) and reduced to `requests.csv.gz`, `responses.csv`, `outcomes.csv` and
    `drop.json`; `run.json` records the commit, seed, settings, versions and host.
+8. [`report/validate.py`](../benchmarks/report/validate.py) writes `validity.json`.
 
 After the repetitions, [`report/generate_report.py`](../benchmarks/report/generate_report.py)
 writes `metrics.json` per run and `report.md` plus charts per scenario, using every run. Results
