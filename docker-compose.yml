@@ -4,7 +4,9 @@
 # origin under /api; the backend container is not published to the host.
 # Clean start (drops the database volume):
 #   docker compose down -v && docker compose up --build
-name: movie-booking
+# Compose project "fairshot": its own containers, network and volume. It was "movie-booking" until
+# Task 09A.1, the name the original Cinéva checkout still uses (docs/compose-projects.md).
+name: fairshot
 
 services:
   postgres:

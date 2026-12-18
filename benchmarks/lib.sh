@@ -21,7 +21,10 @@ set +a
 
 # Safeguards: a fixed project name distinct from the normal stack, and a database name that the
 # SQL guard (sql/guard.sql) also checks from inside the database.
-[ "$BENCH_PROJECT" != "movie-booking" ] || bench_fail "benchmark project name must differ from the normal stack"
+case "$BENCH_PROJECT" in
+    # "movie-booking" is the original Cinéva checkout's project (and FairShot's former name).
+    fairshot|movie-booking) bench_fail "benchmark project name must differ from the normal stack and from Cinéva" ;;
+esac
 case "$POSTGRES_DB" in
     *_bench) ;;
     *) bench_fail "POSTGRES_DB in $BENCH_ENV_FILE must end in _bench (found: $POSTGRES_DB)" ;;
