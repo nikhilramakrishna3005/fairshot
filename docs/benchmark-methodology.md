@@ -2,10 +2,11 @@
 
 - **Status:** Methodology (Task 02, 2026-12-14). The benchmark environment, synthetic data and
   correctness checker exist since Task 03, and the k6 workload simulator, runner and report
-  generator since Task 04 ([`benchmark-environment.md`](benchmark-environment.md)). **Only FCFS
-  baseline results exist** ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)). The admission
-  queue exists (Task 05); offers do not, and no FairShot run has been measured, so nothing here
-  is yet a claim about FairShot's performance or fairness.
+  generator since Task 04 ([`benchmark-environment.md`](benchmark-environment.md)). Task 09B added the
+  FairShot client and the comparison ([`comparison-experiment.md`](comparison-experiment.md)).
+  **Only FCFS baseline results exist** ([`fcfs-baseline-results.md`](fcfs-baseline-results.md)):
+  FairShot has only been smoke-tested, so nothing here is yet a claim about FairShot's performance
+  or fairness.
 - **Related:** [`fairness-model.md`](fairness-model.md), [`threat-model.md`](threat-model.md),
   [ADR 0004](decisions/0004-postgresql-admission-and-k6-workloads.md).
 
@@ -147,8 +148,11 @@ Caveats to record with FairShot results:
   serves everyone immediately. Under FairShot the same cohort goes through the queue and, if it
   joins inside the opening window, is ranked in the same draw as the contenders. The demand is
   identical; whether released inventory is still isolated is part of the result, not assumed.
-- The opening window and allocator interval are policy settings, not plan fields. They must be
-  fixed before the FairShot runs and recorded with the results.
+- The opening window and allocator interval are policy settings, not plan fields. They are fixed in
+  [`comparison-experiment.md`](comparison-experiment.md) §1 and recorded with the results.
+- The original patience limits are shorter than FairShot's registration window plus service time. They
+  stay a valid condition; a separate condition extends them equally for both policies
+  ([`comparison-experiment.md`](comparison-experiment.md) §2).
 
 ## 5. Multiple-account experiment (separate)
 
@@ -197,7 +201,8 @@ Implemented in Task 03 as `benchmarks/seed.sh` ([`benchmark-environment.md`](ben
 ### 6.4 Results location
 
 Results are stored under **`benchmarks/results/`**, one directory per run set, for example
-`benchmarks/results/<date>-<commit>/`, containing the raw k6 output, the settings and seeds, the
+`benchmarks/results/<date>-<commit>/`, containing the reduced k6 output and the checksum of the raw
+output (archived outside Git, [`comparison-experiment.md`](comparison-experiment.md) §8), the settings and seeds, the
 SQL used for every metric and its output, and a summary written from those files without
 extrapolation.
 

@@ -110,7 +110,7 @@ The seven-day MVP is [`docs/fairshot-implementation-plan.md`](docs/fairshot-impl
 | Protected release (`RELEASED` seat state) | Mandatory | Implemented (Task 06) |
 | Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory | Implemented (Task 06) |
 | Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C2, C3, C4 and C8 are verified. C1, C5, C6 and C7 are not |
-| Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory | FCFS baseline measured (Task 04). FairShot runs not started |
+| Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory | FCFS baseline measured (Task 04). Comparison harness smoke-tested (Task 09B); measurements not started |
 | Minimal queue and offer UI | Optional | Not started |
 | Anti-hoarding cooldowns | Optional | Not started |
 | Redis, microservices, server-sent events, adaptive admission (AIMD), other inventory types, real identity verification, advanced dashboards, AI features | Deferred | Out of scope |
@@ -177,7 +177,8 @@ FairShot has not been run on the same workloads:
 | Protected release and exclusive offers | Implemented (Task 06). Lock conflicts C1, C5, C6 and C7 are still unresolved |
 | k6 workload simulator, runner and report generator | Implemented (Task 04) |
 | FCFS baseline experiments | Measured: 5 runs each of the opening-drop and released-inventory scenarios ([results](docs/fcfs-baseline-results.md)) |
-| FairShot experiments and comparison | Not started; no FairShot results |
+| Harness for comparing FCFS and FairShot | Implemented and smoke-tested (Task 09B) |
+| FairShot experiments and comparison | Not started; no FairShot measurements |
 
 **Inherited test results on this repository** (2026-12-14, Linux cloud VM, JDK 21, before any
 FairShot code): backend unit tests **66/66 passed**, backend integration tests (Testcontainers
@@ -276,6 +277,7 @@ working rules for agents are in [`AGENTS.md`](AGENTS.md).
 | [`docs/fairness-model.md`](docs/fairness-model.md) | Approved decisions, queue and seat states, global lock order, unresolved lock-order conflicts |
 | [`docs/threat-model.md`](docs/threat-model.md) | Assets, actors, threats, and what FairShot does not protect against |
 | [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
+| [`docs/comparison-experiment.md`](docs/comparison-experiment.md) | FCFS and FairShot comparison: conditions, fixed settings, metrics, checks, commands, limitations |
 | [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
 | [`docs/compose-projects.md`](docs/compose-projects.md) | Docker Compose projects, their ports and volumes, and how to handle data from the old project name |
 | [`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md) | Measured FCFS baseline results and their limitations |

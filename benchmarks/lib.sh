@@ -51,6 +51,27 @@ bench_require_running() {
         || bench_fail "the benchmark stack is not running; start it with benchmarks/bench-env.sh up"
 }
 
+# Git tree of a source directory, or "uncommitted" when the working copy differs from HEAD.
+bench_source_tree() {
+    if [ -n "$(git -C "$REPO_ROOT" status --porcelain -- "$1")" ]; then
+        echo uncommitted
+    else
+        git -C "$REPO_ROOT" rev-parse "HEAD:$1"
+    fi
+}
+
+# Every file that can change a result: the harness and the application, but not stored results or docs.
+BENCH_SOURCES="benchmarks/k6 benchmarks/workload benchmarks/report benchmarks/sql benchmarks/collect_environment.py
+    benchmarks/bench.env benchmarks/compose.benchmark.yaml benchmarks/lib.sh benchmarks/bench-env.sh benchmarks/seed.sh
+    benchmarks/check-invariants.sh benchmarks/run-experiment.sh docker-compose.yml backend frontend"
+
+# One hash over those files as committed, so that a pilot only vouches for the code it ran.
+bench_harness_tree() {
+    # Word splitting is intended: BENCH_SOURCES is a list of paths without spaces.
+    # shellcheck disable=SC2086
+    git -C "$REPO_ROOT" ls-tree -r HEAD -- $BENCH_SOURCES | git -C "$REPO_ROOT" hash-object --stdin
+}
+
 case "$(uname -s)" in
     Darwin) SETUP_SCRIPT="scripts/setup-macos.sh" ;;
     *) SETUP_SCRIPT="scripts/setup-dev-env.sh" ;;

@@ -1,0 +1,75 @@
+{
+ "commit": "0489842a823f68ff60c13553fea34db24dfc1582",
+ "condition": "original",
+ "draw_exit_code": 0,
+ "draw_seed": "-624473044662940230",
+ "environment": {
+  "database_clock": {
+   "offset_ms": -1.04,
+   "uncertainty_ms": 0.12
+  },
+  "docker": {
+   "architecture": "aarch64",
+   "kernel": "6.10.14-linuxkit",
+   "os": "Docker Desktop",
+   "server_version": "28.5.1",
+   "vm_cpus": 8,
+   "vm_memory_bytes": 8218316800
+  },
+  "images": {
+   "backend": {
+    "created": "2026-12-18T18:10:34.542973375Z",
+    "id": "sha256:07c130aceb4fb684968e669e0584d3f49259ea03690e6cf1c9852694885ad3f4",
+    "name": "fairshot-bench-backend",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "fairshot-bench-backend@sha256:07c130aceb4fb684968e669e0584d3f49259ea03690e6cf1c9852694885ad3f4"
+    ]
+   },
+   "frontend": {
+    "created": "2026-12-18T17:23:11.851899666Z",
+    "id": "sha256:0eeb69698937ae0594cd8e1b566aa21ee46004eaad8a6c1276e5ba6a533aa1f5",
+    "name": "fairshot-bench-frontend",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "fairshot-bench-frontend@sha256:0eeb69698937ae0594cd8e1b566aa21ee46004eaad8a6c1276e5ba6a533aa1f5"
+    ]
+   },
+   "postgres": {
+    "created": "2026-12-16T02:25:10.144737275Z",
+    "id": "sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+    "name": "postgres:16-alpine",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    ]
+   }
+  },
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "other_running_containers": 0,
+  "postgres": {
+   "fsync": "on",
+   "max_connections": "100",
+   "server_version": "16.16",
+   "shared_buffers": "128MB",
+   "synchronous_commit": "on",
+   "work_mem": "4MB"
+  }
+ },
+ "generator_version": 1,
+ "host": "8 vCPU (Apple M3), 16 GiB, Darwin 25.5.0; Docker VM 8 vCPU, 7.7 GiB",
+ "invariant_exit_code": 0,
+ "k6_cpu_s": 5.555,
+ "k6_elapsed_s": 74.989,
+ "k6_exit_code": 0,
+ "k6_version": "v1.4.2",
+ "policy": "fairshot",
+ "scenario": "released-inventory",
+ "seed": "released-inventory-smoke",
+ "seed_config": "{\"singleton\":true,\"seed\":\"fairshot-task03\",\"seat_count\":50,\"seats_per_row\":25,\"customer_count\":2000,\"sniper_count\":200,\"hoarder_count\":200,\"human_latencies_ms\":[20,100,250],\"sniper_latency_ms\":0,\"showtime_starts_at\":\"2030-06-01T18:00:00+00:00\",\"seat_price\":15.00}",
+ "settings": "hold TTL 15s, minimum time left to pay 5s, one seat per hold, seat map polled anonymously, payment poll after load once, fresh backend with 15 s warm-up per run; FairShot: opening window 60 s, at most 10 outstanding admissions, admission TTL 120s, offer TTL 60s, allocator interval 1s",
+ "smoke": true,
+ "started_at": "2026-12-18T18:20:53Z",
+ "unresolved_after_poll": 0,
+ "unresolved_before_poll": 0
+}

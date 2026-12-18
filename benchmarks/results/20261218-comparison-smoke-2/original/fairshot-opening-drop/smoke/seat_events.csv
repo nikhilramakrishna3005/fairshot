@@ -1,0 +1,3 @@
+id,seat_id,old_status,new_status,hold_id,booking_id,offer_entry_id,recorded_ms
+13685,320,AVAILABLE,HELD,eed07c7a-0a6e-4c5b-85e0-b8d9e1f38cbc,"",,1797626381621.378000
+13686,320,HELD,BOOKED,"",af9d2376-f61c-4cb5-ae0d-db866ef38b7e,,1797626384823.288000
