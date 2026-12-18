@@ -5,6 +5,8 @@ Writes into the run directory:
   requests.csv.gz  one row per HTTP request: time_ms, endpoint, role, status, duration_ms
   responses.csv    request counts per endpoint, role, HTTP status and error code
   outcomes.csv     client-reported session outcomes per role
+  journeys.csv     one row per participant: when its client started, held a seat and ended (ms after
+                   t0), its outcome (empty if it was cut off) and k6's worst wake-up delay
   drop.json        the drop start t0 (epoch ms) chosen by the k6 setup()
 """
 
@@ -32,6 +34,7 @@ def reduce(raw_path, out_dir):
     out_dir = Path(out_dir)
     responses = Counter()
     outcomes = Counter()
+    journeys = {}
     t0 = None
     requests = 0
     with open(raw_path) as raw, gzip.open(out_dir / "requests.csv.gz", "wt", newline="") as gz:
@@ -53,6 +56,12 @@ def reduce(raw_path, out_dir):
                            tags.get("code", ""))] += int(data["value"])
             elif metric == "fs_outcomes":
                 outcomes[(tags.get("role", ""), tags.get("outcome", ""))] += int(data["value"])
+                if "ordinal" in tags:
+                    journeys.setdefault(int(tags["ordinal"]), {})["outcome"] = tags["outcome"]
+            elif metric == "fs_journey_ms":
+                journeys.setdefault(int(tags["ordinal"]), {})[f"{tags['step']}_ms"] = data["value"]
+            elif metric == "fs_timer_lag_ms":
+                journeys.setdefault(int(tags["ordinal"]), {})["timer_lag_ms"] = data["value"]
             elif metric == "fs_drop_t0_ms":
                 t0 = data["value"]
 
@@ -66,6 +75,11 @@ def reduce(raw_path, out_dir):
         writer.writerow(["role", "outcome", "count"])
         for key in sorted(outcomes):
             writer.writerow([*key, outcomes[key]])
+    with open(out_dir / "journeys.csv", "w", newline="") as handle:
+        writer = csv.DictWriter(handle, ["ordinal", "started_ms", "held_ms", "ended_ms", "outcome", "timer_lag_ms"])
+        writer.writeheader()
+        for ordinal in sorted(journeys):
+            writer.writerow({"ordinal": ordinal, **journeys[ordinal]})
     if t0 is None:
         raise SystemExit("k6 output has no fs_drop_t0_ms point; did setup() run?")
     with open(out_dir / "drop.json", "w") as handle:

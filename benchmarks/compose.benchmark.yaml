@@ -10,3 +10,13 @@ services:
       # Spring maps BOOKING_HOLD_TTL to booking.hold-ttl, and so on.
       BOOKING_HOLD_TTL: ${BENCH_HOLD_TTL:?set BENCH_HOLD_TTL in benchmarks/bench.env}
       BOOKING_PAYMENT_MIN_REMAINING: ${BENCH_PAYMENT_MIN_REMAINING:?set BENCH_PAYMENT_MIN_REMAINING in benchmarks/bench.env}
+      FAIRSHOT_ADMISSION_MAX_OUTSTANDING: ${BENCH_ADMISSION_CAP:?set BENCH_ADMISSION_CAP in benchmarks/bench.env}
+      FAIRSHOT_ADMISSION_TTL: ${BENCH_ADMISSION_TTL:?set BENCH_ADMISSION_TTL in benchmarks/bench.env}
+      FAIRSHOT_OFFER_TTL: ${BENCH_OFFER_TTL:?set BENCH_OFFER_TTL in benchmarks/bench.env}
+      FAIRSHOT_ALLOCATOR_INTERVAL: ${BENCH_ALLOCATOR_INTERVAL:?set BENCH_ALLOCATOR_INTERVAL in benchmarks/bench.env}
+      # The benchmark profile only permits a seeded draw; it has no configuration of its own. The
+      # runner sets the seed of each run. Without one, the draw uses SecureRandom.
+      SPRING_PROFILES_ACTIVE: benchmark
+      FAIRSHOT_RANDOM_SEED: ${BENCH_DRAW_SEED:-}
+      # The seeder also refuses *_bench databases; this keeps it from starting at all.
+      FAIRSHOT_VISA_DEMO_SEED: "false"

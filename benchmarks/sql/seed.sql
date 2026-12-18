@@ -142,6 +142,15 @@ CROSS JOIN seed_param p
 JOIN app_user u ON u.username = 'bench.u' || lpad(b.ordinal::text, greatest(4, length(p.customer_count::text)), '0')
 ON CONFLICT (ordinal) DO NOTHING;
 
+-- Administrator of the benchmark theater only, so the harness can protect the showtime through the
+-- real admin API. Same benchmark-only cost-4 password hash; not a workload participant.
+INSERT INTO app_user (username, password_hash, role, display_name, created_at)
+VALUES ('bench.admin', :'password_hash', 'THEATER_ADMIN', 'Benchmark administrator', TIMESTAMPTZ '2026-12-14 00:00:00+00')
+ON CONFLICT (username) DO NOTHING;
+INSERT INTO theater_admin_assignment (user_id, theater_id)
+SELECT u.id, v.theater_id FROM app_user u CROSS JOIN bench_venue v WHERE u.username = 'bench.admin'
+ON CONFLICT DO NOTHING;
+
 COMMIT;
 
 \echo '--- Benchmark seed summary ---'

@@ -51,6 +51,15 @@ bench_require_running() {
         || bench_fail "the benchmark stack is not running; start it with benchmarks/bench-env.sh up"
 }
 
+# Git tree of a source directory, or "uncommitted" when the working copy differs from HEAD.
+bench_source_tree() {
+    if [ -n "$(git -C "$REPO_ROOT" status --porcelain -- "$1")" ]; then
+        echo uncommitted
+    else
+        git -C "$REPO_ROOT" rev-parse "HEAD:$1"
+    fi
+}
+
 case "$(uname -s)" in
     Darwin) SETUP_SCRIPT="scripts/setup-macos.sh" ;;
     *) SETUP_SCRIPT="scripts/setup-dev-env.sh" ;;

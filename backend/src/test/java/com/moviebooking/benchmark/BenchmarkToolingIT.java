@@ -3,6 +3,7 @@ package com.moviebooking.benchmark;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.OffsetDateTime;
@@ -10,6 +11,7 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.AfterEach;
@@ -275,13 +277,15 @@ class BenchmarkToolingIT {
 
     @Test
     void protectedReleasedAndOfferedFixturesPass() throws Exception {
-        validRun();
-        long waiting = queueEntry(customers.get(4), "WAITING", null);
-        long offered = queueEntry(customers.get(5), "OFFERED", null);
-        long admitted = queueEntry(customers.get(6), "ADMITTED", T0.plusSeconds(120));
-        released(seats.get(4));
-        offered(seats.get(5), offered, T0.plusSeconds(60));
-        offered(seats.get(6), admitted, T0.plusSeconds(60));
+        long admitted = protectedSale();
+        long finished = queueEntry(customers.get(8), "ADMITTED", T0.plusSeconds(90));
+        UUID hold = claim(finished, seats.get(1), T0.plusSeconds(1));
+        released(seats.get(1));
+        jdbc.update("UPDATE seat_hold SET status = 'RELEASED' WHERE id = ?", hold);
+        long offered = queueEntry(customers.get(6), "OFFERED", null);
+        long waiting = queueEntry(customers.get(7), "WAITING", null);
+        offered(seats.get(0), offered, T0.plusSeconds(60));
+        offered(seats.get(1), admitted, T0.plusSeconds(60));
         assertThat(waiting).isPositive();
 
         ExecResult result = check();
@@ -311,6 +315,252 @@ class BenchmarkToolingIT {
         offered(seats.get(4), consumed, T0.plusSeconds(60));
 
         assertFailsWith("OFFER_ENTRY_NOT_ELIGIBLE");
+    }
+
+    // --- Protected sale history -------------------------------------------------------------------
+
+    @Test
+    void aWholeProtectedSalePasses() throws Exception {
+        protectedSale();
+
+        ExecResult result = check();
+
+        assertThat(result.getExitCode()).as(result.getStdout() + result.getStderr()).isZero();
+    }
+
+    @Test
+    void moreOutstandingAdmissionsThanTheCapFails() throws Exception {
+        protectedSale();
+        jdbc.update("UPDATE bench.run_config SET admission_cap = 1");
+
+        assertFailsWith("ADMISSION_CAPACITY_EXCEEDED");
+    }
+
+    @Test
+    void moreOutstandingAdmissionsThanAvailableSeatsFailsEvenIfItWasTemporary() throws Exception {
+        protectedSale();
+        // One admission is outstanding while no seat is AVAILABLE; then the seats come back.
+        List<Long> rest = seats.subList(1, 8);
+        rest.forEach(seat -> jdbc.update("""
+                UPDATE show_seat SET status = 'RELEASED' WHERE showtime_id = ? AND seat_id = ?""", showtimeId, seat));
+        jdbc.update("UPDATE show_seat SET status = 'AVAILABLE' WHERE showtime_id = ? AND status = 'RELEASED'", showtimeId);
+
+        assertFailsWith("ADMISSION_CAPACITY_EXCEEDED");
+    }
+
+    @Test
+    void aHoldWithoutAQueueEntryOnAProtectedShowtimeFails() throws Exception {
+        protectedSale();
+        hold(customers.get(8), List.of(seats.get(7)), "ACTIVE");
+
+        assertFailsWith("HOLD_WITHOUT_TURN");
+    }
+
+    @Test
+    void claimingAReleasedSeatDirectlyFails() throws Exception {
+        long entry = protectedSale();
+        released(seats.get(7));
+        claim(entry, seats.get(7), T0.plusSeconds(2));
+
+        assertFailsWith("UNAUTHORIZED_DIRECT_CLAIM");
+    }
+
+    @Test
+    void claimingASeatAfterTheAdmissionExpiredFails() throws Exception {
+        long entry = protectedSale();
+        claim(entry, seats.get(7), T0.plusSeconds(121));
+
+        assertFailsWith("CLAIM_WITHOUT_LIVE_ADMISSION");
+    }
+
+    @Test
+    void takingASeatOfferedToSomeoneElseFails() throws Exception {
+        long entry = protectedSale();
+        long owner = queueEntry(customers.get(6), "OFFERED", null);
+        released(seats.get(0));
+        offered(seats.get(0), owner, T0.plusSeconds(60));
+        claim(entry, seats.get(0), T0.plusSeconds(3));
+
+        assertFailsWith("OFFER_NOT_EXCLUSIVE");
+    }
+
+    @Test
+    void acceptingAnExpiredOfferFails() throws Exception {
+        protectedSale();
+        long owner = queueEntry(customers.get(6), "OFFERED", null);
+        released(seats.get(0));
+        offered(seats.get(0), owner, T0.plusSeconds(60));
+        claim(owner, seats.get(0), T0.plusSeconds(60));
+
+        assertFailsWith("OFFER_NOT_EXCLUSIVE");
+    }
+
+    @Test
+    void passingALiveOfferToAnotherEntryFails() throws Exception {
+        protectedSale();
+        long first = queueEntry(customers.get(6), "OFFERED", null);
+        long second = queueEntry(customers.get(7), "OFFERED", null);
+        released(seats.get(0));
+        Instant future = Instant.now().plusSeconds(3600);
+        offered(seats.get(0), first, future);
+        offered(seats.get(0), second, future);
+
+        assertFailsWith("OFFER_WITHDRAWN_EARLY");
+    }
+
+    @Test
+    void offeringASeatNobodyEverHeldFails() throws Exception {
+        protectedSale();
+        offered(seats.get(7), queueEntry(customers.get(6), "OFFERED", null), T0.plusSeconds(60));
+
+        assertFailsWith("OFFER_OF_NEVER_HELD_SEAT");
+    }
+
+    @Test
+    void servingALowerRankFirstFails() throws Exception {
+        protectedSale();
+        long waiting = queueEntry(customers.get(6), "WAITING", null);
+        queueEntry(customers.get(7), "ADMITTED", null);
+        assertThat(waiting).isPositive();
+
+        assertFailsWith("TURN_OUT_OF_RANK_ORDER");
+    }
+
+    @Test
+    void aTurnGivenBeforeTheDrawFails() throws Exception {
+        protectedSale();
+        jdbc.update("""
+                UPDATE admission_queue SET drawn_at = now() + interval '1 hour', window_closes_at = now() + interval '1 hour',
+                    opens_at = now() + interval '58 minutes'""");
+
+        assertFailsWith("TURN_BEFORE_DRAW");
+    }
+
+    @Test
+    void aConsumedEntryWithoutAHoldFails() throws Exception {
+        protectedSale();
+        queueEntry(customers.get(6), "CONSUMED", null);
+
+        assertFailsWith("TURN_AND_HOLD_DISAGREE");
+    }
+
+    @Test
+    void aLateEntryRankedAheadOfTheDrawFails() throws Exception {
+        protectedSale();
+        jdbc.update("UPDATE queue_entry SET band = 'LATE' WHERE rank = 1");
+
+        assertFailsWith("LATE_ENTRY_RANKED_EARLY");
+    }
+
+    @Test
+    void aRunThatDidNotUseItsRecordedPolicyOrSettingsFails() throws Exception {
+        protectedSale();
+        jdbc.update("UPDATE bench.run_config SET policy = 'fcfs', opening_window_seconds = 30, admission_ttl_seconds = 60");
+        assertFailsWith("POLICY_MISMATCH", "QUEUE_WINDOW_MISMATCH", "ADMISSION_TTL_MISMATCH");
+
+        jdbc.update("DELETE FROM bench.run_config");
+        assertFailsWith("RUN_SETTINGS_MISSING");
+    }
+
+    // --- Inventory attribution -------------------------------------------------------------------
+
+    @Test
+    void onlySeatsAnotherHoldHadTakenCountAsReleasedInventory() throws Exception {
+        // Initial: taken by its booking's own hold. Released: an expired hold had it first.
+        book(hold(customers.get(0), List.of(seats.get(0)), "CONVERTED"), 0);
+        hold(customers.get(1), List.of(seats.get(1)), "EXPIRED");
+        book(hold(customers.get(2), List.of(seats.get(1)), "CONVERTED"), 2);
+        // Left over by the setup cohort: never held by anyone, so it is initial inventory even
+        // though it is booked after other seats were released.
+        book(hold(customers.get(3), List.of(seats.get(7)), "CONVERTED"), 3);
+
+        assertThat(exportedBookings()).containsExactlyInAnyOrder(
+                customers.get(0) + ",f,AVAILABLE,", customers.get(2) + ",t,AVAILABLE," + customers.get(1),
+                customers.get(3) + ",f,AVAILABLE,");
+    }
+
+    @Test
+    void anAcceptedOfferCountsAsReleasedInventory() throws Exception {
+        protectedSale();
+        long owner = queueEntry(customers.get(6), "OFFERED", null);
+        released(seats.get(0));
+        offered(seats.get(0), owner, T0.plusSeconds(60));
+        UUID hold = claim(owner, seats.get(0), T0.plusSeconds(5));
+        jdbc.update("UPDATE seat_hold SET status = 'CONVERTED' WHERE id = ?", hold);
+        book(hold, 6);
+
+        assertThat(exportedBookings()).containsExactly(customers.get(6) + ",t,OFFERED," + customers.get(4));
+    }
+
+    // --- Reset -----------------------------------------------------------------------------------
+
+    @Test
+    void resetRemovesTheQueueItsDrawOffersAndInstrumentation() throws Exception {
+        protectedSale();
+        offered(seats.get(0), queueEntry(customers.get(6), "OFFERED", null), T0.plusSeconds(60));
+
+        ExecResult reset = psql(DATABASE, "", "guard.sql", "reset-run-state.sql");
+
+        assertThat(reset.getExitCode()).as(reset.getStderr()).isZero();
+        for (String table : List.of("admission_queue", "queue_entry", "seat_hold", "payment_attempt", "booking",
+                "simulated_provider_charge", "bench.seat_event", "bench.queue_event", "bench.run_config")) {
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class)).as(table).isZero();
+        }
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM show_seat WHERE showtime_id = ? AND status = 'AVAILABLE'",
+                Integer.class, showtimeId)).isEqualTo(8);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM bench.synthetic_account", Integer.class)).isEqualTo(10);
+    }
+
+    @Test
+    void theBenchmarkAdministratorManagesOnlyTheBenchmarkTheater() {
+        assertThat(jdbc.queryForList("""
+                SELECT t.name FROM app_user u JOIN theater_admin_assignment a ON a.user_id = u.id
+                JOIN theater t ON t.id = a.theater_id WHERE u.username = 'bench.admin'""", String.class))
+                .containsExactly("FairShot Benchmark Arena");
+    }
+
+    /**
+     * Two admitted entries. The first (customer 4) held seat 0, which was released again, so its
+     * turn is over; the second (customer 5, returned) is still outstanding.
+     */
+    private long protectedSale() {
+        jdbc.update("""
+                INSERT INTO bench.run_config (policy, admission_cap, admission_ttl_seconds, opening_window_seconds)
+                VALUES ('fairshot', 10, 120, 120)""");
+        long first = queueEntry(customers.get(4), "ADMITTED", T0.plusSeconds(90));
+        long second = queueEntry(customers.get(5), "ADMITTED", T0.plusSeconds(90));
+        UUID hold = claim(first, seats.get(0), T0.plusSeconds(1));
+        jdbc.update("UPDATE show_seat SET status = 'RELEASED', hold_id = NULL, hold_expires_at = NULL WHERE hold_id = ?", hold);
+        jdbc.update("UPDATE seat_hold SET status = 'RELEASED' WHERE id = ?", hold);
+        return second;
+    }
+
+    /** A hold created by a queue entry, whatever the seat's state, as a faulty application might. */
+    private UUID claim(long entryId, long seatId, Instant at) {
+        UUID id = UUID.randomUUID();
+        long customerId = jdbc.queryForObject("SELECT customer_id FROM queue_entry WHERE id = ?", Long.class, entryId);
+        jdbc.update("""
+                INSERT INTO seat_hold (id, customer_id, showtime_id, status, expires_at, created_at, queue_entry_id)
+                VALUES (?, ?, ?, 'ACTIVE', ?, ?, ?)""", id, customerId, showtimeId, at(at.plusSeconds(15)), at(at), entryId);
+        jdbc.update("""
+                UPDATE show_seat SET status = 'HELD', hold_id = ?, hold_expires_at = ?, offer_entry_id = NULL,
+                                     offer_expires_at = NULL
+                WHERE showtime_id = ? AND seat_id = ?""", id, at(at.plusSeconds(15)), showtimeId, seatId);
+        jdbc.update("UPDATE queue_entry SET status = 'CONSUMED', consumed_at = ? WHERE id = ?", at(at), entryId);
+        return id;
+    }
+
+    private void book(UUID hold, int customer) {
+        booking(hold, attempt(hold, "key-" + hold, "SUCCEEDED", "CAPTURED", null), customers.get(customer), T0.plusSeconds(5));
+    }
+
+    /** customer, from_released, claimed_from, previous customer, as benchmarks/run-experiment.sh exports them. */
+    private static List<String> exportedBookings() throws Exception {
+        String sql = Files.readString(SQL_DIR.resolve("export/bookings.sql")).lines()
+                .filter(line -> !line.startsWith("--")).collect(Collectors.joining("\n"));
+        return jdbc.query("SELECT * FROM (" + sql + ") b", (rs, row) -> rs.getLong("user_id") + ","
+                + (rs.getBoolean("from_released") ? "t" : "f") + "," + rs.getString("claimed_from") + ","
+                + (rs.getString("previous_user_id") == null ? "" : rs.getString("previous_user_id")));
     }
 
     /**

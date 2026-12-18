@@ -25,6 +25,9 @@ install_bench_schema() {
 up() {
     bench_compose up --build -d --wait
     install_bench_schema
+    bench_psql -c "INSERT INTO bench.build (backend_tree, frontend_tree) VALUES ('$(bench_source_tree backend)', '$(bench_source_tree frontend)')
+                   ON CONFLICT (singleton) DO UPDATE SET backend_tree = excluded.backend_tree,
+                       frontend_tree = excluded.frontend_tree, built_at = excluded.built_at"
     bench_log "Benchmark stack is up: API at http://127.0.0.1:${FRONTEND_HOST_PORT}/api, database $POSTGRES_DB on 127.0.0.1:${POSTGRES_HOST_PORT}"
 }
 
