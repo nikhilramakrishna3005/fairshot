@@ -35,9 +35,13 @@ patience", must not be used. How FairShot performs at this size is still unknown
 **Gap in the validity rules.** The rules count server errors as results, so two contaminated runs were recorded as
 valid. The stored `validity.json` files are unchanged; the last column of the table corrects them.
 
+No earlier run is affected: the historical FCFS baseline and all smoke runs contain no server error and no unanswered
+request.
+
 ## Finding 2: the load generator was late in the ten-minute runs
 
-k6 used at most 2.2 of 8 cores, but the Mac was under memory pressure: 12.2 to 14.5 GB of swap in use and a load average
+k6 averaged at most 2.2 of 8 cores per run. Samples above 3 cores (up to 7.8) fall in the half minute before `t0`, while k6
+loads its participants. The Mac was under memory pressure: 12.2 to 14.5 GB of swap in use and a load average
 of up to 45, with other applications open. The FCFS run missed the limit narrowly and had almost no 502s, so finding
 1 does not explain it. Memory pressure is the likely cause, not a proven one. The check uses each participant's *worst* delay,
 which tends to grow with the length of the session.
