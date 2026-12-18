@@ -1,0 +1,16 @@
+{
+ "commit": "e91ad767c6886eb64ce8f240282d5903c24cd772",
+ "generator_version": 1,
+ "host": "8 vCPU (Apple M3), 16 GiB, Darwin 25.5.0; Docker VM 8 vCPU, 7.7 GiB",
+ "invariant_exit_code": 0,
+ "k6_exit_code": 0,
+ "k6_version": "v1.4.2",
+ "policy": "fcfs",
+ "scenario": "released-inventory",
+ "seed": "released-inventory-smoke",
+ "seed_config": "{\"singleton\":true,\"seed\":\"fairshot-task03\",\"seat_count\":500,\"seats_per_row\":25,\"customer_count\":2000,\"sniper_count\":200,\"hoarder_count\":200,\"human_latencies_ms\":[20,100,250],\"sniper_latency_ms\":0,\"showtime_starts_at\":\"2030-06-01T18:00:00+00:00\",\"seat_price\":15.00}",
+ "settings": "hold TTL 15s, minimum time left to pay 5s, one seat per hold, seat map polled anonymously, payment poll after load once",
+ "started_at": "2026-12-18T17:29:25Z",
+ "unresolved_after_poll": 0,
+ "unresolved_before_poll": 0
+}
