@@ -1,0 +1,331 @@
+{
+ "attribution_errors": 0,
+ "booked_seats": 0,
+ "booking_times_s": [],
+ "bookings": 0,
+ "bookings_initial": 0,
+ "bookings_initial_by_role": {},
+ "bookings_per_s_peak_10s": 0.0,
+ "bookings_released": 0,
+ "bookings_released_by_role": {},
+ "bot_share_all_bookings": null,
+ "bot_share_initial": null,
+ "bot_share_released": null,
+ "bot_share_released_contenders": null,
+ "by_bucket": {
+  "filler:100": {
+   "booked": 0,
+   "participants": 103,
+   "success_rate": 0.0
+  },
+  "filler:20": {
+   "booked": 0,
+   "participants": 95,
+   "success_rate": 0.0
+  },
+  "filler:250": {
+   "booked": 0,
+   "participants": 102,
+   "success_rate": 0.0
+  },
+  "hoarder:100": {
+   "booked": 0,
+   "participants": 67,
+   "success_rate": 0.0
+  },
+  "hoarder:20": {
+   "booked": 0,
+   "participants": 67,
+   "success_rate": 0.0
+  },
+  "hoarder:250": {
+   "booked": 0,
+   "participants": 66,
+   "success_rate": 0.0
+  },
+  "human:100": {
+   "booked": 0,
+   "participants": 430,
+   "success_rate": 0.0
+  },
+  "human:20": {
+   "booked": 0,
+   "participants": 439,
+   "success_rate": 0.0
+  },
+  "human:250": {
+   "booked": 0,
+   "participants": 431,
+   "success_rate": 0.0
+  },
+  "sniper:0": {
+   "booked": 0,
+   "participants": 200,
+   "success_rate": 0.0
+  }
+ },
+ "by_role": {
+  "filler": {
+   "booked": 0,
+   "participants": 300,
+   "success_rate": 0.0
+  },
+  "hoarder": {
+   "booked": 0,
+   "participants": 200,
+   "success_rate": 0.0
+  },
+  "human": {
+   "booked": 0,
+   "participants": 1300,
+   "success_rate": 0.0
+  },
+  "sniper": {
+   "booked": 0,
+   "participants": 200,
+   "success_rate": 0.0
+  }
+ },
+ "client_outcomes": {
+  "filler:no_hold": 300,
+  "hoarder:no_hold": 200,
+  "human:no_hold": 1300,
+  "sniper:no_hold": 200
+ },
+ "db_lock_waiters": {
+  "active_connections_max": 7.0,
+  "active_connections_mean": 0.29591836734693877,
+  "longest_wait_ms": 1.0,
+  "max": 1.0,
+  "mean": 0.00510204081632653,
+  "samples": 196,
+  "share_of_samples_waiting": 0.00510204081632653
+ },
+ "draw": {
+  "draw_seed": 4377693059952002629,
+  "late_entries": 0,
+  "late_entries_in_arrival_order": true,
+  "opening_entries": 2000,
+  "participants_in_rank_order_sha256": "c75380823c93ff53a82bc6847205e039f948e329b07a1518da57f60d57e0e7fe",
+  "rank_by_arrival_position_sha256": "3d9a4776c34a590cef5bab785a402dd2f31d87b1f3207ff2dc6386425b1c848a",
+  "ranks_match_seed": true,
+  "unranked_entries": 0
+ },
+ "draw_exit_code": 0,
+ "error_mix": {},
+ "false_positive_penalties": null,
+ "fastest_to_slowest_human_class_ratio": null,
+ "fastest_to_slowest_human_ratio": null,
+ "final_seat_status": {
+  "AVAILABLE": 500,
+  "never held": 500
+ },
+ "generator": {
+  "cpu_cores_used": 1.940813343826334,
+  "dropped_iterations": 0,
+  "elapsed_s": 97.843,
+  "iterations": 2000,
+  "k6_exit_code": 0,
+  "late_start_ms": {
+   "count": 2000,
+   "p50": 0.0,
+   "p95": 10.0,
+   "p99": 17.0
+  },
+  "participants_finished": 2000,
+  "planned_s": 64.992,
+  "worst_timer_lag_ms": {
+   "count": 2000,
+   "max": 24.0,
+   "p50": 1.0,
+   "p95": 12.049999999999955,
+   "p99": 18.0
+  }
+ },
+ "genuine_success_rate": 0.0,
+ "hoarded_seat_minutes": 0.0,
+ "hoarded_seat_minutes_by_role": {},
+ "holds_by_status": {},
+ "holds_per_s_peak_10s": 0.0,
+ "human_class_participants": 1600,
+ "human_class_success_rate": 0.0,
+ "invariant_exit_code": 0,
+ "inventory_utilization": 0.0,
+ "journey_disagreements": 0,
+ "journeys_by_role": {
+  "filler": {
+   "booked": 0,
+   "gave_up": 300,
+   "held_without_paying": 0,
+   "incomplete": 0,
+   "lost_turn": 0,
+   "payment_failed": 0,
+   "refused": 0
+  },
+  "hoarder": {
+   "booked": 0,
+   "gave_up": 200,
+   "held_without_paying": 0,
+   "incomplete": 0,
+   "lost_turn": 0,
+   "payment_failed": 0,
+   "refused": 0
+  },
+  "human": {
+   "booked": 0,
+   "gave_up": 1300,
+   "held_without_paying": 0,
+   "incomplete": 0,
+   "lost_turn": 0,
+   "payment_failed": 0,
+   "refused": 0
+  },
+  "sniper": {
+   "booked": 0,
+   "gave_up": 200,
+   "held_without_paying": 0,
+   "incomplete": 0,
+   "lost_turn": 0,
+   "payment_failed": 0,
+   "refused": 0
+  }
+ },
+ "latency_ms": {
+  "accept_offer": {
+   "count": 0,
+   "p50": null,
+   "p95": null,
+   "p99": null
+  },
+  "all": {
+   "count": 42470,
+   "p50": 2.264,
+   "p95": 5.094099999999991,
+   "p99": 38.51183999999985
+  },
+  "hold": {
+   "count": 0,
+   "p50": null,
+   "p95": null,
+   "p99": null
+  },
+  "join": {
+   "count": 2000,
+   "p50": 3.2880000000000003,
+   "p95": 122.98079999999983,
+   "p99": 1093.0895
+  },
+  "offer_status": {
+   "count": 0,
+   "p50": null,
+   "p95": null,
+   "p99": null
+  },
+  "pay": {
+   "count": 0,
+   "p50": null,
+   "p95": null,
+   "p99": null
+  },
+  "payment_status": {
+   "count": 0,
+   "p50": null,
+   "p95": null,
+   "p99": null
+  },
+  "queue_status": {
+   "count": 40467,
+   "p50": 2.223,
+   "p95": 4.789399999999994,
+   "p99": 16.528779999999767
+  },
+  "seat_map": {
+   "count": 0,
+   "p50": null,
+   "p95": null,
+   "p99": null
+  }
+ },
+ "ledger_by_status": {},
+ "leftover_initial_bookings_by_contenders": 0,
+ "participants": 2000,
+ "payments_by_status": {},
+ "queue_entries": 2000,
+ "queue_entries_by_role_and_status": {
+  "filler": {
+   "ADMITTED": 2,
+   "WAITING": 298
+  },
+  "hoarder": {
+   "WAITING": 200
+  },
+  "human": {
+   "ADMITTED": 8,
+   "WAITING": 1292
+  },
+  "sniper": {
+   "WAITING": 200
+  }
+ },
+ "released_only": {
+  "bot_claims": 0,
+  "bot_share_of_claims": null,
+  "bot_share_of_competitors": null,
+  "claims": 0,
+  "claims_by_role": {},
+  "competitors_mean": null
+ },
+ "released_seat_idle_s": {
+  "count": 0,
+  "p50": null,
+  "p95": null,
+  "p99": null
+ },
+ "released_seats": 0,
+ "released_seats_claimed_again": 0,
+ "requests_per_s": 434.06273315413466,
+ "requests_without_response": 0,
+ "scenario": "released-inventory",
+ "seats_ever_held_share": 0.0,
+ "seats_first_held_all_by_s": null,
+ "seconds_to_admission": {
+  "count": 10,
+  "p50": 38.57905297851563,
+  "p95": 58.73505939941406,
+  "p99": 59.20660719238281
+ },
+ "seconds_to_half_of_seats_booked": null,
+ "seconds_to_last_booking": null,
+ "seconds_to_reservation": {
+  "count": 0,
+  "p50": null,
+  "p95": null,
+  "p99": null
+ },
+ "seconds_to_reservation_by_role": {},
+ "seconds_to_turn": {
+  "count": 10,
+  "p50": 38.57905297851563,
+  "p95": 58.73505939941406,
+  "p99": 59.20660719238281
+ },
+ "seconds_to_turn_by_role": {
+  "filler": {
+   "count": 2,
+   "p50": 58.66956665039062,
+   "p95": 59.259001391601565,
+   "p99": 59.31139559082031
+  },
+  "human": {
+   "count": 8,
+   "p50": 37.410563964843746,
+   "p95": 50.367469409179684,
+   "p99": 51.67565716308594
+  }
+ },
+ "seed": "released-inventory-s3",
+ "server_errors": 0,
+ "turns_forfeited": 0,
+ "unresolved_after_poll": 0,
+ "unresolved_before_poll": 0
+}

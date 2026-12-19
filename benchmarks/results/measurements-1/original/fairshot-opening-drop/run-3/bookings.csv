@@ -1,0 +1,3 @@
+booking_id,user_id,hold_id,seat_id,created_ms,from_released,claimed_from,previous_user_id
+75658bf4-8ad2-4ae4-8947-4912ea84780c,1772,440aa459-a1ea-44fa-9468-b7b3ce120cf9,701,1797644370658.718000,f,AVAILABLE,
+68baa910-008b-43bc-92dd-86247423f0d8,1203,120184b1-c25f-41b2-a54b-f315748bea23,755,1797644375734.600000,f,AVAILABLE,

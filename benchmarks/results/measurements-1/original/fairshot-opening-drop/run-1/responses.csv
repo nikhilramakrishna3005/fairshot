@@ -1,0 +1,13 @@
+endpoint,role,status,code,count
+hold,human,201,,1
+hold,sniper,201,,1
+join,hoarder,201,,200
+join,human,201,,1600
+join,sniper,201,,200
+pay,human,201,,1
+pay,sniper,201,,1
+queue_status,hoarder,200,,3727
+queue_status,human,200,,21395
+queue_status,sniper,200,,35192
+seat_map,human,200,,1
+seat_map,sniper,200,,1

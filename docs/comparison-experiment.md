@@ -395,6 +395,10 @@ caffeinate -i benchmarks/run-experiment.sh --scenario opening-drop --condition e
     --runs 5 --after-pilot pilot-1 --results-set measurements-1
 ```
 
+**First measurements (2026-12-18): stopped after 27 of 40 runs.** The original condition is complete and valid (20 runs). In the
+extended condition one run missed the load generator's timing limit by 4 ms during a background job of the Mac, so it supports
+no conclusion yet: [`measurements-1`](../benchmarks/results/measurements-1/README.md).
+
 ## 12. Proposal: a controlled released-inventory experiment
 
 **Status: proposed, not implemented, not run.** It would be a separate scenario with its own plans. The existing
