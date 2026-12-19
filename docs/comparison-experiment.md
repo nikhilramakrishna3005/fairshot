@@ -399,6 +399,13 @@ caffeinate -i benchmarks/run-experiment.sh --scenario opening-drop --condition e
 extended condition one run missed the load generator's timing limit by 4 ms during a background job of the Mac, so it supports
 no conclusion yet: [`measurements-1`](../benchmarks/results/measurements-1/README.md).
 
+**Third pilots (2026-12-18, extended condition only): not accepted.** One of four runs missed the same limit during the same
+background job: [`pilot-3`](../benchmarks/results/pilot-3/README.md).
+
+**Reading the lock metrics (C5).** A policy that creates almost no holds has almost nothing to wait for. Lock waits therefore get a
+direction only when both policies sold the same share of the seats, and the report adds the lock wait per hold created. The reports in
+`measurements-1` predate this rule: their lines about fewer lock waits under FairShot are not evidence of better concurrency.
+
 ## 12. Proposal: a controlled released-inventory experiment
 
 **Status: proposed, not implemented, not run.** It would be a separate scenario with its own plans. The existing
