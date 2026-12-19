@@ -1,0 +1,34 @@
+Sat Dec 19 00:04:10 UTC 2026
+1e48b0e1ba29e6b015b179c43b9d6714ab2a1a23
+ProductName:		macOS
+ProductVersion:		26.5.1
+BuildVersion:		25F80
+Apple M3
+17179869184
+8
+Now drawing from 'AC Power'
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   228Gi   146Gi    54Gi    73%    1.3M  568M    0%   /System/Volumes/Data
+vm.swapusage: total = 5120.00M  used = 3387.12M  free = 1732.88M  (encrypted)
+19:04  up 18 days, 23:39, 2 users, load averages: 6.09 7.61 10.24
+System-wide memory free percentage: 69%
+largest applications (MB):
+chrome 0 cursor 1756 docker vm 1610.34
+docker client 28.5.1 server 28.5.1
+VM 8 cpu 8218316800 bytes 6.10.14-linuxkit
+running containers:
+fairshot-bench-frontend-1 fairshot-bench-frontend
+fairshot-bench-backend-1 fairshot-bench-backend
+fairshot-bench-postgres-1 postgres:16-alpine
+[fairshot-bench-backend:latest] sha256:fb7e5bd18dc144efd86212f15cb91bb344dd2e65271e15bf348ebebe7853c4cc
+[fairshot-bench-frontend:latest] sha256:f0545f021194fa02b023ec4b5c49d5b7f76788d7ebe6829b889e3a897aa65772
+[postgres:16-alpine] sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+BOOKING_HOLD_TTL=15s
+BOOKING_PAYMENT_MIN_REMAINING=5s
+FAIRSHOT_ADMISSION_MAX_OUTSTANDING=10
+FAIRSHOT_ADMISSION_TTL=120s
+FAIRSHOT_ALLOCATOR_INTERVAL=1s
+FAIRSHOT_OFFER_TTL=60s
+FAIRSHOT_RANDOM_SEED=
+FAIRSHOT_VISA_DEMO_SEED=false
+SPRING_PROFILES_ACTIVE=benchmark

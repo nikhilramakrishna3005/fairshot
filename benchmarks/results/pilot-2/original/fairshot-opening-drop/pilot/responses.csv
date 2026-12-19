@@ -1,0 +1,7 @@
+endpoint,role,status,code,count
+join,hoarder,201,,200
+join,human,201,,1600
+join,sniper,201,,200
+queue_status,hoarder,200,,3681
+queue_status,human,200,,21358
+queue_status,sniper,200,,35228

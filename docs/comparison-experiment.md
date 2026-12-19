@@ -364,6 +364,10 @@ condition is wrong. That is a finding for the owner to decide on, not a reason t
 FairShot, and the load generator was late in the extended runs. Details:
 [`pilot-1`](../benchmarks/results/pilot-1/README.md). Measurements may not start from this set.
 
+**Second pilots (2026-12-18): accepted.** All eight runs are valid, with unchanged limits:
+[`pilot-2`](../benchmarks/results/pilot-2/README.md). They remain valid for the gate only as long as no harness or application
+file changes.
+
 **Pilot commands.** One pair per scenario and condition, with its own seed (`<scenario>-pilot`):
 
 ```bash
