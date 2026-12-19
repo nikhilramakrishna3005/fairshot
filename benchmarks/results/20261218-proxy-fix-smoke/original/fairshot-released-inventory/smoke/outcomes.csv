@@ -1,0 +1,5 @@
+role,outcome,count
+filler,no_hold,30
+hoarder,no_hold,20
+human,no_hold,130
+sniper,no_hold,20
