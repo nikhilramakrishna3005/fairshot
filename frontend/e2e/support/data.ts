@@ -18,8 +18,6 @@ export type DemoUser = (typeof USERS)[keyof typeof USERS];
 
 const THEATER = 'Starlight Cinemas Downtown';
 const SCREEN = 'Screen 1';
-const DALLAS_CITY_ID = 1;
-const SCREEN_LOOKUP_DAYS = 14;
 /** Seeded showtimes end on 2027-01-31; test showtimes go after that so they never touch seeded inventory. */
 const FIRST_TEST_DAY = Date.UTC(2027, 2, 1);
 const TEST_DAYS = 3650;
@@ -90,21 +88,16 @@ function randomSlot(): string {
   return `${day}T${String(hour).padStart(2, '0')}:${minute}:00`;
 }
 
-/** Screen ids are not exposed directly, so the large Starlight screen is found through the upcoming seeded showtimes. */
+/** Read from the admin API, not from seeded showtimes, which run out (the last one is on 2027-01-31). */
 async function findScreenId(request: APIRequestContext): Promise<number> {
-  for (let day = 0; day < SCREEN_LOOKUP_DAYS; day++) {
-    const date = new Date(Date.now() + day * 86_400_000).toISOString().slice(0, 10);
-    const search = await json<{ items: Array<{ theaterName: string; screenName: string; screenId: number; cityId: number }> }>(
-      request,
-      `/api/showtimes?cityId=${DALLAS_CITY_ID}&date=${date}&size=50`,
-    );
-    // Unknown query parameters are ignored by the API, so prove the city filter was applied.
-    expect(search.items.map((item) => item.cityId).filter((cityId) => cityId !== DALLAS_CITY_ID), `cityId filter on ${date}`)
-      .toEqual([]);
-    const match = search.items.find((item) => item.theaterName === THEATER && item.screenName === SCREEN);
-    if (match) return match.screenId;
-  }
-  throw new Error(`No showtime for ${THEATER} ${SCREEN} in the next ${SCREEN_LOOKUP_DAYS} days`);
+  const theaters = await json<Array<{ name: string; screens: Array<{ screenId: number; name: string }> }>>(
+    request,
+    '/api/admin/theaters',
+    USERS.dallasAdmin,
+  );
+  const screen = theaters.find((theater) => theater.name === THEATER)?.screens.find((entry) => entry.name === SCREEN);
+  if (!screen) throw new Error(`${THEATER} ${SCREEN} is not visible to ${USERS.dallasAdmin.username}`);
+  return screen.screenId;
 }
 
 /**
