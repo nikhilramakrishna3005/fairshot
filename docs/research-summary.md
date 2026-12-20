@@ -40,6 +40,9 @@ When a scarce reservation opens, FCFS gives it to whoever sends a request first.
 
 Both policies allow one seat per hold in these experiments, and a hold expires after 15 s without payment.
 
+A seat comes back when a temporary hold expires or is released before payment. Cancelling a confirmed booking is not supported under either policy
+and was not studied.
+
 ## 4. Method and sample
 
 - **Participants per run:** 1,600 simulated humans with an added client delay of 20, 100 or 250 ms; 200 snipers without delay; 200 hoarders who hold a seat and

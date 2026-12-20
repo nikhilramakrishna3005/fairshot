@@ -3,10 +3,11 @@
 **Fair access to scarce reservations: a randomized admission queue, measured against first come, first served.**
 
 When a few visa interview appointments open and thousands of people want them, a first-come-first-served system gives them to whoever sends a
-request first. That favors scripts and fast connections over people who refresh a page by hand. Cancelled appointments go the same way.
+request first. That favors scripts and fast connections over people who refresh a page by hand.
 
 FairShot replaces the race with a **random draw**. Everyone who joins within an opening window has one entry per account and the same chance per entry.
-Customers are then admitted a few at a time, and a slot that comes back is **offered to the next person in line** instead of the fastest one.
+Customers are then admitted a few at a time, and a slot whose temporary hold expires or is
+released is **offered to the next person in line** instead of the fastest one.
 
 > **This is a research prototype, not a visa booking service.** FairShot is an independent engineering project. It is not affiliated with any government, embassy or
 > scheduling provider, creates no real appointments and is not deployed anywhere. All participants in the experiments are simulated.
@@ -139,6 +140,9 @@ stateDiagram-v2
 
 Only the customer who owns the offer can take an `OFFERED` seat. Nobody can take a `RELEASED` seat directly, not even with an admission.
 
+**Scope:** this covers temporary holds that expire or that the customer releases before paying. Confirmed appointments are final: an applicant cannot
+cancel one, so FairShot does not yet reallocate cancelled appointments.
+
 ## Results and trade-offs
 
 | Question | Answer from the measurements |
@@ -264,7 +268,7 @@ scripts/e2e-stack.sh up && ./run-tests.sh      # needs JDK 21+ and Node 22.18+
 
 ## Background
 
-FairShot builds on **Cinéva**, a movie booking system written as a take-home assessment for the Copart SDET Internship. Cinéva contributed the safe seat holds, simulated
+FairShot builds on **Cinéva**, a previously developed full-stack movie reservation system. Cinéva contributed the safe seat holds, simulated
 payments and the movie pages; FairShot added the queue, protected release, exclusive offers, visa pages and the experiments. Its Git history is preserved here.
 
 The project is **human-directed and AI-assisted**. The owner sets each task, makes the design decisions, reviews every pull request and decides what is merged. AI coding

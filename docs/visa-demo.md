@@ -95,6 +95,8 @@ without resetting. `scripts/visa-demo.sh reset` wipes the demo database (booking
 
 ## Limits
 
+- Reallocation covers temporary holds that expire or are released before payment. Applicants cannot cancel a confirmed
+  appointment, so a cancelled appointment is never offered to the next person.
 - Identity is a local demo account; FairShot does not verify identity and does not stop one person
   from using several accounts ([`threat-model.md`](threat-model.md)).
 - Each appointment time has its own waiting room. Joining several releases at once is not prevented

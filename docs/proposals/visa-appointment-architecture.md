@@ -37,9 +37,9 @@ proven transactional logic**.
    scarce-slot checkout invariants. They are **not** a reproduction of official visa fee
    schedules, MRV payment order, or Department of State procedures.
 6. **Lock order.** Preserve the global lock-order rules in [`fairness-model.md`](../fairness-model.md)
-   §7 **and** the documented transaction-specific exceptions (C1–C4, C6–C8): e.g. TX3 and
-   protected release lock hold→seats without queue; allocator omits showtime; cancellation
-   locks showtime before queue.
+   §7 **and** the documented transaction-specific exceptions (C1–C4, C6–C9): e.g. TX3 and
+   protected release lock hold→seats without queue; the allocator and cancellation lock the
+   showtime before the queue (the allocator since the C9 fix, Task 09C.3).
 
 ---
 
@@ -433,8 +433,8 @@ both the global rules and the **documented exceptions** (fairness-model §7.3).
 | Path | Locks taken | Exception vs full chain |
 |---|---|---|
 | **TX3** `CheckoutTransactions.confirmCaptured` | hold → seats | **No** showtime/queue (C2/C6). Expired protected → `releaseToPool` only |
-| **Protected release** `HoldService.releaseHold` | hold → seats | **No** queue (C1). Moves to `RELEASED`, allocator offers later |
-| **Allocator** `AdmissionAllocator.allocate` | queue → entries → holds → reallocation seats | **No** showtime lock (relies on cancel locking showtime first) |
+| **Protected release** `HoldService.releaseHold` | hold → seats | **No** showtime/queue (C1). Moves to `RELEASED`, allocator offers later |
+| **Allocator** `AdmissionAllocator.allocate` | showtime → queue → entries → holds → reallocation seats | None since Task 09C.3. It used to omit the showtime lock, which caused the deadlock C9 |
 | **Cancellation** | showtime → queue → entries → holds → seats | Full prefix; refuses while live admission/offer/hold/booking |
 
 ### Checkout TX3 (`CheckoutTransactions.confirmCaptured`)
