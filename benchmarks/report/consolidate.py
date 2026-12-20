@@ -22,7 +22,7 @@ CONDITIONS = ["original", "extended"]
 SCENARIOS = ["opening-drop", "released-inventory"]
 TITLES = {"opening-drop": "Opening drop", "released-inventory": "Released inventory"}
 CHECKED = ["utilization", "human_success", "human_class_success", "sniper_success", "bot_share_all"]
-PARTS = {"arrivals": "First 10 s", "long_waits": "Long waits (deadlocks)", "other": "Other"}
+PARTS = {"arrivals": "First 10 s", "long_waits": "Long waits (200 ms or more)", "other": "Other"}
 
 
 def check_recount(data, verified, condition, scenario):

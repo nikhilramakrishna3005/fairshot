@@ -110,7 +110,7 @@ The seven-day MVP is [`docs/fairshot-implementation-plan.md`](docs/fairshot-impl
 | Admission-gated one-seat holds; admission consumed in the hold transaction (unprotected showtimes keep the 10-seat limit) | Mandatory | Implemented (Task 05) |
 | Protected release (`RELEASED` seat state) | Mandatory | Implemented (Task 06) |
 | Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory | Implemented (Task 06) |
-| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C1–C4 and C6–C8 are verified, C5 is measured, C9 (a deadlock found by the benchmarks) is open |
+| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C1–C4 and C6–C8 are verified, C5 is measured, C9 (a deadlock, reproduced after the benchmarks showed long waits) is open |
 | Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory | FCFS baseline measured (Task 04). Comparison measured, 40 valid runs (Task 09C) |
 | Minimal queue and offer UI | Optional | Not started |
 | Anti-hoarding cooldowns | Optional | Not started |
@@ -151,9 +151,11 @@ flowchart LR
 
 The method is in [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md). The FCFS
 baseline ([`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md)) and the comparison of both
-policies ([`docs/comparison-results.md`](docs/comparison-results.md)) have been measured. In short: if customers wait
-long enough, FairShot sells every seat and gives humans and snipers about the same chance (28%, against 19% and
-100% under FCFS), but buyers wait minutes instead of seconds. If customers leave after a minute, it sells almost nothing.
+policies ([`docs/comparison-results.md`](docs/comparison-results.md)) have been measured. In short, for the tested model
+(scripted humans, snipers and hoarders, one account each): if customers wait up to ten minutes, FairShot sells every seat and
+gives simulated humans and snipers about the same chance (28%, against 19% and 100% under FCFS), but buyers wait minutes
+instead of seconds. If they leave after a minute, it sells almost nothing. No seat or payment invariant was violated, but the
+runs exposed a liveness defect: nine long waits across seven of ten extended FairShot runs.
 
 
 - FCFS and FairShot run on **identical synthetic workloads** generated with k6: genuine users,

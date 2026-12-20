@@ -7,15 +7,22 @@
 Values are the median of five runs, with the minimum and maximum in brackets. "In every pair" means the same direction for all five seeds.
 That is a description of these runs, not a claim of statistical significance.
 
+**Scope of every fairness statement here.** It holds for the tested participant model (§2: scripted humans, snipers and hoarders in fixed numbers, one
+account each, four fixed client delays) and, unless stated otherwise, for the **extended condition**, in which customers wait up to 600 s. It is not a
+statement about real customers, real bots or shorter patience. §6 lists the limits.
+
 ## 1. Findings
 
-1. **When customers wait long enough, FairShot removes the advantage of speed.** Humans and snipers succeed at about the same rate, close to
-   an equal chance for everyone who pays. Both policies sell all 500 seats.
-2. **When customers leave after a minute or less, FairShot fails.** It sells at most 3 of 500 seats. FCFS sells all of them.
+1. **In the extended condition, the modelled speed advantage nearly disappears under FairShot.** Simulated humans and snipers succeed at about the
+   same rate, close to an equal chance for everyone who pays. Both policies sell all 500 seats.
+2. **In the original condition, where customers leave after a minute or less, FairShot fails.** It sells at most 3 of 500 seats. FCFS sells all of them.
 3. **The price is time.** The median buyer waits 157 s instead of 5 s in the opening drop. The limit of ten admissions sets this pace, not locks.
-4. **FairShot has a deadlock that its tests did not find.** It occurred nine times in ten extended runs. No seat was lost or sold twice, but each
-   one blocked holds and payments for about a second. It is not fixed (§4.3).
-5. **No correctness violation** in any of the 40 runs.
+4. **Safety: zero seat or payment invariant violations** in all 40 runs. No seat was sold twice, no expired hold was booked, and every capture
+   belongs to one booking.
+5. **Liveness: FairShot has a concurrency defect.** Nine long-wait incidents occurred across seven of the ten extended FairShot runs. Each stalled
+   requests for up to about a second, and eight requests were refused. The cause, a deadlock between the allocator and hold requests, was reproduced
+   independently of these runs. It is not fixed in the measured version (§4.3). Finding 4 does not mean that the system is free of concurrency
+   defects: the invariant checks look at the final state, not at stalls or refused requests.
 
 ![Seats sold, and the share of humans and snipers who got a seat](../benchmarks/results/comparison-1/figures/1-outcomes.png)
 
@@ -108,21 +115,25 @@ FairShot sends 2.2 (opening drop) to 3.1 (released inventory) times as many requ
 proxy had to be changed to carry this; the application's own proxy still has that limit (about 470 requests/s,
 [`comparison-experiment.md`](comparison-experiment.md) §11).
 
-### 4.3 Deadlocks between the allocator and hold requests
+### 4.3 Liveness defect: long waits and the deadlock behind them
+
+**Observed in the measurements:** nine long-wait incidents across seven of the ten extended FairShot runs.
 
 | FairShot, extended condition, 10 runs | Count |
 |---|---|
-| Long lock waits, in 7 of the 10 runs | 9 |
+| Long-wait incidents (a lock wait of 200 ms or more after the arrivals) | 9 |
+| Runs with at least one incident | 7 of 10 |
 | Hold or offer requests refused with `SEATS_BUSY` after about 1 s | 8 |
 | Requests that took 200 ms or more during these waits | 40 |
 | Offers made in total | 557 |
-| Seats lost, sold twice, or turns lost because of it | 0 |
+| Seat or payment invariant violations; turns lost | 0 |
 
 FCFS had none. The original condition had none, because no seat was released. Earlier pilots show the same pattern.
 
 ![Contention](../benchmarks/results/comparison-1/figures/5-contention.png)
 
-**Cause.**
+**Cause, established by reproduction.** The runs recorded lock waits and refusals, but not PostgreSQL's error codes. That the nine incidents are this
+deadlock is therefore an inference, although a close fit.
 
 1. A hold or offer request locks the `showtime` row and waits for the `admission_queue` row.
 2. The allocator holds the queue row. In one transaction it releases a seat whose hold expired and offers the same seat to the next customer, so it
@@ -139,7 +150,7 @@ statement.
 - *Recorded runs:* in eight of the nine cases the seat history shows 997 to 1,002 ms between release and offer; the median of all offers is
   about 1.5 ms. The same eight each refused one request. In the ninth no request was refused, which fits the allocator being the one cancelled, but
   this was not recorded.
-- *Reproduction:* a temporary test ran the real allocator on PostgreSQL 16 against a transaction that took the request's first two locks.
+- *Independent reproduction:* a temporary test, separate from the benchmark, ran the real allocator on PostgreSQL 16 against a transaction that took the request's first two locks.
   It ended with `40P01 deadlock detected` after 1,007 ms. When the seat had been released before the pass, the allocator did not wait at all. The test
   is not in the repository because it documents a defect instead of guarding against it.
 
@@ -162,11 +173,13 @@ once, locks could become the limit.
 
 | FairShot gains | FairShot pays |
 |---|---|
-| Equal success at every delay | Buyers wait minutes instead of seconds |
+| Similar success at every tested delay | Buyers wait minutes instead of seconds |
 | Snipers' share of seats falls from 40% to about 11% | Almost nothing is sold if customers do not wait |
 | 8.9 to 9.2 percentage points more humans get a seat | 2.2 to 3.1 times the requests |
 | Released seats go to the next in line, not to the fastest | Released seats stay idle for about 3 s |
-| | Occasional stalls of 1 s until the deadlock is fixed |
+| | Occasional stalls of about 1 s until the deadlock is fixed |
+
+The gains were measured in the extended condition with the tested participant model only.
 
 All seats were sold within 284 s in the extended condition. The measurements do not show where between one and five minutes of patience FairShot
 starts to work, because no other patience was tested.
