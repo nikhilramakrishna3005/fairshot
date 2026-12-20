@@ -171,7 +171,7 @@ visa fee must remain positive (e.g. `$185.00` simulated MRV-style fee — fictio
 | Late capture vs reallocation / accept (C2, C6) | `ProtectedHoldIT`, `OfferConcurrencyIT` |
 | Allocator vs accept / release / cancel (C1, C4, C6, C7) | `OfferConcurrencyIT`, `OfferAllocationIT` |
 
-C5 (throughput cost of serialization) was measured in Task 09C, which also found the open deadlock C9 —
+C5 (throughput cost of serialization) was measured in Task 09C, which also found the deadlock C9 (fixed in Task 09C.3) —
 [`fairness-model.md`](../fairness-model.md) §7.3.
 
 ### 2.8 Benchmark infrastructure and invariant checker
