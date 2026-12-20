@@ -11,9 +11,10 @@ In simulated sales of 500 seats to 2,000 participants with one account each:
 
 - **If customers wait up to ten minutes,** FairShot sells every seat. Simulated humans book at a rate of 27.7% instead of 18.8% under first-come-first-served
   (FCFS): +8.9 percentage points, or 48% more in relative terms. Simulated snipers fall from 100% to 28.5%.
-- **The gain goes to slower customers.** Humans with 250 ms of added delay go from 10.5% to 28.9%. Those with 20 ms gain nothing consistent.
+- **The gain goes to slower customers.** Humans with 250 ms of added delay go from 10.5% to 28.9%. Those with 20 ms show no
+  consistent improvement across the five paired runs.
 - **If customers leave within a minute,** FairShot sells at most 3 of 500 seats. FCFS sells all of them.
-- **The price is waiting.** The median successful buyer needs 157 s instead of 5 s, and the system handles 2.3 to 3.1 times as many requests.
+- **The price is waiting.** The median successful buyer needs 157 s instead of 5 s, and a whole run makes 2.3 to 3.1 times as many requests in total.
 - **Many accounts still pay off.** With 100 accounts, one person is about 81 times as likely as another customer to get one of the first 10 places in the queue.
 
 FairShot reduces the advantage of speed under these conditions. It does not detect bots, it does not prevent multiple accounts, and whether it is *fairer* depends on
@@ -88,8 +89,9 @@ Simulated humans in the opening drop, extended patience. SD is the sample standa
 
 <!-- /table -->
 
-Under FCFS, success falls as the delay grows. Under FairShot, the three groups lie within the variation between runs. **The 20 ms group does not benefit:**
-its difference changes sign between pairs.
+Under FCFS, success falls as the delay grows. Under FairShot, the three groups lie within the variation between runs. **The 20 ms group shows no
+consistent improvement across the five paired runs:** FairShot was higher in two pairs and not higher in the other three, and the median paired difference
+is -0.2 pp, although FairShot's median is higher than FCFS's. That is no evidence of a gain, and no proof that there is no effect.
 
 ![Booking success by added delay; every dot is one run](../benchmarks/results/comparison-1/figures/2-success-by-delay.png)
 
@@ -130,7 +132,10 @@ conditions was tested.
 
 - **Waiting:** the first row runs from a participant's planned start to the confirmed booking and covers successful buyers only. The limit of ten outstanding
   admissions sets FairShot's pace: about 8.7 of 10 slots were busy, for about 3 s each. That gives about three customers per second.
-- **Requests:** FairShot's customers poll their place in the queue. Per run this makes 2.3 (opening drop) to 3.1 (released inventory) times as many requests.
+- **Requests, two different measures.** *Requests per run* is the total overhead: all requests that 2,000 participants send from start to end. FairShot's
+  customers poll their place in the queue, so the total is 2.3 (opening drop) to 3.1 (released inventory) times as high. *Requests per second* is that total
+  divided by the length of the run, about eleven minutes under both policies. It is an average rate, not a peak and not the capacity of the system. The
+  two ratios are similar here only because the runs are equally long.
 - **Serialization:** every protected hold locks the same two rows. At this pace that costs little, and hold and payment requests respond faster than under FCFS because
   fewer arrive at once. The burst moves to joining: in the first 10 s of the opening drop, estimated lock waiting was 18.0 connection-seconds under FairShot and 13.5
   under FCFS. The protected path never received more than 10 holds in one second, so its ceiling is unknown.
@@ -185,6 +190,10 @@ which principle is right.
   not measured at full size. **No number here describes the current version.**
 - **One machine and one demand level.** Load generator and system share a Mac; delays are waits in the client, not real network latency. 2,000 participants, 500 seats
   and the mix of roles were fixed. Read the times as a comparison, not as production performance.
+- **The benchmark proxy is not the application's proxy.** Both policies ran behind an nginx configuration that reuses connections to the backend
+  ([`benchmarks/nginx/default.conf`](../benchmarks/nginx/default.conf)). The regular one ([`frontend/nginx/default.conf`](../frontend/nginx/default.conf)) opens a
+  connection for every request. In the [first pilots](../benchmarks/results/pilot-1/README.md) this ran out of ports and answered 502 above about 470 requests per second. FairShot's
+  average rates in the extended condition (641 and 829) are above that, so the regular stack could not carry this demand. This limit has not been removed.
 - **Simple adversaries.** The snipers do not adapt, for example by using many accounts or sharing admissions.
 
 ## 9. Checking the numbers
