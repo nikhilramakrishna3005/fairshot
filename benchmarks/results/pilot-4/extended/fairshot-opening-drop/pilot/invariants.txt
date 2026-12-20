@@ -1,0 +1,17 @@
+=== Summary ===
+ bookings | booked_seats | holds | benchmark_holds | payment_attempts | captured | voided | unresolved_payments | invariant_violations 
+----------+--------------+-------+-----------------+------------------+----------+--------+---------------------+----------------------
+      500 |          500 |   557 |             557 |              522 |      500 |      0 |                   0 |                    0
+(1 row)
+
+=== Invariant violations (any row fails the check) ===
+ invariant | detail 
+-----------+--------
+(0 rows)
+
+=== Unresolved payment outcomes (reported, not violations) ===
+ payment_id | hold_id | attempt_status | ledger_status | amount | meaning 
+------------+---------+----------------+---------------+--------+---------
+(0 rows)
+
+RESULT: PASS (no invariant violations)

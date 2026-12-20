@@ -1,0 +1,485 @@
+[overnight] 21:08:37 Starting. Progress: tail -f /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/pilot-4/overnight-log.txt
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 799B done
+#2 DONE 0.0s
+
+#3 [backend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 821B done
+#3 DONE 0.0s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-alpine
+#4 ...
+
+#5 [frontend internal] load metadata for docker.io/nginxinc/nginx-unprivileged:1.29-alpine
+#5 DONE 4.2s
+
+#6 [backend internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#6 DONE 4.3s
+
+#7 [backend internal] load metadata for docker.io/library/eclipse-temurin:21-jre
+#7 DONE 4.3s
+
+#4 [frontend internal] load metadata for docker.io/library/node:22-alpine
+#4 DONE 4.3s
+
+#8 [backend internal] load .dockerignore
+#8 transferring context: 113B done
+#8 DONE 0.0s
+
+#9 [frontend internal] load .dockerignore
+#9 transferring context: 136B done
+#9 DONE 0.0s
+
+#10 [backend internal] load build context
+#10 DONE 0.0s
+
+#11 [frontend internal] load build context
+#11 DONE 0.0s
+
+#12 [backend build 1/8] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d
+#12 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d 0.0s done
+#12 DONE 0.0s
+
+#13 [frontend stage-1 1/4] FROM docker.io/nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+#13 resolve docker.io/nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+#13 resolve docker.io/nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6 0.0s done
+#13 DONE 0.0s
+
+#14 [backend stage-1 1/4] FROM docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
+#14 resolve docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b 0.0s done
+#14 DONE 0.0s
+
+#15 [frontend build 1/6] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#15 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.0s done
+#15 DONE 0.0s
+
+#11 [frontend internal] load build context
+#11 transferring context: 5.70kB done
+#11 DONE 0.0s
+
+#10 [backend internal] load build context
+#10 transferring context: 16.70kB 0.0s done
+#10 DONE 0.0s
+
+#16 [frontend build 6/6] RUN npm test && npm run build
+#16 CACHED
+
+#17 [frontend build 3/6] COPY package.json package-lock.json ./
+#17 CACHED
+
+#18 [frontend stage-1 3/4] COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
+#18 CACHED
+
+#19 [frontend build 5/6] COPY . .
+#19 CACHED
+
+#20 [frontend build 4/6] RUN npm ci --no-audit --no-fund
+#20 CACHED
+
+#21 [frontend build 2/6] WORKDIR /app
+#21 CACHED
+
+#22 [frontend stage-1 2/4] COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+#22 CACHED
+
+#23 [frontend stage-1 4/4] COPY --from=build /app/dist /usr/share/nginx/html
+#23 CACHED
+
+#24 [backend build 6/8] RUN ./mvnw -B -ntp dependency:go-offline
+#24 CACHED
+
+#25 [backend build 4/8] COPY .mvn/ .mvn/
+#25 CACHED
+
+#26 [backend stage-1 3/4] WORKDIR /app
+#26 CACHED
+
+#27 [backend stage-1 2/4] RUN groupadd --system app && useradd --system --gid app --no-create-home app
+#27 CACHED
+
+#28 [backend build 7/8] COPY src/ src/
+#28 CACHED
+
+#29 [backend build 2/8] RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
+#29 CACHED
+
+#30 [backend build 3/8] WORKDIR /workspace
+#30 CACHED
+
+#31 [backend build 5/8] COPY mvnw pom.xml ./
+#31 CACHED
+
+#32 [backend build 8/8] RUN ./mvnw -B -ntp package -DskipTests
+#32 CACHED
+
+#33 [backend stage-1 4/4] COPY --from=build /workspace/target/movie-booking-backend.jar app.jar
+#33 CACHED
+
+#34 [backend] exporting to image
+#34 exporting layers done
+#34 exporting manifest sha256:a18da1cd02956de7bf491de6ace4879af4b109522e92effc31f068ad1a60d831 done
+#34 exporting config sha256:1c5e245bf16f7d65731799bd0caf13266511ce22acf3a2b31f488b41f44a9242 done
+#34 exporting attestation manifest sha256:cccd4563709d18ba5a9f55a01cd211ce4cb01de24ac6fc5e2c46f0e35d00ff07 0.0s done
+#34 exporting manifest list sha256:55463b7ebdf06d7bfcd156e6c62fde3d23d0565fbb761b2724312738069bbb61 done
+#34 naming to docker.io/library/fairshot-bench-backend:latest done
+#34 unpacking to docker.io/library/fairshot-bench-backend:latest done
+#34 DONE 0.1s
+
+#35 [frontend] exporting to image
+#35 exporting layers done
+#35 exporting manifest sha256:a06bd0bfad5fce28f318e93a1f1b9c08dd7b3a9d79a618dcf1b70f0fc425e155 done
+#35 exporting config sha256:ae5d17b95d1799cf730b7c478fab2d3b29dc1629b7c30b56927814f1ba5aaf1b done
+#35 exporting attestation manifest sha256:34e1a5695e3831e37cb442996457a1f5a35f4a2dadd3b229f54ecdb4de1e4cc2 0.0s done
+#35 exporting manifest list sha256:9bddf5988621d9e455bfc835d598e7a03deec3db438df154baddf0457f4ffd3c done
+#35 naming to docker.io/library/fairshot-bench-frontend:latest done
+#35 unpacking to docker.io/library/fairshot-bench-frontend:latest done
+#35 DONE 0.1s
+
+#36 [backend] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [frontend] resolving provenance for metadata file
+#37 DONE 0.0s
+ fairshot-bench-backend  Built
+ fairshot-bench-frontend  Built
+ Network fairshot-bench_default  Creating
+ Network fairshot-bench_default  Created
+ Container fairshot-bench-postgres-1  Creating
+ Container fairshot-bench-postgres-1  Created
+ Container fairshot-bench-backend-1  Creating
+ Container fairshot-bench-backend-1  Created
+ Container fairshot-bench-frontend-1  Creating
+ Container fairshot-bench-frontend-1  Created
+ Container fairshot-bench-postgres-1  Starting
+ Container fairshot-bench-postgres-1  Started
+ Container fairshot-bench-postgres-1  Waiting
+ Container fairshot-bench-postgres-1  Healthy
+ Container fairshot-bench-backend-1  Starting
+ Container fairshot-bench-backend-1  Started
+ Container fairshot-bench-backend-1  Waiting
+ Container fairshot-bench-backend-1  Healthy
+ Container fairshot-bench-frontend-1  Starting
+ Container fairshot-bench-frontend-1  Started
+ Container fairshot-bench-backend-1  Waiting
+ Container fairshot-bench-frontend-1  Waiting
+ Container fairshot-bench-postgres-1  Waiting
+ Container fairshot-bench-backend-1  Healthy
+ Container fairshot-bench-postgres-1  Healthy
+ Container fairshot-bench-frontend-1  Healthy
+[bench] Benchmark stack is up: API at http://127.0.0.1:3100/api, database fairshot_bench on 127.0.0.1:5433
+ Container fairshot-bench-frontend-1  Stopping
+ Container fairshot-bench-frontend-1  Stopped
+ Container fairshot-bench-frontend-1  Removing
+ Container fairshot-bench-frontend-1  Removed
+ Container fairshot-bench-backend-1  Stopping
+ Container fairshot-bench-backend-1  Stopped
+ Container fairshot-bench-backend-1  Removing
+ Container fairshot-bench-backend-1  Removed
+ Container fairshot-bench-postgres-1  Stopping
+ Container fairshot-bench-postgres-1  Stopped
+ Container fairshot-bench-postgres-1  Removing
+ Container fairshot-bench-postgres-1  Removed
+ Volume fairshot-bench_postgres-data  Removing
+ Network fairshot-bench_default  Removing
+ Volume fairshot-bench_postgres-data  Removed
+ Network fairshot-bench_default  Removed
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.06kB done
+#1 DONE 0.0s
+
+#2 [frontend internal] load build definition from Dockerfile
+#2 transferring dockerfile: 799B 0.0s done
+#2 DONE 0.0s
+
+#3 [backend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 821B 0.0s done
+#3 DONE 0.0s
+
+#4 [backend internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#4 ...
+
+#5 [backend internal] load metadata for docker.io/library/eclipse-temurin:21-jre
+#5 DONE 0.3s
+
+#6 [frontend internal] load metadata for docker.io/library/node:22-alpine
+#6 DONE 0.3s
+
+#7 [frontend internal] load metadata for docker.io/nginxinc/nginx-unprivileged:1.29-alpine
+#7 DONE 0.3s
+
+#4 [backend internal] load metadata for docker.io/library/eclipse-temurin:21-jdk
+#4 DONE 0.3s
+
+#8 [frontend internal] load .dockerignore
+#8 transferring context: 136B done
+#8 DONE 0.0s
+
+#9 [backend internal] load .dockerignore
+#9 transferring context: 113B done
+#9 DONE 0.0s
+
+#10 [backend build 1/8] FROM docker.io/library/eclipse-temurin:21-jdk@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d
+#10 resolve docker.io/library/eclipse-temurin:21-jdk@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d 0.0s done
+#10 DONE 0.0s
+
+#11 [frontend build 1/6] FROM docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400
+#11 resolve docker.io/library/node:22-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400 0.0s done
+#11 DONE 0.1s
+
+#12 [frontend stage-1 1/4] FROM docker.io/nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6
+#12 resolve docker.io/nginxinc/nginx-unprivileged:1.29-alpine@sha256:0c79d56aee561a1d81c63f00eee5fb5fe29279560cdc55e91425133104c7fbe6 0.0s done
+#12 DONE 0.1s
+
+#13 [backend stage-1 1/4] FROM docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
+#13 resolve docker.io/library/eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b 0.0s done
+#13 DONE 0.1s
+
+#14 [frontend internal] load build context
+#14 transferring context: 5.70kB done
+#14 DONE 0.0s
+
+#15 [frontend stage-1 3/4] COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
+#15 CACHED
+
+#16 [frontend build 4/6] RUN npm ci --no-audit --no-fund
+#16 CACHED
+
+#17 [frontend build 2/6] WORKDIR /app
+#17 CACHED
+
+#18 [frontend build 3/6] COPY package.json package-lock.json ./
+#18 CACHED
+
+#19 [frontend build 5/6] COPY . .
+#19 CACHED
+
+#20 [frontend stage-1 2/4] COPY nginx/default.conf /etc/nginx/conf.d/default.conf
+#20 CACHED
+
+#21 [frontend build 6/6] RUN npm test && npm run build
+#21 CACHED
+
+#22 [frontend stage-1 4/4] COPY --from=build /app/dist /usr/share/nginx/html
+#22 CACHED
+
+#23 [backend internal] load build context
+#23 transferring context: 16.70kB done
+#23 DONE 0.0s
+
+#24 [backend stage-1 2/4] RUN groupadd --system app && useradd --system --gid app --no-create-home app
+#24 CACHED
+
+#25 [backend build 3/8] WORKDIR /workspace
+#25 CACHED
+
+#26 [backend build 4/8] COPY .mvn/ .mvn/
+#26 CACHED
+
+#27 [backend stage-1 3/4] WORKDIR /app
+#27 CACHED
+
+#28 [backend build 2/8] RUN apt-get update && apt-get install -y --no-install-recommends unzip && rm -rf /var/lib/apt/lists/*
+#28 CACHED
+
+#29 [backend build 7/8] COPY src/ src/
+#29 CACHED
+
+#30 [backend build 8/8] RUN ./mvnw -B -ntp package -DskipTests
+#30 CACHED
+
+#31 [backend build 6/8] RUN ./mvnw -B -ntp dependency:go-offline
+#31 CACHED
+
+#32 [backend build 5/8] COPY mvnw pom.xml ./
+#32 CACHED
+
+#33 [backend stage-1 4/4] COPY --from=build /workspace/target/movie-booking-backend.jar app.jar
+#33 CACHED
+
+#34 [backend] exporting to image
+#34 exporting layers done
+#34 exporting manifest sha256:a18da1cd02956de7bf491de6ace4879af4b109522e92effc31f068ad1a60d831 done
+#34 exporting config sha256:1c5e245bf16f7d65731799bd0caf13266511ce22acf3a2b31f488b41f44a9242 done
+#34 exporting attestation manifest sha256:2565c5965525973a9444a193b5c29b1238e984dfb3a4d41dfb9913aff1a10c2d
+#34 exporting attestation manifest sha256:2565c5965525973a9444a193b5c29b1238e984dfb3a4d41dfb9913aff1a10c2d 0.0s done
+#34 exporting manifest list sha256:b60e8d52753aac2037640d4bdca5df658fffde56e9025bba21d4137fe354cee2 done
+#34 naming to docker.io/library/fairshot-bench-backend:latest done
+#34 unpacking to docker.io/library/fairshot-bench-backend:latest done
+#34 DONE 0.1s
+
+#35 [frontend] exporting to image
+#35 exporting layers done
+#35 exporting manifest sha256:a06bd0bfad5fce28f318e93a1f1b9c08dd7b3a9d79a618dcf1b70f0fc425e155 done
+#35 exporting config sha256:ae5d17b95d1799cf730b7c478fab2d3b29dc1629b7c30b56927814f1ba5aaf1b done
+#35 exporting attestation manifest sha256:a27a10142ad8380c15f9da0e9f01c4cd72c45468e066a6a37fd6492744b1f110 0.0s done
+#35 exporting manifest list sha256:1a2245de494696bac1947a5d1b8fe488d645918686ae6f3f60d575f24ae7120b done
+#35 naming to docker.io/library/fairshot-bench-frontend:latest done
+#35 unpacking to docker.io/library/fairshot-bench-frontend:latest done
+#35 DONE 0.1s
+
+#36 [backend] resolving provenance for metadata file
+#36 DONE 0.0s
+
+#37 [frontend] resolving provenance for metadata file
+#37 DONE 0.0s
+ fairshot-bench-backend  Built
+ fairshot-bench-frontend  Built
+ Network fairshot-bench_default  Creating
+ Network fairshot-bench_default  Created
+ Volume fairshot-bench_postgres-data  Creating
+ Volume fairshot-bench_postgres-data  Created
+ Container fairshot-bench-postgres-1  Creating
+ Container fairshot-bench-postgres-1  Created
+ Container fairshot-bench-backend-1  Creating
+ Container fairshot-bench-backend-1  Created
+ Container fairshot-bench-frontend-1  Creating
+ Container fairshot-bench-frontend-1  Created
+ Container fairshot-bench-postgres-1  Starting
+ Container fairshot-bench-postgres-1  Started
+ Container fairshot-bench-postgres-1  Waiting
+ Container fairshot-bench-postgres-1  Healthy
+ Container fairshot-bench-backend-1  Starting
+ Container fairshot-bench-backend-1  Started
+ Container fairshot-bench-backend-1  Waiting
+ Container fairshot-bench-backend-1  Healthy
+ Container fairshot-bench-frontend-1  Starting
+ Container fairshot-bench-frontend-1  Started
+ Container fairshot-bench-postgres-1  Waiting
+ Container fairshot-bench-backend-1  Waiting
+ Container fairshot-bench-frontend-1  Waiting
+ Container fairshot-bench-backend-1  Healthy
+ Container fairshot-bench-postgres-1  Healthy
+ Container fairshot-bench-frontend-1  Healthy
+[bench] Benchmark stack is up: API at http://127.0.0.1:3100/api, database fairshot_bench on 127.0.0.1:5433
+[overnight] 21:09:29 pilot-4: opening-drop
+[quiet] waiting since 21:09:31: the next synchronization is expected before the run would end
+[quiet] waiting since 21:29:24: a synchronization has just run
+[bench] Run fcfs extended opening-drop-pilot -> benchmarks/results/pilot-4/extended/fcfs-opening-drop/pilot
+plan opening-drop seed=opening-drop-pilot: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fairshot extended opening-drop-pilot -> benchmarks/results/pilot-4/extended/fairshot-opening-drop/pilot
+plan opening-drop seed=opening-drop-pilot: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[overnight] 21:55:40 pilot-4: released-inventory
+[bench] Run fcfs extended released-inventory-pilot -> benchmarks/results/pilot-4/extended/fcfs-released-inventory/pilot
+plan released-inventory seed=released-inventory-pilot: 2000 participants {'human': 1300, 'filler': 300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[quiet] waiting since 22:07:12: the next synchronization is expected before the run would end
+[quiet] waiting since 22:29:41: a synchronization has just run
+[bench] Run fairshot extended released-inventory-pilot -> benchmarks/results/pilot-4/extended/fairshot-released-inventory/pilot
+plan released-inventory seed=released-inventory-pilot: 2000 participants {'human': 1300, 'filler': 300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+wrote /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/pilot-4/extended/comparison-opening-drop-pilot/comparison.md from 1 run(s) per policy; it supports no conclusions
+wrote /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/pilot-4/extended/comparison-released-inventory-pilot/comparison.md from 1 run(s) per policy; it supports no conclusions
+[overnight] 22:44:05 All four pilots are valid and comparable. Starting the 20 measurements
+[overnight] 22:44:05 measurements-2: opening-drop
+[bench] Run fcfs extended opening-drop-s1 -> benchmarks/results/measurements-2/extended/fcfs-opening-drop/run-1
+plan opening-drop seed=opening-drop-s1: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fairshot extended opening-drop-s1 -> benchmarks/results/measurements-2/extended/fairshot-opening-drop/run-1
+plan opening-drop seed=opening-drop-s1: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[quiet] waiting since 23:07:28: the next synchronization is expected before the run would end
+[quiet] waiting since 23:29:36: a synchronization has just run
+[bench] Run fairshot extended opening-drop-s2 -> benchmarks/results/measurements-2/extended/fairshot-opening-drop/run-2
+plan opening-drop seed=opening-drop-s2: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fcfs extended opening-drop-s2 -> benchmarks/results/measurements-2/extended/fcfs-opening-drop/run-2
+plan opening-drop seed=opening-drop-s2: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fcfs extended opening-drop-s3 -> benchmarks/results/measurements-2/extended/fcfs-opening-drop/run-3
+plan opening-drop seed=opening-drop-s3: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[quiet] waiting since 00:06:45: the next synchronization is expected before the run would end
+[quiet] waiting since 00:29:12: a synchronization has just run
+[bench] Run fairshot extended opening-drop-s3 -> benchmarks/results/measurements-2/extended/fairshot-opening-drop/run-3
+plan opening-drop seed=opening-drop-s3: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fairshot extended opening-drop-s4 -> benchmarks/results/measurements-2/extended/fairshot-opening-drop/run-4
+plan opening-drop seed=opening-drop-s4: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fcfs extended opening-drop-s4 -> benchmarks/results/measurements-2/extended/fcfs-opening-drop/run-4
+plan opening-drop seed=opening-drop-s4: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[quiet] waiting since 01:07:14: the next synchronization is expected before the run would end
+[quiet] waiting since 01:29:43: a synchronization has just run
+[bench] Run fcfs extended opening-drop-s5 -> benchmarks/results/measurements-2/extended/fcfs-opening-drop/run-5
+plan opening-drop seed=opening-drop-s5: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fairshot extended opening-drop-s5 -> benchmarks/results/measurements-2/extended/fairshot-opening-drop/run-5
+plan opening-drop seed=opening-drop-s5: 2000 participants {'human': 1600, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+wrote /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/measurements-2/extended/fcfs-opening-drop/report.md from 5 runs
+wrote /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/measurements-2/extended/fairshot-opening-drop/report.md from 5 runs
+[overnight] 01:55:48 measurements-2: released-inventory
+[bench] Run fcfs extended released-inventory-s1 -> benchmarks/results/measurements-2/extended/fcfs-released-inventory/run-1
+plan released-inventory seed=released-inventory-s1: 2000 participants {'human': 1300, 'filler': 300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[quiet] waiting since 02:07:16: the next synchronization is expected before the run would end
+[quiet] waiting since 02:30:04: a synchronization has just run
+[bench] Run fairshot extended released-inventory-s1 -> benchmarks/results/measurements-2/extended/fairshot-released-inventory/run-1
+plan released-inventory seed=released-inventory-s1: 2000 participants {'human': 1300, 'filler': 300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fairshot extended released-inventory-s2 -> benchmarks/results/measurements-2/extended/fairshot-released-inventory/run-2
+plan released-inventory seed=released-inventory-s2: 2000 participants {'human': 1300, 'filler': 300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fcfs extended released-inventory-s2 -> benchmarks/results/measurements-2/extended/fcfs-released-inventory/run-2
+plan released-inventory seed=released-inventory-s2: 2000 participants {'human': 1300, 'filler': 300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[quiet] waiting since 03:07:29: the next synchronization is expected before the run would end
+[quiet] waiting since 03:29:56: a synchronization has just run
+[bench] Run fcfs extended released-inventory-s3 -> benchmarks/results/measurements-2/extended/fcfs-released-inventory/run-3
+plan released-inventory seed=released-inventory-s3: 2000 participants {'human': 1300, 'filler': 300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fairshot extended released-inventory-s3 -> benchmarks/results/measurements-2/extended/fairshot-released-inventory/run-3
+plan released-inventory seed=released-inventory-s3: 2000 participants {'human': 1300, 'filler': 300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fairshot extended released-inventory-s4 -> benchmarks/results/measurements-2/extended/fairshot-released-inventory/run-4
+plan released-inventory seed=released-inventory-s4: 2000 participants {'filler': 300, 'human': 1300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[quiet] waiting since 04:07:02: the next synchronization is expected before the run would end
+[quiet] waiting since 04:29:51: a synchronization has just run
+[bench] Run fcfs extended released-inventory-s4 -> benchmarks/results/measurements-2/extended/fcfs-released-inventory/run-4
+plan released-inventory seed=released-inventory-s4: 2000 participants {'filler': 300, 'human': 1300, 'hoarder': 200, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fcfs extended released-inventory-s5 -> benchmarks/results/measurements-2/extended/fcfs-released-inventory/run-5
+plan released-inventory seed=released-inventory-s5: 2000 participants {'human': 1300, 'hoarder': 200, 'filler': 300, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+[bench] Run fairshot extended released-inventory-s5 -> benchmarks/results/measurements-2/extended/fairshot-released-inventory/run-5
+plan released-inventory seed=released-inventory-s5: 2000 participants {'human': 1300, 'hoarder': 200, 'filler': 300, 'sniper': 200}
+[bench]   k6 exit 0, invariants exit 0, draw check exit 0, unresolved payments 0 -> 0
+wrote /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/measurements-2/extended/fcfs-released-inventory/report.md from 5 runs
+wrote /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/measurements-2/extended/fairshot-released-inventory/report.md from 5 runs
+wrote /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/measurements-2/extended/comparison-opening-drop/comparison.md from 5 run(s) per policy
+wrote /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/measurements-2/extended/comparison-released-inventory/comparison.md from 5 run(s) per policy
+[overnight] 05:07:22 Archiving and stopping the benchmark stack; please wait
+[archive] 4 raw files match their committed checksums
+total 152368
+-rw-r--r--@ 1 nikhilramakrishna  staff  78008320 Dec 20 05:07 raw.tar.part-aa
+-rw-r--r--@ 1 nikhilramakrishna  staff        82 Dec 20 05:07 SHA256SUMS
+[archive] 4 raw files match their committed checksums
+[archive] 20 raw files match their committed checksums
+total 765952
+-rw-r--r--@ 1 nikhilramakrishna  staff  392161280 Dec 20 05:07 raw.tar.part-aa
+-rw-r--r--@ 1 nikhilramakrishna  staff         82 Dec 20 05:07 SHA256SUMS
+[archive] 20 raw files match their committed checksums
+ Container fairshot-bench-frontend-1  Stopping
+ Container fairshot-bench-frontend-1  Stopped
+ Container fairshot-bench-frontend-1  Removing
+ Container fairshot-bench-frontend-1  Removed
+ Container fairshot-bench-backend-1  Stopping
+ Container fairshot-bench-backend-1  Stopped
+ Container fairshot-bench-backend-1  Removing
+ Container fairshot-bench-backend-1  Removed
+ Container fairshot-bench-postgres-1  Stopping
+ Container fairshot-bench-postgres-1  Stopped
+ Container fairshot-bench-postgres-1  Removing
+ Container fairshot-bench-postgres-1  Removed
+ Network fairshot-bench_default  Removing
+ Network fairshot-bench_default  Removed
+[overnight] 05:07:25 complete: 4 pilots and 20 measurements, all valid
+[overnight] 05:07:25 Summary: /Users/nikhilramakrishna/Documents/fairshot/benchmarks/results/pilot-4/overnight-summary.txt

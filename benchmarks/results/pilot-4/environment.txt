@@ -1,0 +1,45 @@
+Sun Dec 20 02:09:28 UTC 2026
+51e648ef3fb91f07a486f586e0a98e2f50f07739
+ProductName:		macOS
+ProductVersion:		26.5.1
+BuildVersion:		25F80
+Apple M3
+17179869184
+8
+Now drawing from 'AC Power'
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   228Gi   143Gi    63Gi    70%    1.5M  657M    0%   /System/Volumes/Data
+vm.swapusage: total = 0.00M  used = 0.00M  free = 0.00M  (encrypted)
+21:09  up 4 mins, 2 users, load averages: 24.16 31.62 15.39
+System-wide memory free percentage: 88%
+largest processes (KB):
+2657088 /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine
+366656 /opt/homebrew/opt/mysql/bin/mysqld
+359168 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+266448 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mds_stores
+247008 /System/Library/CoreServices/Spotlight.app/Contents/MacOS/Spotlight
+238288 /Applications/Docker.app/Contents/MacOS/com.docker.backend
+223200 /Applications/Docker.app/Contents/MacOS/Docker Desktop.app/Contents/MacOS/Docker Desktop
+218928 /Applications/Docker.app/Contents/MacOS/Docker Desktop.app/Contents/Frameworks/Docker Desktop Helper (Renderer).app/Contents/MacOS/Docker Desktop Helper (Renderer)
+211728 /System/Library/PrivateFrameworks/MediaAnalysis.framework/Versions/A/mediaanalysisd
+197056 /System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/corespotlightd
+166352 /System/Library/PrivateFrameworks/AppleNeuralEngine.framework/XPCServices/ANECompilerService.xpc/Contents/MacOS/ANECompilerService
+157120 /System/Applications/Utilities/Terminal.app/Contents/MacOS/Terminal
+docker client 28.5.1 server 28.5.1
+VM 8 cpu 8218316800 bytes 6.10.14-linuxkit
+running containers:
+fairshot-bench-frontend-1 fairshot-bench-frontend
+fairshot-bench-backend-1 fairshot-bench-backend
+fairshot-bench-postgres-1 postgres:16-alpine
+[fairshot-bench-backend:latest] sha256:b60e8d52753aac2037640d4bdca5df658fffde56e9025bba21d4137fe354cee2 created 2026-12-18T18:10:34.542973375Z
+[fairshot-bench-frontend:latest] sha256:1a2245de494696bac1947a5d1b8fe488d645918686ae6f3f60d575f24ae7120b created 2026-12-18T17:23:11.851899666Z
+[postgres:16-alpine] sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93 created 2026-12-16T02:25:10.144737275Z
+BOOKING_HOLD_TTL=15s
+BOOKING_PAYMENT_MIN_REMAINING=5s
+FAIRSHOT_ADMISSION_MAX_OUTSTANDING=10
+FAIRSHOT_ADMISSION_TTL=120s
+FAIRSHOT_ALLOCATOR_INTERVAL=1s
+FAIRSHOT_OFFER_TTL=60s
+FAIRSHOT_RANDOM_SEED=
+FAIRSHOT_VISA_DEMO_SEED=false
+SPRING_PROFILES_ACTIVE=benchmark
