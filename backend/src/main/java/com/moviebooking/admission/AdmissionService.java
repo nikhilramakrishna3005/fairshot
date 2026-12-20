@@ -222,6 +222,12 @@ public class AdmissionService {
         return queues.findIdsNeedingAllocation(now());
     }
 
+    /** A queue never changes its showtime, so the allocator can read this before it holds any lock. */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public Optional<Long> showtimeOfQueue(long queueId) {
+        return queues.findShowtimeId(queueId);
+    }
+
     @Transactional(propagation = Propagation.MANDATORY)
     public Optional<AdmissionQueue> lockQueueById(long queueId) {
         return queues.lockById(queueId);

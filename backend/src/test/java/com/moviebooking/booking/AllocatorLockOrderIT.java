@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,6 +24,7 @@ import javax.sql.DataSource;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -34,8 +36,10 @@ import com.moviebooking.TestClockConfiguration;
 import com.moviebooking.TestcontainersConfiguration;
 import com.moviebooking.admission.AdmissionService;
 import com.moviebooking.admission.AdmissionService.Allocation;
+import com.moviebooking.booking.CheckoutTransactions.Confirmation;
 import com.moviebooking.booking.HoldService.HoldResult;
 import com.moviebooking.config.ApiException;
+import com.moviebooking.payment.PaymentScenario;
 import com.moviebooking.security.AuthenticatedUser;
 
 /**
@@ -44,7 +48,7 @@ import com.moviebooking.security.AuthenticatedUser;
  * showtime. A request that locks the showtime and then waits for the queue row completes a cycle
  * unless the pass locked the showtime first.
  *
- * <p>Each test forces that interleaving: a separate connection stops the pass at its first
+ * <p>The deadlock tests force that interleaving: a separate connection stops the pass at its first
  * hold or seat lock, the request starts and blocks behind the pass, and only then may the pass go
  * on. Who waits for whom is read from PostgreSQL, so the outcome does not depend on thread timing.
  * The lock timeout is far above PostgreSQL's deadlock timeout (1 s), so a cycle always ends as a
@@ -74,6 +78,8 @@ class AllocatorLockOrderIT {
     @Autowired
     private OfferService offers;
     @Autowired
+    private CheckoutTransactions checkout;
+    @Autowired
     private ShowtimeCancellationService cancellation;
 
     private final ExecutorService threads = Executors.newFixedThreadPool(2);
@@ -90,7 +96,7 @@ class AllocatorLockOrderIT {
         clock.set(OPENS);
         showtime = db.showtimeAt("Starlight Cinemas Downtown");
         protectedSales.protect(showtime, OPENS, Duration.ofSeconds(60));
-        people = db.createCustomers(6);
+        people = db.createCustomers(7);
     }
 
     @AfterEach
@@ -176,6 +182,121 @@ class AllocatorLockOrderIT {
 
         assertThat(db.showtimeStatus(showtime)).isEqualTo("SCHEDULED");
         assertOfferedOnlyTo(waiting, expiring.seatIds().getFirst());
+    }
+
+    /**
+     * Joining, paying, voiding and releasing lock a hold or the queue without the showtime. They must
+     * never need the showtime afterwards, so they finish while another transaction keeps it locked.
+     */
+    @Test
+    void transactionsThatSkipTheShowtimeLockNeverWaitForIt() throws Exception {
+        queue.occupyAllButSeats(showtime, people.get(0).id(), 3, OPENS);
+        List<UUID> held = new ArrayList<>();
+        List<AuthenticatedUser> owners = List.of(join(1), join(2), join(3));
+        clock.set(CLOSES);
+        allocate();
+        for (AuthenticatedUser owner : owners) {
+            held.add(holds.createHold(owner, showtime, List.of(availableSeat()), queue.admissionId(showtime, owner.id()))
+                    .holdId());
+        }
+        UUID late = checkout.startAttempt(owners.get(0), held.get(0), "late", PaymentScenario.SUCCESS).attempt().id();
+
+        try (Connection gate = dataSource.getConnection(); Statement sql = gate.createStatement()) {
+            gate.setAutoCommit(false);
+            try {
+                assertThat(sql.execute("SELECT 1 FROM showtime WHERE id = " + showtime + " FOR UPDATE")).isTrue();
+                threads.submit(() -> {
+                    join(4);
+                    UUID paid = checkout.startAttempt(owners.get(1), held.get(1), "paid", PaymentScenario.SUCCESS)
+                            .attempt().id();
+                    assertThat(checkout.confirmCaptured(paid).mustVoid()).isFalse();
+                    holds.releaseHold(owners.get(2), held.get(2));
+                    clock.set(CLOSES.plus(Duration.ofMinutes(9)));
+                    assertThat(checkout.confirmCaptured(late).mustVoid()).isTrue();
+                    checkout.recordVoided(late);
+                    return null;
+                }).get(20, TimeUnit.SECONDS);
+            } finally {
+                gate.rollback();
+            }
+        }
+        assertThat(db.count("booking")).isEqualTo(1);
+        assertThat(held).extracting(db::holdStatus).containsExactly("EXPIRED", "CONVERTED", "RELEASED");
+    }
+
+    /**
+     * Passes that take a seat back race a late capture, a live capture, holds, acceptances and a join.
+     * Whatever the order, each seat ends with the one owner the rules allow, and nothing waits long
+     * enough to fail.
+     */
+    @RepeatedTest(10)
+    void everyProtectedTransactionAtOnceLeavesEachSeatWithItsOneOwner() throws Exception {
+        HoldResult expiring = holdByAnEarlierCustomer(3);
+        long taken = expiring.seatIds().getFirst();
+        UUID lateCapture = checkout.startAttempt(people.get(1), expiring.holdId(), "late", PaymentScenario.SUCCESS)
+                .attempt().id();
+        clock.set(expiring.expiresAt().minusSeconds(30));
+        AuthenticatedUser payer = join(2);
+        AuthenticatedUser admitted = join(3);
+        allocate();
+        long sold = availableSeat();
+        HoldResult live = holds.createHold(payer, showtime, List.of(sold), queue.admissionId(showtime, payer.id()));
+        UUID liveCapture = checkout.startAttempt(payer, live.holdId(), "live", PaymentScenario.SUCCESS).attempt().id();
+        long free = availableSeat();
+        UUID admission = queue.admissionId(showtime, admitted.id());
+        AuthenticatedUser owner = join(4);
+        AuthenticatedUser waiting = join(5);
+        long offered = releaseOneOccupiedSeat();
+        allocate();
+        assertOfferedOnlyTo(owner, offered);
+        clock.set(expiring.expiresAt().plusSeconds(1));
+
+        Callable<Object> pass = () -> allocator.allocate(queue.queueId(showtime));
+        Callable<Object> hold = () -> holds.createHold(admitted, showtime, List.of(free), admission);
+        Callable<Object> accept = () -> offers.accept(owner, showtime);
+        List<Object> outcomes = together(List.of(pass, hold, accept, () -> checkout.confirmCaptured(lateCapture), pass,
+                hold, accept, () -> checkout.confirmCaptured(liveCapture), pass,
+                () -> admissions.join(people.get(6), showtime)));
+        allocate();
+
+        assertThat(outcomes).filteredOn(Exception.class::isInstance).extracting(error -> ((ApiException) error).code())
+                .containsExactlyInAnyOrder("ADMISSION_ALREADY_USED", "OFFER_ALREADY_USED");
+        assertThat(outcomes).filteredOn(Confirmation.class::isInstance)
+                .extracting(result -> ((Confirmation) result).mustVoid()).containsExactly(true, false);
+        assertThat(outcomes).filteredOn(HoldResult.class::isInstance)
+                .extracting(result -> ((HoldResult) result).seatIds().getFirst()).containsExactlyInAnyOrder(free, offered);
+        assertThat(db.count("booking")).isEqualTo(1);
+        assertThat(db.seatStatus(showtime, sold)).isEqualTo("BOOKED");
+        assertThat(db.seatStatus(showtime, free)).isEqualTo("HELD");
+        assertThat(db.seatStatus(showtime, offered)).isEqualTo("HELD");
+        assertOfferedOnlyTo(waiting, taken);
+    }
+
+    /** Starts all tasks at once; a failed task yields its exception. Results are in task order. */
+    private static List<Object> together(List<Callable<Object>> tasks) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(tasks.size());
+        CountDownLatch ready = new CountDownLatch(tasks.size());
+        try {
+            List<Future<Object>> running = new ArrayList<>();
+            for (Callable<Object> task : tasks) {
+                running.add(pool.submit(() -> {
+                    ready.countDown();
+                    ready.await();
+                    try {
+                        return task.call();
+                    } catch (Exception ex) {
+                        return ex;
+                    }
+                }));
+            }
+            List<Object> outcomes = new ArrayList<>();
+            for (Future<Object> task : running) {
+                outcomes.add(task.get(60, TimeUnit.SECONDS));
+            }
+            return outcomes;
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     /**

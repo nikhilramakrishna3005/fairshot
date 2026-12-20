@@ -26,9 +26,11 @@ import com.moviebooking.theater.TheaterService;
 
 /**
  * One allocation pass for one protected showtime (fairness model §5.1 and §6.3). Lock order is the
- * queue row, then every entry by id, then expired holds by id, then the seats by seat_id. The
- * showtime row is not locked: cancellation takes it before the queue, and this pass never locks
- * it afterwards.
+ * showtime row, the queue row, then every entry by id, then expired holds by id, then the seats by
+ * seat_id. The showtime comes first although this pass never changes it: taking a seat back and
+ * offering it again updates the seat row twice, and PostgreSQL then rechecks the seat's foreign key
+ * with a lock on the showtime. Taken that late, it deadlocks with holds, offer acceptance and
+ * cancellation, which lock the showtime before the queue (conflict C9).
  *
  * <p>Correctness does not depend on the scheduler interval. A released seat stays unclaimable
  * until this pass offers it or, when nobody is eligible, returns it to AVAILABLE under the queue
@@ -62,6 +64,7 @@ public class AdmissionAllocator {
     public Allocation allocate(long queueId) {
         Instant now = clock.instant().truncatedTo(ChronoUnit.MICROS);
         showSeats.setLocalLockTimeout(lockTimeout);
+        theaterService.lockShowtime(admissions.showtimeOfQueue(queueId).orElseThrow(ResourceNotFoundException::new));
         AdmissionQueue queue = admissions.lockQueueById(queueId).orElseThrow(ResourceNotFoundException::new);
         if (queue.isClosed()) {
             return new Allocation(false, 0, 0, 0);
