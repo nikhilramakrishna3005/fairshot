@@ -2,7 +2,7 @@
 
 - **Status:** Design fixed in Task 09B on 2026-12-18, **before any FairShot benchmark run and before
   any FCFS run of the extended condition**. The harness is implemented in Task 09B and smoke-tested
-  (§10). The comparative measurements (Task 09C) have not been made.
+  (§10). The comparative measurements (Task 09C) are complete: [`comparison-results.md`](comparison-results.md).
 - **Related:** [`benchmark-methodology.md`](benchmark-methodology.md) (metrics and controls),
   [`benchmark-environment.md`](benchmark-environment.md) (how to run),
   [`fairness-model.md`](fairness-model.md), [`threat-model.md`](threat-model.md).
@@ -427,6 +427,9 @@ that misses a validity limit is still invalid, whatever the reason.
 **Unattended extended batch.** `benchmarks/overnight-extended.sh` runs four extended pilots (`pilot-4`) and, only if all are valid and both
 pairs comparable, the 20 extended measurements (`measurements-2`). It stops at the first invalid run and always archives, verifies, writes
 `benchmarks/results/pilot-4/overnight-summary.txt` and stops the benchmark stack. `--check` only tests whether it could start.
+
+**Fourth pilots and extended measurements (2026-12-19 to 2026-12-20): accepted and complete.** All four pilots
+([`pilot-4`](../benchmarks/results/pilot-4/README.md)) and all 20 measurements ([`measurements-2`](../benchmarks/results/measurements-2/README.md)) are valid.
 
 **Reading the lock metrics (C5).** A policy that creates almost no holds has almost nothing to wait for. Lock waits therefore get a
 direction only when both policies sold the same share of the seats, and the report adds the lock wait per hold created. The reports in

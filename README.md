@@ -6,10 +6,11 @@ than raw speed. It builds on **Cinéva**, a full-stack movie ticket booking syst
 concurrency-safe seat holds and simulated payments, and uses movie seats as the stand-in for any
 scarce, time-limited reservation.
 
-> **Status (2026-12-15):** The admission queue, protected release and exclusive offers are
+> **Status (2026-12-20):** The admission queue, protected release and exclusive offers are
 > implemented (Tasks 05 and 06). A seat that comes back from a protected hold is offered to the
 > next eligible customer; it is not claimable directly. Showtimes without a queue stay
-> first-come-first-served. FairShot has not yet been measured against the FCFS baseline.
+> first-come-first-served. FairShot has been measured against FCFS (2026-12-20): see
+> [the results](docs/comparison-results.md).
 > See [Development status](#development-status).
 
 ## Contents
@@ -109,8 +110,8 @@ The seven-day MVP is [`docs/fairshot-implementation-plan.md`](docs/fairshot-impl
 | Admission-gated one-seat holds; admission consumed in the hold transaction (unprotected showtimes keep the 10-seat limit) | Mandatory | Implemented (Task 05) |
 | Protected release (`RELEASED` seat state) | Mandatory | Implemented (Task 06) |
 | Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory | Implemented (Task 06) |
-| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C2, C3, C4 and C8 are verified. C1, C5, C6 and C7 are not |
-| Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory | FCFS baseline measured (Task 04). Comparison harness smoke-tested (Task 09B); measurements not started |
+| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C1–C4 and C6–C8 are verified, C5 is measured, C9 (a deadlock found by the benchmarks) is open |
+| Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory | FCFS baseline measured (Task 04). Comparison measured, 40 valid runs (Task 09C) |
 | Minimal queue and offer UI | Optional | Not started |
 | Anti-hoarding cooldowns | Optional | Not started |
 | Redis, microservices, server-sent events, adaptive admission (AIMD), other inventory types, real identity verification, advanced dashboards, AI features | Deferred | Out of scope |
@@ -149,8 +150,11 @@ flowchart LR
 ## Benchmark methodology
 
 The method is in [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md). The FCFS
-baseline has been measured ([`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md));
-FairShot has not been run on the same workloads:
+baseline ([`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md)) and the comparison of both
+policies ([`docs/comparison-results.md`](docs/comparison-results.md)) have been measured. In short: if customers wait
+long enough, FairShot sells every seat and gives humans and snipers about the same chance (28%, against 19% and
+100% under FCFS), but buyers wait minutes instead of seconds. If customers leave after a minute, it sells almost nothing.
+
 
 - FCFS and FairShot run on **identical synthetic workloads** generated with k6: genuine users,
   speed bots and hoarders, assigned to network-latency buckets.
@@ -174,11 +178,11 @@ FairShot has not been run on the same workloads:
 | FairShot specification (fairness model, threat model, benchmark method, ADR 0004, plan) | Written and merged (Task 02) |
 | Environment setup script, isolated benchmark stack, synthetic data, invariant checker | Implemented and tested (Task 03) |
 | Admission queue, draw, allocator, admission-gated holds | Implemented (Task 05) |
-| Protected release and exclusive offers | Implemented (Task 06). Lock conflicts C1, C5, C6 and C7 are still unresolved |
+| Protected release and exclusive offers | Implemented (Task 06). Known defect: lock conflict C9 can stall requests for 1 s ([details](docs/comparison-results.md)) |
 | k6 workload simulator, runner and report generator | Implemented (Task 04) |
 | FCFS baseline experiments | Measured: 5 runs each of the opening-drop and released-inventory scenarios ([results](docs/fcfs-baseline-results.md)) |
 | Harness for comparing FCFS and FairShot | Implemented and smoke-tested (Task 09B) |
-| FairShot experiments and comparison | Not started; no FairShot measurements |
+| FairShot experiments and comparison | Measured: 40 valid runs, two scenarios under two patience conditions ([results](docs/comparison-results.md)) |
 
 **Inherited test results on this repository** (2026-12-14, Linux cloud VM, JDK 21, before any
 FairShot code): backend unit tests **66/66 passed**, backend integration tests (Testcontainers
@@ -193,6 +197,11 @@ exited 0. Surefire **80 tests, 0 failures**. Failsafe **229 tests, 0 failures**.
 exited 0. Surefire **82 tests, 0 failures, 0 errors** (`QueueEntryRulesTest` grew to 8). Failsafe
 **246 tests, 0 failures, 0 errors**, including `OfferAllocationIT` (11), `OfferConcurrencyIT` (6)
 and `ProtectedHoldIT` (11). Frontend and Playwright were not re-run; this task does not change the UI.
+
+**Task 09C, all suites** (2026-12-20, the benchmark Mac): `./run-tests.sh` exited 0. Backend unit tests **83**,
+integration tests **280**, frontend unit tests **119**, Playwright **27**; no failures, none skipped. The Python tests of the
+benchmark tools, run separately: **127**, no failures. Known issue: the Playwright test `routes.spec.ts` needs a
+sample showtime later the same day in Austin, so it fails in the evening (after 16:30 Chicago time).
 
 ### Running the inherited system locally
 
@@ -278,6 +287,7 @@ working rules for agents are in [`AGENTS.md`](AGENTS.md).
 | [`docs/threat-model.md`](docs/threat-model.md) | Assets, actors, threats, and what FairShot does not protect against |
 | [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
 | [`docs/comparison-experiment.md`](docs/comparison-experiment.md) | FCFS and FairShot comparison: conditions, fixed settings, metrics, checks, commands, limitations |
+| [`docs/comparison-results.md`](docs/comparison-results.md) | Measured comparison of FCFS and FairShot: findings, trade-offs, contention, limitations |
 | [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
 | [`docs/compose-projects.md`](docs/compose-projects.md) | Docker Compose projects, their ports and volumes, and how to handle data from the old project name |
 | [`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md) | Measured FCFS baseline results and their limitations |
