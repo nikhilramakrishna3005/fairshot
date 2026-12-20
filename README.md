@@ -18,7 +18,7 @@ In simulated sales with patient customers, 27.7% of simulated humans got a booki
 |---|---|
 | [![Waiting room with a countdown to the random draw](docs/screenshots/visa/3-waiting-room.webp)](docs/screenshots/visa/3-waiting-room.webp) | [![Exclusive offer with a 60-second countdown](docs/screenshots/visa/6-exclusive-offer.webp)](docs/screenshots/visa/6-exclusive-offer.webp) |
 
-**[Download the demo video](docs/demo/fairshot-visa-demo.mp4?raw=true)** (MP4, 69 s, 2.3 MB, captions, no sound) or [see every step](docs/visa-demo.md#the-flow-in-pictures). Real application,
+**[Download the demo video](docs/demo/fairshot-visa-demo.mp4?raw=true)** (MP4, 70 s, 2.4 MB, captions, no sound) or [see every step](docs/visa-demo.md#the-flow-in-pictures). Real application,
 fictional accounts.
 
 ### What the experiments show

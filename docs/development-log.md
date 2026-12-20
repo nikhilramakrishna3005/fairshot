@@ -90,6 +90,10 @@ benchmark tools, run separately: **127**, no failures.
 integration tests **295** (15 new in `AllocatorLockOrderIT`), frontend unit tests **119**, Playwright **27**; no failures,
 none skipped. Playwright also passed 27/27 with every seeded showtime cancelled, so it no longer depends on the date or time of day.
 
+**Task 10C.1, frontend suites** (2026-12-20, the benchmark Mac): `cd frontend && npm test` **126/126** passed (7 new in
+`consumed.test.ts`); `npx playwright test` against the E2E stack **28/28** passed (1 new). The new Playwright test failed
+against the unfixed frontend. Backend suites were not re-run; this task does not change backend code.
+
 ## 5. Origin and use of AI
 
 **Origin.** Cinéva was built as the take-home engineering assessment for the Copart SDET

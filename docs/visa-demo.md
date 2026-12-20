@@ -39,7 +39,7 @@ unedited apart from compression. The draw is random, so in your run the roles ca
 
 ![Admitted applicant with the admission countdown and the interview slot picker](screenshots/visa/4-admitted.webp)
 
-**5. Appointment held.** The slot is held during the simulated checkout. Alice releases it instead of paying.
+**5. Appointment held.** The slot is held during the simulated checkout. Alice releases it instead of paying; Alice's page then shows *Hold released*, with no way back to checkout.
 
 ![Simulated checkout with the hold countdown](screenshots/visa/5-appointment-held.webp)
 
@@ -53,7 +53,7 @@ unedited apart from compression. The draw is random, so in your run the roles ca
 
 ## Demo video
 
-[`demo/fairshot-visa-demo.mp4`](demo/fairshot-visa-demo.mp4?raw=true) (download; GitHub does not play it in the browser): 69 seconds, 1920 × 1080, captions, no sound. It shows one real run on the demo stack on 2026-12-20, recorded from
+[`demo/fairshot-visa-demo.mp4`](demo/fairshot-visa-demo.mp4?raw=true) (download; GitHub does not play it in the browser): 70 seconds, 1920 × 1080, captions, no sound. It shows one real run on the demo stack on 2026-12-20, recorded from
 two browser sessions at the same time and driven by a script. Added in editing: title cards, captions and orange rings that mark clicks. Cut: sign-in and most
 of the registration window, which is marked in the video. Nothing on the application's pages was changed.
 
@@ -106,7 +106,8 @@ listed in the README.
    rank, all taken from the server. Which window wins changes from run to run.
 4. **Reserve.** In the admitted window choose **Interview slot 1** and click **Reserve**. The
    simulated checkout opens with *Appointment held for* and the appointment summary in IST.
-5. **Release.** Instead of paying, click **Release appointment and go back**. The interview slot
+5. **Release.** Instead of paying, click **Release appointment and go back**. That window returns to
+   the appointment page and shows *Hold released*, with no checkout link. The interview slot
    does not return to open sale: within a couple of seconds the other window switches to
    *Exclusive appointment offer* with a 60-second countdown, and the availability panel shows the
    unit as *Held for the line*.
