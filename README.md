@@ -64,8 +64,9 @@ FairShot keeps the correctness guarantees of a careful booking system and change
 **What FairShot does not do:** it reduces the advantage of being *fast*. It does **not**
 eliminate bots or fake identities. Someone who controls many accounts still gets many lottery
 tickets; preventing that needs identity verification, which is out of scope. The
-[threat model](docs/threat-model.md) states these limits explicitly, and a dedicated
-multiple-account experiment is planned to show them.
+[threat model](docs/threat-model.md) states these limits explicitly, and an
+[offline analysis of the draw](docs/account-multiplicity-results.md) shows the size of the effect: with 100 accounts among 2,000
+other customers, a person is about 81 times as likely to get one of the first 10 places.
 
 The full rules are in [`docs/fairness-model.md`](docs/fairness-model.md).
 
@@ -170,8 +171,9 @@ The cause is fixed since (Task 09C.3); the results describe the version before t
 - **Correctness, checked after every run:** no double-booking; no duplicate capture for one
   logical payment; every capture matched to a booking or voided; unresolved payment outcomes
   listed explicitly.
-- **Primary experiment:** one account per verified person. **A separate multiple-account
-  experiment** shows the limits of randomized allocation.
+- **Primary experiment:** one account per verified person. **A separate offline
+  analysis** of the draw shows what many accounts gain ([results](docs/account-multiplicity-results.md)); it has not been
+  measured on the running system.
 
 ## Development status
 
@@ -186,6 +188,7 @@ The cause is fixed since (Task 09C.3); the results describe the version before t
 | FCFS baseline experiments | Measured: 5 runs each of the opening-drop and released-inventory scenarios ([results](docs/fcfs-baseline-results.md)) |
 | Harness for comparing FCFS and FairShot | Implemented and smoke-tested (Task 09B) |
 | FairShot experiments and comparison | Measured: 40 valid runs, two scenarios under two patience conditions ([results](docs/comparison-results.md)) |
+| Account-multiplicity analysis | Complete: offline simulation of the draw, ranks only ([results](docs/account-multiplicity-results.md)) |
 
 **Inherited test results on this repository** (2026-12-14, Linux cloud VM, JDK 21, before any
 FairShot code): backend unit tests **66/66 passed**, backend integration tests (Testcontainers
@@ -294,6 +297,7 @@ working rules for agents are in [`AGENTS.md`](AGENTS.md).
 | [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
 | [`docs/comparison-experiment.md`](docs/comparison-experiment.md) | FCFS and FairShot comparison: conditions, fixed settings, metrics, checks, commands, limitations |
 | [`docs/comparison-results.md`](docs/comparison-results.md) | Measured comparison of FCFS and FairShot: findings, trade-offs, contention, limitations |
+| [`docs/account-multiplicity-results.md`](docs/account-multiplicity-results.md) | What one person gains in the draw by using many accounts (offline analysis) |
 | [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
 | [`docs/compose-projects.md`](docs/compose-projects.md) | Docker Compose projects, their ports and volumes, and how to handle data from the old project name |
 | [`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md) | Measured FCFS baseline results and their limitations |

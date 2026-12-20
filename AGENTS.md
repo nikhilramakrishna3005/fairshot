@@ -36,6 +36,7 @@ Key documents:
 | `docs/benchmark-environment.md` | Environment setup script, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
 | `docs/fcfs-baseline-results.md` | Measured FCFS baseline results and limitations |
 | `docs/comparison-results.md` | Measured comparison of FCFS and FairShot, trade-offs and limitations |
+| `docs/account-multiplicity-results.md` | Offline analysis: what many accounts gain in the draw |
 | `docs/fairshot-implementation-plan.md` | Seven-day plan, acceptance criteria, dependencies, scope cuts |
 | `docs/decisions/` | Architecture Decision Records (ADRs 0001–0004) |
 | `docs/architecture.md`, `docs/data-model.md`, `docs/api.md`, `docs/test-strategy.md` | The implemented Cinéva system FairShot builds on |
