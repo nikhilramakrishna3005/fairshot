@@ -62,7 +62,7 @@ Rules for every protected endpoint:
   unknown one (403 `ADMISSION_INVALID`).
 
 **Designed but not implemented** (full list in [`docs/deferred-scope.md`](deferred-scope.md)):
-- Hold sweeper and scheduled payment reconciliation
+- Scheduled payment reconciliation, and a hold sweeper for showtimes without a queue (with a queue, the allocator expires holds)
 - Customer booking cancellation / refunds
 - Kafka (the local outbox poller is not a broker; ADR 0002)
 

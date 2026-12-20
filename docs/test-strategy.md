@@ -4,6 +4,9 @@
 > each suite proves. The counts are from the Task 15 run on 2026-11-03 (see
 > [Task 15 UI defect fixes](#task-15-ui-defect-fixes-2026-11-03)). Earlier Task 14, Task 13,
 > Task 12, Task 11, Task 10 and Task 09 final-audit runs are kept below it.
+>
+> **This describes Cinéva's suites.** The FairShot suites and current counts are in the [README](../README.md#tests); recorded runs since then are in
+> [`development-log.md`](development-log.md#4-recorded-test-runs).
 
 ## Test levels
 

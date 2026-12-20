@@ -1,7 +1,7 @@
 # Data Model
 
 > **Status: IMPLEMENTED.** This document describes the schema created by the committed Flyway
-> migrations `V1`–`V16` in `backend/src/main/resources/db/migration/`. It was written from those
+> migrations `V1`–`V17` in `backend/src/main/resources/db/migration/`. It was written from those
 > files; if they disagree, the migrations are authoritative. Hibernate runs with
 > `ddl-auto: validate`, so the JPA entities must match this schema at startup.
 
@@ -23,6 +23,7 @@
 | `V14__admission_queue.sql` | `admission_queue` (one per showtime) and `queue_entry` (one per customer per queue), plus `queue_entry_arrival_seq` |
 | `V15__protected_hold_admission_link.sql` | `seat_hold.queue_entry_id`, unique, composite foreign key to `queue_entry`. NULL on a first-come-first-served hold |
 | `V16__released_and_offered_seats.sql` | `show_seat` gains `RELEASED` and `OFFERED`, `offer_entry_id` and `offer_expires_at`; `queue_entry` gains `OFFERED` and `CLOSED`; `admission_queue` gains `CLOSED` |
+| `V17__reservation_domain.sql` | `reservation_domain` (`MOVIE` or `VISA`) on `city`, `theater` and `movie`, with an index each. Visa rows are seeded by the guarded application seeder, not by Flyway |
 
 ## Entity-relationship diagram
 

@@ -11,7 +11,8 @@
   protected holds, exclusive offers, minimal admin protect). Task 09 completed the
   FairShot half of Day 6 ([`comparison-results.md`](comparison-results.md)). Task 09D analyzed
   offline what many accounts gain in the draw ([`account-multiplicity-results.md`](account-multiplicity-results.md)); the
-  full-stack multiple-account experiment has not been run. Day 7 documentation polish remains.
+  full-stack multiple-account experiment has not been run. Task 10B rewrote the README; screenshots and a demo
+  video remain (Task 10C).
   Lock-order conflict C9, which the benchmarks found, is fixed (Task 09C.3,
   [`fairness-model.md`](fairness-model.md) §7.3).
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of

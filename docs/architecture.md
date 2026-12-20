@@ -9,6 +9,10 @@
 > notification inbox in Task 13. The implemented schema is in
 > `docs/data-model.md`, and the implemented API in `docs/api.md`.
 >
+> **FairShot additions are described elsewhere:** the admission queue, allocator, protected release and offers in
+> [`fairness-model.md`](fairness-model.md), an overview in the [README](../README.md#architecture). The allocator (Tasks 05 and 06) is a second
+> background worker. It expires holds on showtimes with a queue; all others still use lazy expiry, as described here.
+>
 > Revision 2 applies design decisions approved by the engineering owner during review of PR #1
 > (see `docs/ai-workflow.md` §4). Those were decisions about the *design*, made before any code
 > was written.

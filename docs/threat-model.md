@@ -1,7 +1,7 @@
 # FairShot threat model
 
-- **Status:** Specification (Task 02, 2026-12-14). None of the FairShot mitigations below is
-  implemented yet; "inherited" marks protections that already exist in Cinéva's code.
+- **Status:** Specification (Task 02, 2026-12-14). The mitigations marked "Implemented" exist since Tasks 05 and 06
+  and are covered by the named tests. "Inherited" marks protections from Cinéva. Anti-hoarding cooldowns are not built.
 - **Related:** [`fairness-model.md`](fairness-model.md), [`benchmark-methodology.md`](benchmark-methodology.md).
 
 ## 1. The claim, and its limit
@@ -53,18 +53,18 @@ Every result FairShot publishes must state which identity assumption it was meas
 
 | # | Threat | Response | Status |
 |---|---|---|---|
-| T1 | **Speed advantage on initial inventory**: faster clients lock seats first. | Every opening-window entry gets a random rank; nobody is admitted before the draw. | Planned (D3) |
-| T2 | **Speed advantage on released inventory**: frequent pollers catch seats the moment a hold expires. | Released seats are inaccessible to direct holds while eligible customers wait; they are offered exclusively in rank order. Lazy takeover is disabled on protected showtimes. | Planned (D7, D8, D10) |
-| T3 | **Queue skipping**: calling the hold endpoint directly. | Holds on protected showtimes require a valid admission or offer, consumed in the hold transaction. | Planned (D5, D6) |
-| T4 | **Guessing or replaying admission IDs.** | 128-bit `SecureRandom` IDs, distinct from entry IDs, bound to the owning customer, valid for 120 s, single-use (consumed with the hold). Another customer's ID is answered like an unknown one. | Planned (D5, D18) |
-| T4a | **Using an admission to grab released seats**, bypassing exclusive offers. | An admission claims only seats whose stored status is `AVAILABLE`; expired `HELD`, `RELEASED` and `OFFERED` seats are refused even when nobody is waiting ([`fairness-model.md`](fairness-model.md) §6.2). | Planned |
-| T5 | **Duplicate entries from one account.** | `UNIQUE (queue_id, customer_id)`. | Planned (D2) |
+| T1 | **Speed advantage on initial inventory**: faster clients lock seats first. | Every opening-window entry gets a random rank; nobody is admitted before the draw. | Implemented (D3): `AdmissionDrawTest`, `AdmissionQueueApiIT` |
+| T2 | **Speed advantage on released inventory**: frequent pollers catch seats the moment a hold expires. | Released seats are inaccessible to direct holds while eligible customers wait; they are offered exclusively in rank order. Lazy takeover is disabled on protected showtimes. | Implemented (D7, D8, D10): `OfferAllocationIT`, `OfferConcurrencyIT` |
+| T3 | **Queue skipping**: calling the hold endpoint directly. | Holds on protected showtimes require a valid admission or offer, consumed in the hold transaction. | Implemented (D5, D6): `ProtectedHoldIT` |
+| T4 | **Guessing or replaying admission IDs.** | 128-bit `SecureRandom` IDs, distinct from entry IDs, bound to the owning customer, valid for 120 s, single-use (consumed with the hold). Another customer's ID is answered like an unknown one. | Implemented (D5, D18): `ProtectedHoldIT`, `ProtectedConcurrencyIT` |
+| T4a | **Using an admission to grab released seats**, bypassing exclusive offers. | An admission claims only seats whose stored status is `AVAILABLE`; expired `HELD`, `RELEASED` and `OFFERED` seats are refused even when nobody is waiting ([`fairness-model.md`](fairness-model.md) §6.2). | Implemented: `ProtectedHoldIT`, `OfferConcurrencyIT` |
+| T5 | **Duplicate entries from one account.** | `UNIQUE (queue_id, customer_id)`. | Implemented (D2): `AdmissionQueueApiIT`, `ProtectedConcurrencyIT` |
 | T6 | **Multiple accounts per person (Sybil).** | **Not mitigated.** Requires identity verification outside FairShot. The effect on ranks is quantified offline (Task 09D, [`account-multiplicity-results.md`](account-multiplicity-results.md)); the full-stack multiple-account experiment has not been run. | Out of scope |
-| T7 | **Hoarding**: holding seats without paying, denying them to others. | Inherited: holds expire after a fixed TTL and an expired hold never converts. Planned: one seat per hold and one turn per entry on protected showtimes, and released seats go to the next person in line rather than back into a race. Optional: anti-hoarding cooldowns, measured for false positives. | Partly inherited, partly planned, cooldowns optional |
-| T8 | **Predicting the draw.** | Production uses `SecureRandom`. Seeded generators exist only in test and benchmark profiles and must not be enabled elsewhere. | Planned |
-| T9 | **Joining at a precise instant** to land in or out of the window. | Inside the window, timing is irrelevant. At the boundary, the injected `Clock` decides, using the server's time, not the client's. | Planned |
+| T7 | **Hoarding**: holding seats without paying, denying them to others. | Inherited: holds expire after a fixed TTL and an expired hold never converts. FairShot: one seat per hold and one turn per entry on protected showtimes, and released seats go to the next person in line rather than back into a race. Optional: anti-hoarding cooldowns, measured for false positives. | Inherited and implemented; cooldowns not built |
+| T8 | **Predicting the draw.** | Production uses `SecureRandom`. Seeded generators exist only in test and benchmark profiles and must not be enabled elsewhere. | Implemented: `RandomConfigTest` |
+| T9 | **Joining at a precise instant** to land in or out of the window. | Inside the window, timing is irrelevant. At the boundary, the injected `Clock` decides, using the server's time, not the client's. | Implemented: `QueueEntryRulesTest` |
 | T10 | **Double charge or charge without booking.** | Inherited: idempotency keys, one in-flight attempt per hold, ledger fence, late captures voided. Unresolved `UNKNOWN` outcomes remain a documented limitation (no scheduled reconciliation). | Inherited |
-| T11 | **Reading other customers' data** (holds, payments, entries, offers). | Inherited 404 policy for other customers' resources, extended to queue entries, admissions and offers. | Inherited, to be extended |
+| T11 | **Reading other customers' data** (holds, payments, entries, offers). | Inherited 404 policy for other customers' resources, extended to queue entries, admissions and offers. | Inherited; extended to entries, admissions and offers |
 | T12 | **Flooding the queue or API** (denial of service). | **Not mitigated.** No rate limiting, CDN or bot detection in the MVP. | Out of scope |
 | T13 | **Credential stuffing / password guessing** against HTTP Basic. | Not mitigated beyond BCrypt hashing. Benchmark-only synthetic users use cost-4 hashes and exist only in benchmark databases; every other account keeps the default cost. The local stack is HTTP only and not deployable as is. | Out of scope |
 

@@ -4,7 +4,7 @@
   MVP parameters approved in two Task 02 review rounds (all 2026-12-14). Task 05 implemented
   the queue, the draw, admissions and admission-gated holds (D1–D6, D14, D16–D19, D21–D29
   for admissions and offers). Task 06 adds `RELEASED` and `OFFERED`, exclusive one-seat offers,
-  and protected release. D30 is a benchmark rule and has not been re-measured. Unprotected
+  and protected release. D30 is a benchmark rule; both policies were measured under it (Task 09C). Unprotected
   showtimes stay first-come-first-served ([`architecture.md`](architecture.md)). Lock-order
   conflicts C1–C4 and C6–C8 in §7.3 are verified by named tests. C5 was measured in Task 09C, which
   also found a new conflict, C9. It is fixed and verified (Task 09C.3).
@@ -294,6 +294,9 @@ Consequences:
 
 ## 6. Protected release and exclusive offers
 
+**Scope.** Protected release covers temporary holds that expire or that the customer releases before paying, and offers that
+expire. A confirmed booking is final: customers cannot cancel one, so no `BOOKED` seat is ever released or reallocated.
+
 ### 6.1 New seat states (D8)
 
 `show_seat.status` gains two values. The row-shape `CHECK` constraint is replaced in a new
@@ -401,11 +404,11 @@ Otherwise, in the same transaction: expired holds are marked `EXPIRED`; entries 
 or offer expired are marked `FORFEITED`; `WAITING` entries are marked `CLOSED`; `RELEASED`,
 expired `HELD` and expired `OFFERED` seats are reset to `AVAILABLE` (the showtime is cancelled,
 so they can never be sold); the queue is closed; and the showtime is set `CANCELLED`. Nothing is
-deleted. The lock order for this is conflict C4 (§7.3), which is unverified.
+deleted. The lock order for this is conflict C4 (§7.3), which is verified.
 
 ## 7. Global lock order
 
-### 7.1 Current order (Cinéva, implemented and tested)
+### 7.1 Order inherited from Cinéva (showtimes without a queue)
 
 From [`architecture.md`](architecture.md) §5.1:
 
@@ -416,7 +419,7 @@ From [`architecture.md`](architecture.md) §5.1:
 Every lock wait is bounded by a transaction-local `lock_timeout` (2 s), returning
 `409 SEATS_BUSY`.
 
-### 7.2 Proposed FairShot order
+### 7.2 FairShot order (implemented)
 
 1. `showtime` row (`FOR UPDATE`)
 2. `admission_queue` row of that showtime
@@ -452,7 +455,7 @@ C5 is a cost and was measured. C1, C6 and C7 are verified by the named races bel
 | C4 | `ShowtimeCancellationService.cancel` locks showtime, all `seat_hold`, then `HELD` seats. | Cancellation must also lock the queue and entries (levels 2–3) between the showtime and holds, check live admissions and offers (D21), and lock `RELEASED` and `OFFERED` seats. | Insert levels 2–3 into cancellation; the refusal policy is decided (§6.6). | **Verified** by `OfferAllocationIT.cancellingIsRefusedWhileAnAdmissionOrOfferIsLiveAndProceedsOtherwise` and `OfferConcurrencyIT.cancellationAndAcceptanceDoNotDeadlock` |
 | C5 | Hold creation already serializes on the `showtime` row. | Adding the queue row and entry lock to the same path keeps every hold and offer acceptance for one showtime serialized. A throughput cost, not a correctness conflict. | Accept for the MVP; measure p95 latency in benchmarks. | **Measured** (Task 09C, [`comparison-results.md`](comparison-results.md) §4). At the approved settings the admission limit sets the pace, not the locks. The ceiling of the protected hold path is unknown: it never received more than ten holds in one second. |
 | C6 | TX3 converts a hold to a booking. | If TX3 also updated the entry (for example `BOOKED`), it would lock `queue_entry` after `seat_hold`. | TX3 does not touch queue rows. Metrics derive the outcome through `seat_hold.queue_entry_id` and `booking.hold_id`. | **Verified** by `OfferConcurrencyIT.aLateCaptureRacesOfferAcceptanceWithoutBookingOrCorruptEntries` (TX3 races an entry-consuming accept) and `OfferConcurrencyIT.aLateCaptureRacesReallocationWithoutBookingTheSeat` |
-| C7 | The allocator expires holds and makes offers. | It locks entries in id order under the queue row, then holds, then seats. Offer acceptance locks one entry, then one hold, then seats. | Rule 3 is followed. Prove it by racing the allocator against acceptance, release and TX3. | **Verified** by `OfferConcurrencyIT.theAllocatorRacesOfferAcceptanceWithoutDoubleOffers`, `OfferConcurrencyIT.theAllocatorRacesAdmissionConsumptionWhenAFallbackOfferExists`, `OfferConcurrencyIT.concurrentAllocatorsOfferAReleasedSeatOnce`, and `OfferConcurrencyIT.releasingAProtectedHoldRacesTheAllocatorWithoutLosingTheSeat` |
+| C7 | The allocator expires holds and makes offers. | It locks the showtime (since C9), the queue row, entries in id order, then holds, then seats. Offer acceptance also starts with the showtime and the queue, then locks one entry, then one hold, then seats. | Rule 3 is followed. Prove it by racing the allocator against acceptance, release and TX3. | **Verified** by `OfferConcurrencyIT.theAllocatorRacesOfferAcceptanceWithoutDoubleOffers`, `OfferConcurrencyIT.theAllocatorRacesAdmissionConsumptionWhenAFallbackOfferExists`, `OfferConcurrencyIT.concurrentAllocatorsOfferAReleasedSeatOnce`, and `OfferConcurrencyIT.releasingAProtectedHoldRacesTheAllocatorWithoutLosingTheSeat` |
 | C8 | Cinéva readers compute "effective" status: `SeatMapService`, `ShowtimeRepository.findSchedule`, the catalog price query. | They know only `AVAILABLE`/`HELD`/`BOOKED`. New states would be miscounted, and expired `HELD`, `RELEASED` and `OFFERED` seats must never show as available on protected showtimes (D26). | The seat map returns the stored status on a protected sale. The admin schedule counts `RELEASED`, `OFFERED` and every protected `HELD` seat as unavailable. | **Verified** by `OfferAllocationIT.aReleasedSeatIsOfferedToTheNextWaitingEntryAndCannotBeHeldDirectly` (the map returns `OFFERED`) and `OfferAllocationIT.protectedUnavailableSeatsCountAsHeldOnTheAdminScheduleAndAreNotAvailableOnTheMap`. The catalog price query reports category totals, not how many seats are free, so it does not show a `RELEASED` or `OFFERED` seat as available. |
 | C9 | The allocator expires a hold (or an offer) and offers the same seat in one transaction. | Updating the `show_seat` row twice makes PostgreSQL check its foreign keys again, which takes a key-share lock on `showtime` (level 1) after the queue row (level 2). Holds, offer acceptance and cancellation hold `showtime` and wait for the queue, so they deadlocked with the pass. | The allocator locks `showtime` first, then the queue. It reads the showtime id from the queue row without a lock; that id never changes. | **Verified** by the four deadlock tests in `AllocatorLockOrderIT`, which fail without the new lock. Found in Task 09C, fixed in Task 09C.3. The Task 09C measurements describe the version before the fix ([`comparison-results.md`](comparison-results.md) §4.3). |
 
