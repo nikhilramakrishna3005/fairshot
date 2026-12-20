@@ -39,7 +39,7 @@ unedited apart from compression. The draw is random, so in your run the roles ca
 
 ![Admitted applicant with the admission countdown and the interview slot picker](screenshots/visa/4-admitted.webp)
 
-**5. Appointment held.** The slot is held during the simulated checkout. Alice releases it instead of paying.
+**5. Appointment held.** The slot is held during the simulated checkout. Alice releases it instead of paying; Alice's page then shows *Hold released*, with no way back to checkout.
 
 ![Simulated checkout with the hold countdown](screenshots/visa/5-appointment-held.webp)
 
@@ -53,7 +53,7 @@ unedited apart from compression. The draw is random, so in your run the roles ca
 
 ## Demo video
 
-[`demo/fairshot-visa-demo.mp4`](demo/fairshot-visa-demo.mp4?raw=true) (download; GitHub does not play it in the browser): 69 seconds, 1920 × 1080, captions, no sound. It shows one real run on the demo stack on 2026-12-20, recorded from
+[`demo/fairshot-visa-demo.mp4`](demo/fairshot-visa-demo.mp4?raw=true) (download; GitHub does not play it in the browser): 70 seconds, 1920 × 1080, captions, no sound. It shows one real run on the demo stack on 2026-12-20, recorded from
 two browser sessions at the same time and driven by a script. Added in editing: title cards, captions and orange rings that mark clicks. Cut: sign-in and most
 of the registration window, which is marked in the video. Nothing on the application's pages was changed.
 
@@ -106,7 +106,8 @@ listed in the README.
    rank, all taken from the server. Which window wins changes from run to run.
 4. **Reserve.** In the admitted window choose **Interview slot 1** and click **Reserve**. The
    simulated checkout opens with *Appointment held for* and the appointment summary in IST.
-5. **Release.** Instead of paying, click **Release appointment and go back**. The interview slot
+5. **Release.** Instead of paying, click **Release appointment and go back**. That window returns to
+   the appointment page and shows *Hold released*, with no checkout link. The interview slot
    does not return to open sale: within a couple of seconds the other window switches to
    *Exclusive appointment offer* with a 60-second countdown, and the availability panel shows the
    unit as *Held for the line*.
@@ -140,4 +141,10 @@ without resetting. `scripts/visa-demo.sh reset` wipes the demo database (booking
   from using several accounts ([`threat-model.md`](threat-model.md)).
 - Each appointment time has its own waiting room. Joining several releases at once is not prevented
   ([`proposals/visa-appointment-architecture.md`](proposals/visa-appointment-architecture.md) §5).
+- **Status can be stale across tabs.** The appointment page reads a used admission's reservation
+  status when it opens, from the server and from what its own tab remembers. Credentials and
+  holds are kept in memory per tab. If the hold is paid or released in another tab, the page keeps
+  showing the earlier status until it is reloaded or opened again. The server still decides: paying
+  from a stale checkout is refused with *This hold is no longer active*, and nothing is charged. A tab that did not create the hold shows the neutral *Admission used* while
+  the hold is active, without a checkout link. Booking lookup reads the 50 newest bookings.
 - The first recordings (2026-12-15, Task 08D, two WebM files) were kept outside the repository and are replaced by the demo video above.

@@ -1,8 +1,9 @@
 import { useMemo, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Check, CircleSlash, Clock3, LogIn, RefreshCw, Shuffle, Sparkles, TimerOff } from 'lucide-react';
+import { ArrowRight, Check, CircleSlash, Clock3, LogIn, RefreshCw, Shuffle, Sparkles, TimerOff } from 'lucide-react';
 import type { CurrentUser, QueueView } from '../../api/types.ts';
 import type { QueueUiState } from '../../features/admission/queueUiState.ts';
+import type { ConsumedOutcome } from '../../features/visa/consumed.ts';
 import { formatMmSs, remainingSeconds } from '../../features/admission/countdown.ts';
 import { JOURNEY_STEPS, isLateRegistration, journeyStep, remainingFraction } from '../../features/visa/journey.ts';
 import { instantClock } from '../../features/visa/time.ts';
@@ -23,8 +24,8 @@ export interface VisaWaitingRoomProps {
   acceptingOffer: boolean;
   /** "Interview slot 2" for a live offer, when the offered unit is known. */
   offerUnitName: string | null;
-  /** Shown once the entitlement has been used (e.g. a link back to checkout). */
-  consumedAction?: ReactNode;
+  /** What became of the hold once the admission or offer was used. */
+  consumed: ConsumedOutcome;
   discoveryPath: string;
 }
 
@@ -56,10 +57,9 @@ function useInitialSpan(expiresAt: string | null, now: Date): number {
   return useMemo(() => (expiresAt ? Math.max(1_000, Date.parse(expiresAt) - now.getTime()) : 1), [expiresAt]);
 }
 
-function JourneyRail({ ui }: { ui: QueueUiState }) {
+function JourneyRail({ ui, complete }: { ui: QueueUiState; complete: boolean }) {
   const current = journeyStep(ui);
   const currentIndex = current ? JOURNEY_STEPS.findIndex((step) => step.id === current) : -1;
-  const complete = ui.kind === 'entitlement_consumed';
   return (
     <ol className="grid grid-cols-4 gap-2" aria-label="Your progress">
       {JOURNEY_STEPS.map((step, index) => {
@@ -109,9 +109,10 @@ const RELEASE_RULE =
   'whoever refreshes fastest.';
 
 export function VisaWaitingRoom(props: VisaWaitingRoomProps) {
-  const { ui, now, queue, timeZone, user, joining, error, onJoin, onRetry, onAcceptOffer, acceptingOffer, offerUnitName, consumedAction, discoveryPath } = props;
+  const { ui, now, queue, timeZone, user, joining, error, onJoin, onRetry, onAcceptOffer, acceptingOffer, offerUnitName, consumed, discoveryPath } = props;
   const late = queue ? isLateRegistration(queue, now) : false;
-  const deadline = ui.kind === 'admitted' || ui.kind === 'exclusive_offer' ? ui.expiresAt : null;
+  const activeHold = ui.kind === 'entitlement_consumed' && consumed.kind === 'active' ? consumed : null;
+  const deadline = ui.kind === 'admitted' || ui.kind === 'exclusive_offer' ? ui.expiresAt : activeHold?.expiresAt ?? null;
   const span = useInitialSpan(deadline, now);
   const deadlineFraction = deadline ? Math.max(0, Date.parse(deadline) - now.getTime()) / span : null;
   const customer = user?.role === 'CUSTOMER';
@@ -273,12 +274,61 @@ export function VisaWaitingRoom(props: VisaWaitingRoomProps) {
       rule = null;
       break;
     case 'entitlement_consumed':
-      title = 'Admission used';
-      body = <p>Your admission reserved an interview slot. Finish the simulated checkout before the hold expires, or find it under My reservations once confirmed.</p>;
-      ring = <RingLabel icon={<Check className="size-9 text-teal-300" aria-hidden />} title="Reserved" />;
-      ringFraction = 1;
-      actions = consumedAction ?? null;
       rule = null;
+      switch (consumed.kind) {
+        case 'active':
+          title = 'Finish your checkout';
+          body = <p>Your admission reserved an interview slot for you alone. Complete the simulated checkout before the hold ends; if it runs out, the slot goes back to the line and no payment is taken.</p>;
+          ring = <Timer label="Hold ends in" expiresAt={consumed.expiresAt} now={now} testId="consumed-hold-countdown" />;
+          ringFraction = deadlineFraction;
+          actions = (
+            <ButtonLink to={`/checkout/${consumed.holdId}`} variant="onDark" data-testid="resume-checkout">
+              Continue to checkout <ArrowRight className="size-4" aria-hidden />
+            </ButtonLink>
+          );
+          break;
+        case 'confirmed':
+          title = 'Appointment confirmed';
+          body = <p>Your admission was used for this appointment, and the simulated payment confirmed it.</p>;
+          ring = <RingLabel icon={<Check className="size-9 text-teal-300" aria-hidden />} title="Confirmed" />;
+          ringFraction = 1;
+          actions = (
+            <ButtonLink to={consumed.bookingId ? `/bookings/${consumed.bookingId}` : '/tickets'} variant="onDark" data-testid="view-appointment">
+              View appointment
+            </ButtonLink>
+          );
+          break;
+        case 'released':
+        case 'expired':
+          title = consumed.kind === 'released' ? 'Hold released' : 'Hold expired';
+          body = (
+            <p>
+              {consumed.kind === 'released' ? 'You released the interview slot before paying' : 'The hold ran out before payment'}, so it
+              went back to the line for the next applicant. No payment was taken. Each applicant has one turn per release, so this
+              admission cannot be used again.
+            </p>
+          );
+          ring = <RingLabel icon={<TimerOff className="size-8 text-slate-300" aria-hidden />} title={consumed.kind === 'released' ? 'Released' : 'Expired'} />;
+          ringTone = 'muted';
+          ringFraction = 0;
+          actions = <ButtonLink to={discoveryPath} variant="onDark">Find another appointment</ButtonLink>;
+          break;
+        case 'checking':
+          title = 'Admission used';
+          body = <p>Checking the status of your reservation…</p>;
+          ring = <RingLabel icon={<Check className="size-9 text-teal-300" aria-hidden />} title="Used" />;
+          ringTone = 'muted';
+          ringFraction = 1;
+          break;
+        case 'unknown':
+          title = 'Admission used';
+          body = <p>Your admission was used for a reservation hold, and each applicant has one turn per release. A confirmed appointment appears under My reservations.</p>;
+          ring = <RingLabel icon={<Check className="size-9 text-teal-300" aria-hidden />} title="Used" />;
+          ringTone = 'muted';
+          ringFraction = 1;
+          actions = <ButtonLink to="/tickets" variant="onDarkSecondary">My reservations</ButtonLink>;
+          break;
+      }
       break;
     case 'sale_closed':
       title = 'This release is closed';
@@ -295,6 +345,7 @@ export function VisaWaitingRoom(props: VisaWaitingRoomProps) {
     <section
       data-testid="waiting-room"
       data-state={ui.kind}
+      data-outcome={ui.kind === 'entitlement_consumed' ? consumed.kind : undefined}
       aria-labelledby="waiting-room-title"
       className="relative isolate overflow-hidden rounded-[2rem] bg-[#0F1720] p-6 text-slate-300 shadow-2xl ring-1 ring-white/5 sm:p-10"
     >
@@ -309,7 +360,7 @@ export function VisaWaitingRoom(props: VisaWaitingRoomProps) {
         <p className="text-xs text-slate-400">Updates automatically</p>
       </div>
       <div className="mt-5">
-        <JourneyRail ui={ui} />
+        <JourneyRail ui={ui} complete={ui.kind === 'entitlement_consumed' && consumed.kind === 'confirmed'} />
       </div>
 
       <div className="mt-8 grid items-center gap-8 md:grid-cols-[auto_1fr] md:gap-12">

@@ -1,14 +1,26 @@
 # Test Strategy
 
-> **Status: IMPLEMENTED.** This document describes the tests that exist in the repository and what
-> each suite proves. The counts are from the Task 15 run on 2026-11-03 (see
-> [Task 15 UI defect fixes](#task-15-ui-defect-fixes-2026-11-03)). Earlier Task 14, Task 13,
-> Task 12, Task 11, Task 10 and Task 09 final-audit runs are kept below it.
->
-> **This describes Cinéva's suites.** The FairShot suites and current counts are in the [README](../README.md#tests); recorded runs since then are in
+> **Status: IMPLEMENTED.** The [latest recorded runs](#latest-recorded-runs) below give the current
+> counts. The rest of this document is a **historical record of Cinéva's suites**: its counts are
+> from the Task 15 run on 2026-11-03 (see [Task 15 UI defect fixes](#task-15-ui-defect-fixes-2026-11-03)),
+> before FairShot added its tests, and earlier Task 14, Task 13, Task 12, Task 11, Task 10 and
+> Task 09 final-audit runs are kept below it. Every FairShot run is in
 > [`development-log.md`](development-log.md#4-recorded-test-runs).
 
-## Test levels
+## Latest recorded runs
+
+Each suite's most recent run, all on 2026-12-20 on the benchmark Mac, with no failures and none
+skipped. Backend code has not changed since Task 09C.3, and frontend code not since Task 10C.1.
+
+| Suite | Passed | Run | Command |
+|---|---|---|---|
+| Backend unit (Surefire) | 83 | Task 09C.3 | `./run-tests.sh` |
+| Backend integration (Failsafe, Testcontainers PostgreSQL 16) | 295 | Task 09C.3 | `./run-tests.sh` |
+| Frontend unit (Node test runner) | 126 | Task 10C.1 | `cd frontend && npm test` |
+| Playwright (Chromium, `fairshot-e2e` stack) | 28 | Task 10C.1 | `cd frontend && npx playwright test` |
+| Benchmark tools (Python): `workload` 16, `report` 64, `tests` 39, `analysis` 23, `schedule` 8 | 150 | Final audit | `../.venv/bin/python -m unittest` in each folder |
+
+## Test levels (Cinéva, 2026-11-03)
 
 | Level | Tool | Location | Count | Command |
 |---|---|---|---|---|
@@ -42,7 +54,7 @@ neither environment settings nor a stray `.only` can narrow the run.
 - **Nothing hidden.** No test is disabled or skipped (0 skipped in every suite). Playwright
   retries are 0.
 
-## Backend unit tests (66)
+## Backend unit tests (Cinéva, 66)
 
 | Class | Proves |
 |---|---|
@@ -56,7 +68,7 @@ neither environment settings nor a stray `.only` can narrow the run.
 | `BookingPageRequestTest` (5) | Booking-history paging: defaults to page 0 of 10; an oversized size is capped at 50, not rejected; page 0–1000 and size 1 are accepted; a negative or too-deep page and a size below 1 are rejected with the parameter name. |
 | `OutboxBackoffTest` (2) | First retry waits the initial delay; later attempts double until the cap. |
 
-## Backend integration tests on Testcontainers (186)
+## Backend integration tests on Testcontainers (Cinéva, 186)
 
 | Class | Proves | Acceptance criteria |
 |---|---|---|
@@ -75,7 +87,7 @@ neither environment settings nor a stray `.only` can narrow the run.
 | `OutboxDeliveryIT` (10) | A confirmed booking writes an unpublished event; dispatch creates one inbox row and sets `published_at`. Re-dispatch does not duplicate. Crash after inbox write recovers without a second row. An interrupted claim is skipped until the lease expires, then delivers. A simulated consumer failure records `last_error` and retries after backoff. Two concurrent workers deliver six events once each. Two concurrent inbox inserts for one event commit one row (`ON CONFLICT`). After B reclaims, A's late ack and failure leave B's token in place and B can finish delivery. Decline creates neither event nor inbox. `GET /notifications` is 401/403 and Bob's list is empty while Alice sees her row. | architecture §9 |
 | `ApplicationIT` (2) | The application connects to PostgreSQL and health is `UP` with the database. | — |
 
-## Frontend unit tests (54)
+## Frontend unit tests (Cinéva, 54)
 
 | File | Proves |
 |---|---|
@@ -87,7 +99,7 @@ neither environment settings nor a stray `.only` can narrow the run.
 | `src/lib/lib.test.ts` (9) | Dates in the theater zone, DST arithmetic, countdown skew correction, formatting (including the ticket date), UUID generation. |
 | `src/features/admin/forms.test.ts` (10) | Showtime and screen drafts: missing fields, date/time/price bounds matching the server, premium rows at the back, name not required when replacing a layout, overlap/busy/taken-name/locked-layout and cancellation-blocked messages, `INVALID_REQUEST` field labels. |
 
-## End-to-end tests (12)
+## End-to-end tests (Cinéva, 12)
 
 Playwright drives Chromium against the real Compose stack (nginx, Spring Boot, PostgreSQL). Each
 test creates its own showtime through `POST /api/admin/showtimes`, so tests are independent and
@@ -137,7 +149,7 @@ debounce, the search filters and Back/Forward are unchanged.
 **Limitation.** A search typed but not yet committed to the URL when the user leaves (less than
 300 ms) is not saved in the Discover history entry, so Back shows Discover without that `q`.
 
-## What the tests do not prove
+## What the tests do not prove (Cinéva and FairShot)
 
 - **Performance and scale.** There is no load or soak test and no measurement of the
   500,000-visitor target. Task 14 checked `EXPLAIN` plans and ran a bounded read probe on a
@@ -151,6 +163,8 @@ debounce, the search filters and Back/Forward are unchanged.
   positions at 375–1440 px widths in desktop Chromium). The My Tickets empty, error and
   "Show older tickets" states have no E2E test; their logic is covered by `history.test.ts`. The `UNKNOWN` flow is covered by
   backend tests and frontend unit tests.
+- **Several tabs.** Reservation status on the appointment page is not tested across tabs; see
+  the limit in [`visa-demo.md`](visa-demo.md#limits).
 - **Package boundaries.** These are enforced by review only (no ArchUnit).
 - **Crash recovery.** This is tested by simulating states, e.g. a stale `PENDING` attempt, not by
   killing the process. Outbox interruption is simulated by setting `claimed_until`, by inserting
