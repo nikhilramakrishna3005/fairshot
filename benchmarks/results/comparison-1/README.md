@@ -1,6 +1,7 @@
 # Consolidated comparison of FCFS and FairShot (Task 09C)
 
 Made from 40 recorded runs: `measurements-1/original` and `measurements-2/extended`. No run was made for this directory.
+**Application version: before the C9 deadlock fix** (commits `1387ecb` and `51e648e`, identical application code). These results do not describe later versions.
 **Read the findings in [`docs/comparison-results.md`](../../../docs/comparison-results.md).**
 
 | File | Content |

@@ -10,8 +10,8 @@
   and the cancellation part of Day 4. Task 07 delivered the customer FairShot UI (waiting room,
   protected holds, exclusive offers, minimal admin protect). Task 09 completed the
   FairShot half of Day 6 ([`comparison-results.md`](comparison-results.md)). Day 7 documentation
-  polish remains, and so does a fix for lock-order conflict C9, which the benchmarks found
-  ([`fairness-model.md`](fairness-model.md) §7.3).
+  polish remains. Lock-order conflict C9, which the benchmarks found, is fixed (Task 09C.3,
+  [`fairness-model.md`](fairness-model.md) §7.3).
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of
   Cinéva, with correctness proven by tests and fairness measured by reproducible benchmarks.
 - **Specifications:** [`fairness-model.md`](fairness-model.md),
@@ -134,7 +134,7 @@ creates the hold and consumes the entry in one transaction. Using an admission r
 fallback offer to `RELEASED` in that same transaction. Cancellation follows D21
 (`SHOWTIME_HAS_LIVE_ADMISSIONS`, `SHOWTIME_HAS_LIVE_OFFERS`) instead of refusing every protected
 showtime. C1–C4 and C6–C8 are verified by the tests named in the fairness model. C5 was
-measured in Task 09C, which also found C9 (open). Task 07 added the FairShot customer UI and
+measured in Task 09C, which also found C9 (fixed in Task 09C.3). Task 07 added the FairShot customer UI and
 Playwright coverage for protected sales.
 
 ### Day 4: Payments, cancellation and lock order

@@ -18,6 +18,10 @@ public interface AdmissionQueueRepository extends JpaRepository<AdmissionQueue, 
     @Query(value = "SELECT * FROM admission_queue WHERE showtime_id = :showtimeId FOR UPDATE", nativeQuery = true)
     Optional<AdmissionQueue> lockByShowtimeId(@Param("showtimeId") long showtimeId);
 
+    /** Only the id: loading the entity here would leave an unlocked, possibly stale copy in the session. */
+    @Query(value = "SELECT showtime_id FROM admission_queue WHERE id = :id", nativeQuery = true)
+    Optional<Long> findShowtimeId(@Param("id") long id);
+
     @Query(value = "SELECT * FROM admission_queue WHERE id = :id FOR UPDATE", nativeQuery = true)
     Optional<AdmissionQueue> lockById(@Param("id") long id);
 

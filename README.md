@@ -110,7 +110,7 @@ The seven-day MVP is [`docs/fairshot-implementation-plan.md`](docs/fairshot-impl
 | Admission-gated one-seat holds; admission consumed in the hold transaction (unprotected showtimes keep the 10-seat limit) | Mandatory | Implemented (Task 05) |
 | Protected release (`RELEASED` seat state) | Mandatory | Implemented (Task 06) |
 | Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory | Implemented (Task 06) |
-| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C1–C4 and C6–C8 are verified, C5 is measured, C9 (a deadlock, reproduced after the benchmarks showed long waits) is open |
+| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C1–C4 and C6–C9 are verified, C5 is measured |
 | Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory | FCFS baseline measured (Task 04). Comparison measured, 40 valid runs (Task 09C) |
 | Minimal queue and offer UI | Optional | Not started |
 | Anti-hoarding cooldowns | Optional | Not started |
@@ -156,6 +156,7 @@ policies ([`docs/comparison-results.md`](docs/comparison-results.md)) have been 
 gives simulated humans and snipers about the same chance (28%, against 19% and 100% under FCFS), but buyers wait minutes
 instead of seconds. If they leave after a minute, it sells almost nothing. No seat or payment invariant was violated, but the
 runs exposed a liveness defect: nine long waits across seven of ten extended FairShot runs.
+The cause is fixed since (Task 09C.3); the results describe the version before that fix.
 
 
 - FCFS and FairShot run on **identical synthetic workloads** generated with k6: genuine users,
@@ -180,7 +181,7 @@ runs exposed a liveness defect: nine long waits across seven of ten extended Fai
 | FairShot specification (fairness model, threat model, benchmark method, ADR 0004, plan) | Written and merged (Task 02) |
 | Environment setup script, isolated benchmark stack, synthetic data, invariant checker | Implemented and tested (Task 03) |
 | Admission queue, draw, allocator, admission-gated holds | Implemented (Task 05) |
-| Protected release and exclusive offers | Implemented (Task 06). Known defect: lock conflict C9 can stall requests for 1 s ([details](docs/comparison-results.md)) |
+| Protected release and exclusive offers | Implemented (Task 06). A deadlock found by the benchmarks (C9) is fixed (Task 09C.3, [details](docs/comparison-results.md)) |
 | k6 workload simulator, runner and report generator | Implemented (Task 04) |
 | FCFS baseline experiments | Measured: 5 runs each of the opening-drop and released-inventory scenarios ([results](docs/fcfs-baseline-results.md)) |
 | Harness for comparing FCFS and FairShot | Implemented and smoke-tested (Task 09B) |
@@ -202,8 +203,11 @@ and `ProtectedHoldIT` (11). Frontend and Playwright were not re-run; this task d
 
 **Task 09C, all suites** (2026-12-20, the benchmark Mac): `./run-tests.sh` exited 0. Backend unit tests **83**,
 integration tests **280**, frontend unit tests **119**, Playwright **27**; no failures, none skipped. The Python tests of the
-benchmark tools, run separately: **127**, no failures. Known issue: the Playwright test `routes.spec.ts` needs a
-sample showtime later the same day in Austin, so it fails in the evening (after 16:30 Chicago time).
+benchmark tools, run separately: **127**, no failures.
+
+**Task 09C.3, all suites** (2026-12-20, the benchmark Mac): `./run-tests.sh` exited 0. Backend unit tests **83**,
+integration tests **295** (15 new in `AllocatorLockOrderIT`), frontend unit tests **119**, Playwright **27**; no failures,
+none skipped. Playwright also passed 27/27 with every seeded showtime cancelled, so it no longer depends on the date or time of day.
 
 ### Running the inherited system locally
 

@@ -1,6 +1,9 @@
 # FCFS and FairShot: measured comparison (Task 09C)
 
 - **Status:** Complete. 40 valid runs: five per policy, scenario and condition. Measured 2026-12-18 to 2026-12-20 on one Mac.
+- **Application version measured:** commits `1387ecb` (original condition) and `51e648e` (extended condition), with identical application code (Git tree
+  `1f5f02d` of `backend/`). **This is the version before the C9 deadlock fix** (`1a2defc`, Task 09C.3). The fixed version has not been
+  measured, and no number here describes it.
 - **Design:** [`comparison-experiment.md`](comparison-experiment.md), fixed before any of these runs.
 - **Data:** [`benchmarks/results/comparison-1`](../benchmarks/results/comparison-1/): every metric and run, figures, verification record.
 
@@ -21,7 +24,7 @@ statement about real customers, real bots or shorter patience. §6 lists the lim
    belongs to one booking.
 5. **Liveness: FairShot has a concurrency defect.** Nine long-wait incidents occurred across seven of the ten extended FairShot runs. Each stalled
    requests for up to about a second, and eight requests were refused. The cause, a deadlock between the allocator and hold requests, was reproduced
-   independently of these runs. It is not fixed in the measured version (§4.3). Finding 4 does not mean that the system is free of concurrency
+   independently of these runs. It is present in the measured version and was fixed afterwards (§4.3). Finding 4 does not mean that the system is free of concurrency
    defects: the invariant checks look at the final state, not at stalls or refused requests.
 
 ![Seats sold, and the share of humans and snipers who got a seat](../benchmarks/results/comparison-1/figures/1-outcomes.png)
@@ -151,17 +154,21 @@ statement.
   about 1.5 ms. The same eight each refused one request. In the ninth no request was refused, which fits the allocator being the one cancelled, but
   this was not recorded.
 - *Independent reproduction:* a temporary test, separate from the benchmark, ran the real allocator on PostgreSQL 16 against a transaction that took the request's first two locks.
-  It ended with `40P01 deadlock detected` after 1,007 ms. When the seat had been released before the pass, the allocator did not wait at all. The test
-  is not in the repository because it documents a defect instead of guarding against it.
+  It ended with `40P01 deadlock detected` after 1,007 ms. When the seat had been released before the pass, the allocator did not wait at all. Task 09C.3
+  replaced it with permanent tests (`AllocatorLockOrderIT`), which also show the deadlock with offer acceptance and cancellation.
 
-**Why the tests missed it.** `OfferConcurrencyIT` races the allocator against release, acceptance and payment, but never races a pass that expires
+**Why the tests missed it.** `OfferConcurrencyIT` races the allocator against release, acceptance and payment, but never raced a pass that expires
 *and* reoffers a seat against a new hold request.
 
-**Not fixed here.** A fix changes the measured application, so it needs its own change, a concurrency test and new measurements. Two candidates:
+**Fixed after these measurements** (Task 09C.3, commit `1a2defc`). The allocator now locks the `showtime` row first, as the global lock order requires.
+Allocation rules, limits and timing settings did not change. The alternative, a weaker showtime lock (`FOR NO KEY UPDATE`), was not chosen because the
+FCFS path uses the same query.
 
-- Lock the `showtime` row first in the allocator. This follows the documented order, but each pass then waits for hold requests.
-- Use `FOR NO KEY UPDATE` instead of `FOR UPDATE` for the showtime lock. It does not conflict with foreign-key checks, but the FCFS path uses the same
-  query, so the baseline changes too.
+- *Proof:* four tests force the deadlock. They fail with `40P01` on the old code and pass with the fix.
+- *Smoke runs:* four small runs of the fixed version were valid, without long waits
+  ([`20261220-c9-fix-smoke`](../benchmarks/results/20261220-c9-fix-smoke/README.md)). With 12 offers they are too small to show the effect.
+- *Not measured:* how the fix changes lock waits or latency at full size. A pass now holds the showtime row for its whole duration. Hold requests already
+  waited for the pass at the queue row, so no large change is expected, but that is an expectation.
 
 ### 4.4 Conclusion on C5
 
@@ -177,7 +184,7 @@ once, locks could become the limit.
 | Snipers' share of seats falls from 40% to about 11% | Almost nothing is sold if customers do not wait |
 | 8.9 to 9.2 percentage points more humans get a seat | 2.2 to 3.1 times the requests |
 | Released seats go to the next in line, not to the fastest | Released seats stay idle for about 3 s |
-| | Occasional stalls of about 1 s until the deadlock is fixed |
+| | Occasional stalls of about 1 s (measured version; the cause is fixed since) |
 
 The gains were measured in the extended condition with the tested participant model only.
 
