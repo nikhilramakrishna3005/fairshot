@@ -141,4 +141,10 @@ without resetting. `scripts/visa-demo.sh reset` wipes the demo database (booking
   from using several accounts ([`threat-model.md`](threat-model.md)).
 - Each appointment time has its own waiting room. Joining several releases at once is not prevented
   ([`proposals/visa-appointment-architecture.md`](proposals/visa-appointment-architecture.md) §5).
+- **Status can be stale across tabs.** The appointment page reads a used admission's reservation
+  status when it opens, from the server and from what its own tab remembers. Credentials and
+  holds are kept in memory per tab. If the hold is paid or released in another tab, the page keeps
+  showing the earlier status until it is reloaded or opened again. The server still decides: paying
+  from a stale checkout is refused with *This hold is no longer active*, and nothing is charged. A tab that did not create the hold shows the neutral *Admission used* while
+  the hold is active, without a checkout link. Booking lookup reads the 50 newest bookings.
 - The first recordings (2026-12-15, Task 08D, two WebM files) were kept outside the repository and are replaced by the demo video above.

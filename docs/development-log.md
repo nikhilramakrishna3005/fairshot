@@ -94,6 +94,9 @@ none skipped. Playwright also passed 27/27 with every seeded showtime cancelled,
 `consumed.test.ts`); `npx playwright test` against the E2E stack **28/28** passed (1 new). The new Playwright test failed
 against the unfixed frontend. Backend suites were not re-run; this task does not change backend code.
 
+**Final audit, Python tests** (2026-12-20, the benchmark Mac): `../.venv/bin/python -m unittest` in `benchmarks/workload` (16),
+`report` (64), `tests` (39), `analysis` (23) and `schedule` (8): **150/150** passed.
+
 ## 5. Origin and use of AI
 
 **Origin.** Cinéva was built as the take-home engineering assessment for the Copart SDET

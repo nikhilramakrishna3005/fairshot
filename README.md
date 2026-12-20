@@ -233,11 +233,13 @@ the [development log](docs/development-log.md#6-environment-notes).
 |---|---|---|
 | Backend unit | 83 | Draw, expiry and state rules |
 | Backend integration | 295 | Real PostgreSQL through Testcontainers, including races for one seat, admission or offer |
-| Frontend unit | 119 | API client, payment outcomes, queue states |
-| Playwright | 27 | Browser flows, including queue, offer and checkout |
+| Frontend unit | 126 | API client, payment outcomes, queue and reservation states |
+| Playwright | 28 | Browser flows, including queue, offer, release and checkout |
 | Benchmark tools (Python) | 150 | Metrics, checks, plans and published tables |
 
-Recorded on 2026-12-20, with no failures. All but the Python tests run with one command:
+All recorded on 2026-12-20 with no failures and none skipped, in three runs: backend in Task 09C.3 (the last backend change), frontend and
+Playwright in Task 10C.1, Python in the final audit. Details: [test strategy](docs/test-strategy.md#latest-recorded-runs). All but the Python
+tests run with one command:
 
 ```bash
 scripts/e2e-stack.sh up && ./run-tests.sh      # needs JDK 21+ and Node 22.18+
