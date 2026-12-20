@@ -136,6 +136,23 @@ class CompareTest(unittest.TestCase):
         self.assertEqual(result["bookings_peak"]["fairshot"]["values"], [0] * 5)
         self.assertEqual(result["bookings_peak"]["direction"], "fcfs")
 
+    def test_few_lock_waits_are_no_advantage_for_a_policy_that_sold_almost_nothing(self):
+        data = pairs()
+        for _, runs in data:
+            runs["fcfs"]["db_activity"] = [[i * 500.0, 4, 2, 50] for i in range(10)]
+            runs["fairshot"]["db_activity"] = [[i * 500.0, 1, 0, 0] for i in range(10)]
+        same_work = compare.build(data)["metrics"]
+        for _, runs in data:
+            runs["fairshot"]["bookings"], runs["fairshot"]["holds"] = [], []
+        little_work = compare.build(data)["metrics"]
+        for key in ("lock_waiters", "lock_per_hold", "lock_share", "lock_longest"):
+            self.assertEqual(same_work[key]["direction"], "fairshot", key)
+            self.assertIsNone(little_work[key]["direction"], key)
+            self.assertIn("different shares of the seats", little_work[key]["no_direction_because"])
+        # 2 connections waiting for 40 s, 4 holds.
+        self.assertEqual(same_work["lock_per_hold"]["fcfs"]["values"], [20000] * 5)
+        self.assertEqual(little_work["lock_per_hold"]["fairshot"]["values"], [None] * 5)
+
     def compared(self, fcfs, fairshot):
         results = {p: [{"value": value, "inventory_utilization": 1.0} for value in values] for p, values in (("fcfs", fcfs), ("fairshot", fairshot))}
         metric = compare.Metric("end_to_end", "k", "K", "d", "%", "up", compare.get("value"), lambda r: 10)

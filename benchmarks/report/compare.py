@@ -57,6 +57,12 @@ def ratio_counts(result):
     return f"{buckets[0][1]['booked']}/{buckets[0][1]['participants']} and {buckets[-1][1]['booked']}/{buckets[-1][1]['participants']}"
 
 
+def lock_wait_per_hold(result):
+    """Connection-seconds spent waiting for a lock per hold created: contention in relation to the work done."""
+    mean, elapsed = get("db_lock_waiters.mean")(result), result["generator"]["elapsed_s"]
+    return None if mean is None or not elapsed or not result["holds"] else 1000 * mean * elapsed / result["holds"]
+
+
 def always(reason):
     return dict.fromkeys(("opening-drop", "released-inventory"), reason)
 
@@ -69,7 +75,7 @@ CONTEXT = always("context only")
 # better: up, down, one (closest to 1), soonest (lower; never reaching it is worst) or None.
 # denominator: what the value was computed from, per run. not_comparable: by scenario, why the two
 # policies' values do not answer the same question; no direction is then reported.
-# sold: the value describes only the seats sold or customers served, so a direction also requires that both
+# sold: the value describes only the seats sold, the customers served or the work that took, so a direction also requires that both
 # policies sold the same share of the seats.
 Metric = namedtuple("Metric", "group key label definition unit better read denominator not_comparable sold", defaults=({}, False))
 
@@ -81,7 +87,8 @@ GROUPS = {
     "released": ("Released inventory only", "Seats that another hold had before. Read the bot share of claims against the bots' share of the people "
                  "competing at that moment, within one policy; the two policies release seats to different people."),
     "service": ("Speed and service", "Times cover only participants who reached that step."),
-    "load": ("Throughput and serialization (C5)", "Sampled or counted over the whole run."),
+    "load": ("Throughput and serialization (C5)", "Sampled or counted over the whole run. A policy that creates few holds has little to wait for, "
+             "so lock waits are judged only when both policies sold the same share of the seats."),
     "health": ("Payments and errors", "Counted over the whole run."),
 }
 
@@ -140,10 +147,12 @@ METRICS = [
     Metric("load", "bookings_peak", "Peak bookings per second", "busiest 10 seconds", "/s", "up", get("bookings_per_s_peak_10s"), get("booked_seats")),
     Metric("load", "requests_per_s", "Requests per second", "all requests / k6 run time", "/s", None, get("requests_per_s"), get("latency_ms.all.count"), CONTEXT),
     Metric("load", "lock_waiters", "Connections waiting for a lock, mean", "sampled every 0.5 s; shorter waits can be missed", "count", "down",
-           get("db_lock_waiters.mean"), get("db_lock_waiters.samples")),
+           get("db_lock_waiters.mean"), get("db_lock_waiters.samples"), {}, True),
+    Metric("load", "lock_per_hold", "Lock wait per hold created", "sampled waiting connections x run time / holds; covers waits of every operation", "ms", "down",
+           lock_wait_per_hold, get("holds"), {}, True),
     Metric("load", "lock_share", "Samples with a lock wait", "samples with a waiting connection / all samples", "%", "down",
-           get("db_lock_waiters.share_of_samples_waiting"), get("db_lock_waiters.samples")),
-    Metric("load", "lock_longest", "Longest lock wait seen", "in the samples", "ms", "down", get("db_lock_waiters.longest_wait_ms"), get("db_lock_waiters.samples")),
+           get("db_lock_waiters.share_of_samples_waiting"), get("db_lock_waiters.samples"), {}, True),
+    Metric("load", "lock_longest", "Longest lock wait seen", "in the samples", "ms", "down", get("db_lock_waiters.longest_wait_ms"), get("db_lock_waiters.samples"), {}, True),
     Metric("health", "unresolved", "Unresolved payments after the final poll", "attempts still pending or unknown", "count", "down",
            get("unresolved_after_poll"), get("payment_attempts")),
     Metric("health", "no_response", "Requests without a response", "timeouts and connection errors", "count", "down",
@@ -196,7 +205,7 @@ def compare_metric(metric, scenario, results, conclusions):
     reason = metric.not_comparable.get(scenario)
     sold = [abs(a["inventory_utilization"] - b["inventory_utilization"]) for a, b in zip(results["fcfs"], results["fairshot"], strict=True)]
     if not reason and metric.sold and max(sold) >= SOLD_TOLERANCE:
-        reason = "the policies sold different shares of the seats, and this describes only seats sold"
+        reason = "the policies sold different shares of the seats, and this depends on how many they sold"
     if not reason and not conclusions["allowed"]:
         reason = "no conclusions from this set"
     if reason:
@@ -248,10 +257,13 @@ def check_comparable(pairs):
 def quality(policy, name, loaded, result):
     """Validity failures block conclusions. Notes are results worth knowing while reading the tables."""
     notes = []
+    gateway = sum(int(r["count"]) for r in loaded["responses"] if r["status"] == "502")
+    if loaded["proxy"] and loaded["proxy"]["backend_timeouts"]:
+        notes.append(f"{loaded['proxy']['backend_timeouts']} requests timed out in the backend")
     if result["requests_without_response"]:
         notes.append(f"{result['requests_without_response']} requests got no response")
     if result["server_errors"]:
-        notes.append(f"{result['server_errors']} server errors")
+        notes.append(f"{result['server_errors']} server errors" + (f", of which {gateway} from the proxy" if gateway else ""))
     if result["journey_disagreements"]:
         notes.append(f"client and database disagree about {result['journey_disagreements']} participants")
     incomplete = sum(g["incomplete"] for g in result["journeys_by_role"].values())
@@ -519,7 +531,7 @@ def grouped(ax, labels, values, scale, label_format):
             runs = [r * scale for r in v[policy]["values"] if r is not None]
             if len(runs) > 1:
                 ax.scatter([x] * len(runs), runs, s=14, color=INK, alpha=0.55, zorder=3, linewidths=0)
-            ax.annotate(label_format(top) if runs else "n/a", (x, max([top, *runs])), textcoords="offset points", xytext=(0, 4),
+            ax.annotate(label_format(top) if runs else "n/a", (x, max([top, *runs])), textcoords="offset points", xytext=(0, 6),
                         ha="center", fontsize=8, color=INK, zorder=4, bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
     ax.set_xticks(range(len(labels)), labels)
     ax.margins(y=0.15)

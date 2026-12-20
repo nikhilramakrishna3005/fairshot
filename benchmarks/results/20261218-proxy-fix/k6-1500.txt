@@ -1,0 +1,94 @@
+time="2026-12-18T18:47:44-05:00" level=warning msg="Insufficient VUs, reached 600 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=a
+
+
+  █ THRESHOLDS 
+
+    by{b:00s,s:200}
+    ✓ 'count>=0' count=17535
+
+    by{b:00s,s:502}
+    ✓ 'count>=0' count=0
+
+    by{b:10s,s:200}
+    ✓ 'count>=0' count=16332
+
+    by{b:10s,s:502}
+    ✓ 'count>=0' count=0
+
+    by{b:20s,s:200}
+    ✓ 'count>=0' count=11571
+
+    by{b:20s,s:502}
+    ✓ 'count>=0' count=0
+
+    by{b:30s,s:200}
+    ✓ 'count>=0' count=12085
+
+    by{b:30s,s:502}
+    ✓ 'count>=0' count=0
+
+    by{b:40s,s:200}
+    ✓ 'count>=0' count=10972
+
+    by{b:40s,s:502}
+    ✓ 'count>=0' count=0
+
+    by{b:50s,s:200}
+    ✓ 'count>=0' count=9985
+
+    by{b:50s,s:502}
+    ✓ 'count>=0' count=0
+
+    by{b:60s,s:200}
+    ✓ 'count>=0' count=7699
+
+    by{b:60s,s:502}
+    ✓ 'count>=0' count=0
+
+    by{b:70s,s:200}
+    ✓ 'count>=0' count=3449
+
+    by{b:70s,s:502}
+    ✓ 'count>=0' count=0
+
+
+  █ TOTAL RESULTS 
+
+    CUSTOM
+    by.............................: 89628  1192.111618/s
+      { b:00s,s:200 }..............: 17535  233.227085/s
+      { b:00s,s:502 }..............: 0      0/s
+      { b:10s,s:200 }..............: 16332  217.226391/s
+      { b:10s,s:502 }..............: 0      0/s
+      { b:20s,s:200 }..............: 11571  153.901945/s
+      { b:20s,s:502 }..............: 0      0/s
+      { b:30s,s:200 }..............: 12085  160.738485/s
+      { b:30s,s:502 }..............: 0      0/s
+      { b:40s,s:200 }..............: 10972  145.934849/s
+      { b:40s,s:502 }..............: 0      0/s
+      { b:50s,s:200 }..............: 9985   132.807097/s
+      { b:50s,s:502 }..............: 0      0/s
+      { b:60s,s:200 }..............: 7699   102.401787/s
+      { b:60s,s:502 }..............: 0      0/s
+      { b:70s,s:200 }..............: 3449   45.873979/s
+      { b:70s,s:502 }..............: 0      0/s
+
+    HTTP
+    http_req_duration..............: avg=376.18ms min=1.92ms med=361.96ms max=4.8s p(90)=745.26ms p(95)=899.45ms
+      { expected_response:true }...: avg=376.18ms min=1.92ms med=361.96ms max=4.8s p(90)=745.26ms p(95)=899.45ms
+    http_req_failed................: 0.00%  0 out of 89628
+    http_reqs......................: 89628  1192.111618/s
+
+    EXECUTION
+    dropped_iterations.............: 22873  304.226012/s
+    iteration_duration.............: avg=376.28ms min=1.97ms med=362.05ms max=4.8s p(90)=745.4ms  p(95)=899.54ms
+    iterations.....................: 89628  1192.111618/s
+    vus............................: 553    min=7          max=600
+    vus_max........................: 600    min=431        max=600
+
+    NETWORK
+    data_received..................: 4.7 GB 62 MB/s
+    data_sent......................: 8.4 MB 112 kB/s
+
+
+

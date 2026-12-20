@@ -9,8 +9,9 @@ An invalid run stays in the results and in the reports. It only blocks conclusio
 from a set that contains one. The limits were fixed before any full-size run
 (docs/comparison-experiment.md section 11) and are the same for both policies.
 
-A policy that performs badly is not an invalid run. Unsold seats, slow responses, refusals and server
-errors are results and are reported as such.
+A policy that performs badly is not an invalid run. Unsold seats, slow responses, refusals, errors answered
+by the application and timeouts while it works are results and are reported as such. Requests that never
+reached the application are not: they say something about the test stack, not about the policy.
 """
 
 import argparse
@@ -90,6 +91,15 @@ def checks(loaded, result):
     check("workload_completed", run["k6_exit_code"] == 0 and finished == planned == iterations and not generator["dropped_iterations"],
           f"k6 exit {run['k6_exit_code']}, {finished} of {planned} finished, {iterations} iterations, {generator['dropped_iterations']} dropped",
           "k6 exit 0, everyone finished, none dropped")
+
+    # The application never answers 502: the proxy does, when it has no working connection to the backend.
+    proxy = loaded["proxy"]
+    gateway = sum(int(r["count"]) for r in loaded["responses"] if r["status"] == "502")
+    unanswered = sum(int(r["count"]) for r in loaded["responses"] if r["status"] == "0")
+    logged = "no proxy log was recorded" if proxy is None else f"{proxy['connection_failures']} connection failures in the proxy log"
+    check("proxy_reached_backend", proxy is not None and proxy["connection_failures"] == gateway == unanswered == 0,
+          f"{logged}, {gateway} responses with status 502, {unanswered} requests without a response",
+          "a recorded proxy log and none of the three")
 
     late, lag = generator["late_start_ms"]["p95"], generator["worst_timer_lag_ms"]["p95"]
     check("generator_on_time", late is not None and late <= MAX_LATE_START_P95_MS and lag is not None and lag <= MAX_TIMER_LAG_P95_MS,

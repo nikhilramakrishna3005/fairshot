@@ -1,0 +1,6 @@
+role,outcome,count
+filler,no_hold,300
+hoarder,no_hold,200
+human,join_error_502,86
+human,no_hold,1214
+sniper,no_hold,200

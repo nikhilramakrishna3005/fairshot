@@ -1,0 +1,8 @@
+role,outcome,count
+filler,booked,298
+filler,no_hold,2
+hoarder,held_without_paying,193
+hoarder,no_hold,7
+human,booked,2
+human,no_hold,1298
+sniper,booked,200

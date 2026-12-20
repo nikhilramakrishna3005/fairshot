@@ -20,9 +20,11 @@
 # faces the same plan. "--policy both" alternates which policy goes first, so slow drift of the host
 # does not favor one of them.
 #
-# Every run is validated (report/validate.py). An invalid run is kept and labeled. Measurements stop at
-# the first invalid run, and the results set accepts no more of them. Harness and application files must be committed, so results always name the code that produced
-# them. Design: docs/comparison-experiment.md.
+# Every run is validated (report/validate.py). An invalid run is kept and labeled. Pilots and measurements
+# stop at the first invalid run. Before each of them the runner waits until the run fits between two Contacts
+# synchronizations of the Mac (schedule/quiet_window.py); the rule is the same for both policies. Harness and
+# application files must be committed, so results always name the code that produced them.
+# Design: docs/comparison-experiment.md.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -76,6 +78,8 @@ HOST_INFO="$(bench_host_info)" || bench_fail "cannot read this host's CPU and me
 
 COMMIT="$(git -C "$REPO_ROOT" rev-parse HEAD)"
 HARNESS_TREE="$(bench_harness_tree)"
+# From the start of a run to the end of its load, rounded up: at most 12 and 3 minutes so far.
+case "$CONDITION" in extended) RUN_MINUTES=13 ;; *) RUN_MINUTES=4 ;; esac
 CONDITION_DIR="$BENCH_DIR/results/$RESULTS_SET/$CONDITION"
 if [ "$PURPOSE" = measurement ]; then
     "$PYTHON" "$BENCH_DIR/report/validate.py" gate "$CONDITION_DIR" --scenario "$SCENARIO" \
@@ -116,12 +120,23 @@ SQL
         = "$(bench_source_tree backend) $(bench_source_tree frontend)" ] \
     || bench_fail "the running images were not built from this commit; run benchmarks/bench-env.sh up"
 
+# Connections the proxy has opened since it started (TCP ActiveOpens of its network namespace).
+proxy_connections() {
+    bench_compose exec -T frontend awk '/^Tcp:/ && !/ActiveOpens/ { print $6 }' /proc/net/snmp
+}
+
 # The caller tests run_once's status, which turns off "set -e" inside it: every step that must succeed
 # says so itself.
 run_once() {
     local policy="$1" seed="$2" run_dir="$3" max_accounts="$4" draw_seed showtime seat_count
     [ ! -e "$run_dir" ] || bench_fail "$run_dir exists; results are never overwritten, choose another --results-set"
+    local schedule="{}"
+    if [ "$PURPOSE" != smoke ]; then
+        schedule="$("$PYTHON" "$BENCH_DIR/schedule/quiet_window.py" wait --run-minutes "$RUN_MINUTES")" \
+            || bench_fail "cannot find a quiet window on this host"
+    fi
     mkdir -p "$run_dir"
+    printf '%s\n' "$schedule" > "$run_dir/schedule.json"
     # Removed only when everything is recorded, so an interrupted run can never pass for a complete one.
     printf '%s %s %s started %s\n' "$policy" "$CONDITION" "$seed" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$run_dir/INCOMPLETE"
     bench_log "Run $policy $CONDITION $seed -> ${run_dir#"$REPO_ROOT"/}"
@@ -155,7 +170,8 @@ run_once() {
     "$PYTHON" "$BENCH_DIR/collect_environment.py" --project "$BENCH_PROJECT" --user "$POSTGRES_USER" \
         --database "$POSTGRES_DB" > "$run_dir/environment.json" || bench_fail "cannot describe the environment"
 
-    local started_at k6_status=0 sampler
+    local started_at k6_status=0 sampler opened_before opened_after
+    opened_before="$(proxy_connections)" || bench_fail "cannot read the proxy's connection count"
     started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     start_sampler "$run_dir/db-activity.csv"
     sampler=$!
@@ -169,6 +185,11 @@ run_once() {
     wait "$sampler" || true
     "$PYTHON" "$BENCH_DIR/collect_environment.py" --clock-only --project "$BENCH_PROJECT" --user "$POSTGRES_USER" \
         --database "$POSTGRES_DB" > "$run_dir/clock-after.json" || bench_fail "cannot read the database clock"
+    # Before anything restarts the proxy: its log says whether every request could reach the backend.
+    opened_after="$(proxy_connections)" || bench_fail "cannot read the proxy's connection count"
+    bench_compose logs --no-log-prefix --no-color --since "$started_at" frontend 2>&1 \
+        | "$PYTHON" "$BENCH_DIR/report/proxy.py" --opened-before "$opened_before" --opened-after "$opened_after" \
+        > "$run_dir/proxy.json" || bench_fail "cannot summarize the proxy log"
     # The original output is kept, compressed. -n leaves out the time, so equal output gives equal files.
     gzip -n "$run_dir/k6-raw.json" || bench_fail "cannot compress the raw k6 output"
 
@@ -208,7 +229,7 @@ run_once() {
     K6_VERSION="$("$K6" version | awk '{print $2}')" \
     SEED_CONFIG="$(query "SELECT row_to_json(c) FROM bench.seed_config c")" \
     HOST_INFO="$HOST_INFO" \
-    SETTINGS="hold TTL $BENCH_HOLD_TTL, minimum time left to pay $BENCH_PAYMENT_MIN_REMAINING, one seat per hold, seat map polled anonymously, payment poll after load once, fresh backend with $BENCH_WARMUP_SECONDS s warm-up per run; FairShot: opening window $BENCH_OPENING_WINDOW_SECONDS s, at most $BENCH_ADMISSION_CAP outstanding admissions, admission TTL $BENCH_ADMISSION_TTL, offer TTL $BENCH_OFFER_TTL, allocator interval $BENCH_ALLOCATOR_INTERVAL" \
+    SETTINGS="hold TTL $BENCH_HOLD_TTL, minimum time left to pay $BENCH_PAYMENT_MIN_REMAINING, one seat per hold, seat map polled anonymously, payment poll after load once, fresh backend with $BENCH_WARMUP_SECONDS s warm-up per run, proxy reuses backend connections; FairShot: opening window $BENCH_OPENING_WINDOW_SECONDS s, at most $BENCH_ADMISSION_CAP outstanding admissions, admission TTL $BENCH_ADMISSION_TTL, offer TTL $BENCH_OFFER_TTL, allocator interval $BENCH_ALLOCATOR_INTERVAL" \
     "$PYTHON" - <<'EOF' || bench_fail "cannot write run.json"
 import json, os, sys
 from pathlib import Path
@@ -250,7 +271,9 @@ if [ "$PURPOSE" != measurement ]; then
     accounts=""
     if [ "$PURPOSE" = smoke ]; then accounts="$SMOKE_ACCOUNTS"; fi
     for policy in $POLICIES; do
-        run_once "$policy" "$SCENARIO-$PURPOSE" "$CONDITION_DIR/$policy-$SCENARIO/$PURPOSE" "$accounts" || failed=1
+        run_once "$policy" "$SCENARIO-$PURPOSE" "$CONDITION_DIR/$policy-$SCENARIO/$PURPOSE" "$accounts" && continue
+        failed=1
+        if [ "$PURPOSE" = pilot ]; then break; fi
     done
 else
     for i in $(seq 1 "$RUNS"); do

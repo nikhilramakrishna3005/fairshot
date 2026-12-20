@@ -1,0 +1,1 @@
+booking_id,user_id,hold_id,seat_id,created_ms,from_released,claimed_from,previous_user_id

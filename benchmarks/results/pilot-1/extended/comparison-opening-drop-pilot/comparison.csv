@@ -1,0 +1,239 @@
+condition,scenario,policy,run,seed,metric,unit,value,denominator,valid_run
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,human_success,%,0.1875,1600,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,human_success,%,0.123125,1600,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,human_class_success,%,0.1875,1600,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,human_class_success,%,0.123125,1600,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,sniper_success,%,1.0,200,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,sniper_success,%,0.215,200,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,fast_slow_ratio,ratio,1.4377786695202426,121/534 and 84/533,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,fast_slow_ratio,ratio,1.1090303786933,70/534 and 63/533,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,bot_share_all,%,0.4,500,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,bot_share_all,%,0.17916666666666667,240,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,utilization,%,1.0,500,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,utilization,%,0.48,500,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,ever_held,%,1.0,500,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,ever_held,%,0.484,500,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,bot_share_initial,%,0.35933806146572106,423,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,bot_share_initial,%,0.16939890710382513,183,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,leftover,count,,423,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,leftover,count,,183,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,released_seats,count,167,667,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,released_seats,count,75,315,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,released_reclaimed,count,167,167,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,released_reclaimed,count,73,75,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,claims_bot,%,0.2874251497005988,167,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,claims_bot,%,0.1643835616438356,73,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,claims_expected,%,0.0072234009538351416,167,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,claims_expected,%,0.09921344183150566,73,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,competitors,count,1417.0,167,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,competitors,count,1765.3287671232877,73,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,bot_share_released,%,0.6233766233766234,77,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,bot_share_released,%,0.21052631578947367,57,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,released_idle_p50,s,0.61965283203125,167,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,released_idle_p50,s,8.021705810546875,73,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,hoarded,min,41.75,167,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,hoarded,min,18.75,75,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,reservation_p50,s,10.808614013671875,500,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,reservation_p50,s,266.14629748535157,240,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,reservation_p95,s,26.083624035644515,500,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,reservation_p95,s,545.6747171874999,240,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,half_booked,s,11.470592041015625,500,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,half_booked,s,,240,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,last_booking,s,447.68115405273437,500,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,last_booking,s,607.8888449707031,240,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,admission_p50,s,,0,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,admission_p50,s,266.30376806640623,283,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,turn_p50,s,,0,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,turn_p50,s,278.5807979736328,382,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,turn_p95,s,,0,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,turn_p95,s,562.8945203735351,382,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,forfeited,count,0,0,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,forfeited,count,55,2000,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,holds_peak,/s,50.0,667,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,holds_peak,/s,3.0,315,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,bookings_peak,/s,38.2,500,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,bookings_peak,/s,2.6,240,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,requests_per_s,/s,306.5797300742412,198423,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,requests_per_s,/s,588.4066672170147,392023,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,lock_waiters,count,0.17915057915057914,1295,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,lock_waiters,count,0.07801950487621906,1333,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,lock_share,%,0.044015444015444015,1295,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,lock_share,%,0.012753188297074268,1333,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,lock_longest,ms,461.0,1295,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,lock_longest,ms,884.0,1333,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,unresolved,count,0,519,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,unresolved,count,0,246,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,no_response,count,0,198423,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,no_response,count,86,392023,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,server_errors,count,84,198423,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,server_errors,count,116567,392023,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,success:human:20,%,0.22659176029962547,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,success:human:20,%,0.13108614232209737,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,success:human:100,%,0.17823639774859287,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,success:human:100,%,0.1200750469043152,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,success:human:250,%,0.1575984990619137,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,success:human:250,%,0.11819887429643527,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,success:sniper:0,%,1.0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,success:sniper:0,%,0.215,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,success:hoarder:20,%,0.0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,success:hoarder:20,%,0.0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,success:hoarder:100,%,0.0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,success:hoarder:100,%,0.0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,success:hoarder:250,%,0.0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,success:hoarder:250,%,0.0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:human:booked,count,300,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:human:booked,count,197,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:human:held_without_paying,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:human:held_without_paying,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:human:gave_up,count,1300,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:human:gave_up,count,1308,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:human:lost_turn,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:human:lost_turn,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:human:refused,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:human:refused,count,55,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:human:payment_failed,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:human:payment_failed,count,40,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:human:incomplete,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:human:incomplete,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:sniper:booked,count,200,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:sniper:booked,count,43,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:sniper:held_without_paying,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:sniper:held_without_paying,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:sniper:gave_up,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:sniper:gave_up,count,154,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:sniper:lost_turn,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:sniper:lost_turn,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:sniper:refused,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:sniper:refused,count,1,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:sniper:payment_failed,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:sniper:payment_failed,count,2,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:sniper:incomplete,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:sniper:incomplete,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:hoarder:booked,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:hoarder:booked,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:hoarder:held_without_paying,count,167,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:hoarder:held_without_paying,count,33,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:hoarder:gave_up,count,33,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:hoarder:gave_up,count,163,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:hoarder:lost_turn,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:hoarder:lost_turn,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:hoarder:refused,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:hoarder:refused,count,4,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:hoarder:payment_failed,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:hoarder:payment_failed,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,journey:hoarder:incomplete,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,journey:hoarder:incomplete,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:join:count,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:join:count,count,2000,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:join:p50,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:join:p50,ms,2731.668,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:join:p95,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:join:p95,ms,3863.77325,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:join:p99,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:join:p99,ms,4070.60786,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:queue_status:count,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:queue_status:count,count,388911,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:queue_status:p50,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:queue_status:p50,ms,11.937,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:queue_status:p95,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:queue_status:p95,ms,1548.3025,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:queue_status:p99,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:queue_status:p99,ms,4165.297500000011,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:seat_map:count,count,185494,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:seat_map:count,count,296,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:seat_map:p50,ms,4.517,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:seat_map:p50,ms,26.9845,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:seat_map:p95,ms,803.5873000000001,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:seat_map:p95,ms,1240.1015,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:seat_map:p99,ms,2384.3088500000003,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:seat_map:p99,ms,2683.0309500000103,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:hold:count,count,12394,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:hold:count,count,280,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:hold:p50,ms,73.32249999999999,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:hold:p50,ms,33.664,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:hold:p95,ms,2706.890799999991,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:hold:p95,ms,1246.1301500000006,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:hold:p99,ms,3638.3121699999997,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:hold:p99,ms,6071.220739999993,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:offer_status:count,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:offer_status:count,count,129,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:offer_status:p50,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:offer_status:p50,ms,14.706,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:offer_status:p95,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:offer_status:p95,ms,1036.1089999999997,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:offer_status:p99,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:offer_status:p99,ms,2490.5140799999995,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:accept_offer:count,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:accept_offer:count,count,99,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:accept_offer:p50,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:accept_offer:p50,ms,19.826,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:accept_offer:p95,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:accept_offer:p95,ms,1319.5411999999963,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:accept_offer:p99,ms,,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:accept_offer:p99,ms,5940.109039999995,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:pay:count,count,519,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:pay:count,count,286,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:pay:p50,ms,1865.576,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:pay:p50,ms,51.179,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:pay:p95,ms,3968.4388999999987,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:pay:p95,ms,1990.5035,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:pay:p99,ms,4596.906220000001,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:pay:p99,ms,2881.948449999962,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:payment_status:count,count,16,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:payment_status:count,count,19,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:payment_status:p50,ms,193.16000000000003,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:payment_status:p50,ms,76.734,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:payment_status:p95,ms,1196.2640000000001,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:payment_status:p95,ms,6585.548299999999,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,latency:payment_status:p99,ms,1314.7568,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,latency:payment_status:p99,ms,7068.51206,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:accept_offer 409 SEATS_BUSY,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:accept_offer 409 SEATS_BUSY,count,1,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:accept_offer 502 -,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:accept_offer 502 -,count,25,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:hold 409 SEATS_UNAVAILABLE,count,11727,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:hold 409 SEATS_UNAVAILABLE,count,3,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:hold 502 -,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:hold 502 -,count,35,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:offer_status 404 NOT_FOUND,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:offer_status 404 NOT_FOUND,count,1,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:offer_status 502 -,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:offer_status 502 -,count,30,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:pay 402 PAYMENT_DECLINED,count,19,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:pay 402 PAYMENT_DECLINED,count,4,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:pay 502 -,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:pay 502 -,count,40,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:payment_status 502 -,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:payment_status 502 -,count,8,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:queue_status 0 -,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:queue_status 0 -,count,86,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:queue_status 502 -,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:queue_status 502 -,count,116413,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,errors:seat_map 502 -,count,84,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,errors:seat_map 502 -,count,16,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,payments:DECLINED,count,19,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,payments:DECLINED,count,4,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,payments:SUCCEEDED,count,500,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,payments:SUCCEEDED,count,240,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,payments:VOIDED,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,payments:VOIDED,count,2,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,ledger:CAPTURED,count,500,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,ledger:CAPTURED,count,240,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,ledger:DECLINED,count,19,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,ledger:DECLINED,count,4,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,ledger:VOIDED,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,ledger:VOIDED,count,2,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,holds:ACTIVE,count,167,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,holds:ACTIVE,count,0,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,holds:CONVERTED,count,500,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,holds:CONVERTED,count,240,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,holds:EXPIRED,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,holds:EXPIRED,count,75,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,final_seats:AVAILABLE,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,final_seats:AVAILABLE,count,258,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,final_seats:BOOKED,count,500,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,final_seats:BOOKED,count,240,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,final_seats:OFFERED,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,final_seats:OFFERED,count,2,,False
+extended,opening-drop,fcfs,pilot,opening-drop-pilot,final_seats:never held,count,0,,False
+extended,opening-drop,fairshot,pilot,opening-drop-pilot,final_seats:never held,count,258,,False

@@ -1,0 +1,10 @@
+{
+ "draw_seed": 333632511891204767,
+ "late_entries": 0,
+ "late_entries_in_arrival_order": true,
+ "opening_entries": 2000,
+ "participants_in_rank_order_sha256": "23ae004cdc3ea813e76cf289b7f9e1c283baacd19313c3d7faefe83610658fe5",
+ "rank_by_arrival_position_sha256": "f7eb73409af9e73770322d4a709e1b0e6c10ef2295cc6aaf20e11cb83ca41e5a",
+ "ranks_match_seed": true,
+ "unranked_entries": 0
+}

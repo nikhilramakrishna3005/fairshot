@@ -2,7 +2,7 @@
 
 - **Status:** Design fixed in Task 09B on 2026-12-18, **before any FairShot benchmark run and before
   any FCFS run of the extended condition**. The harness is implemented in Task 09B and smoke-tested
-  (§10). The comparative measurements (Task 09C) have not been made.
+  (§10). The comparative measurements (Task 09C) are complete: [`comparison-results.md`](comparison-results.md).
 - **Related:** [`benchmark-methodology.md`](benchmark-methodology.md) (metrics and controls),
   [`benchmark-environment.md`](benchmark-environment.md) (how to run),
   [`fairness-model.md`](fairness-model.md), [`threat-model.md`](threat-model.md).
@@ -332,6 +332,7 @@ errors is not invalid; those are results.
 |---|---|
 | `population` | 2,000 participants and 500 seats (pilots and measurements) |
 | `workload_completed` | k6 exits 0, every participant finishes, no iteration is dropped |
+| `proxy_reached_backend` | the proxy log is recorded and shows no failed backend connection; no response has status 502 and no request stayed unanswered |
 | `generator_on_time` | p95 of late starts and p95 of each participant's worst timer delay are at most 100 ms |
 | `generator_cpu` | k6 uses at most half of the host's cores |
 | `clock_synchronized` | the database clock is within 100 ms of the host's, before and after the load |
@@ -343,6 +344,15 @@ errors is not invalid; those are results.
 | `invariants` | `check-invariants.sh` exits 0 |
 | `raw_output_retained` | the checksum of the raw k6 output is recorded and matches |
 
+**Infrastructure failure or result?** The application never answers 502, so a 502 always means that the proxy had no
+working connection to it. Such a run says nothing about the policy and is invalid (`proxy.json` gives the reasons). Errors
+the application answers itself, and requests it accepts but does not finish in time (504), are results. This check was
+added after the first pilots; no limit was changed. It also rejects earlier runs, which have no proxy record.
+
+**The proxy.** The benchmark stack uses [`nginx/default.conf`](../benchmarks/nginx/default.conf) for both policies. It is the
+application's configuration plus reuse of backend connections; a test keeps the two in step. The application's own proxy
+still opens one connection per request and has the same limit of about 470 requests/s.
+
 **The gate.** Measurements start only with `--after-pilot`: both policies need a valid pilot of the same scenario and
 condition, made with the same harness and application files on the same host. Measurements stop at the first invalid
 run. That run is kept, `STOPPED.txt` names it, and the results set accepts no more measurements. An interrupted run
@@ -350,7 +360,15 @@ keeps its `INCOMPLETE` marker and also blocks. After a stop, find and record the
 with a new pilot; never delete the stopped one. If `service_within_patience` fails, the premise of the extended
 condition is wrong. That is a finding for the owner to decide on, not a reason to raise the patience limit.
 
-**Pilot commands** (not run yet). One pair per scenario and condition, with its own seed (`<scenario>-pilot`):
+**First pilots (2026-12-18): not accepted.** Six of eight runs were made. The benchmark proxy ran out of connections under
+FairShot, and the load generator was late in the extended runs. Details:
+[`pilot-1`](../benchmarks/results/pilot-1/README.md). Measurements may not start from this set.
+
+**Second pilots (2026-12-18): accepted.** All eight runs are valid, with unchanged limits:
+[`pilot-2`](../benchmarks/results/pilot-2/README.md). They remain valid for the gate only as long as no harness or application
+file changes.
+
+**Pilot commands.** One pair per scenario and condition, with its own seed (`<scenario>-pilot`):
 
 ```bash
 benchmarks/bench-env.sh up
@@ -376,6 +394,46 @@ enter the measurements.
 caffeinate -i benchmarks/run-experiment.sh --scenario opening-drop --condition extended --policy both \
     --runs 5 --after-pilot pilot-1 --results-set measurements-1
 ```
+
+**First measurements (2026-12-18): stopped after 27 of 40 runs.** The original condition is complete and valid (20 runs). In the
+extended condition one run missed the load generator's timing limit by 4 ms during a background job of the Mac, so it supports
+no conclusion yet: [`measurements-1`](../benchmarks/results/measurements-1/README.md).
+
+**Third pilots (2026-12-18, extended condition only): not accepted.** One of four runs missed the same limit during the same
+background job: [`pilot-3`](../benchmarks/results/pilot-3/README.md).
+
+**Scheduling around the Mac's Contacts synchronization.** Two full-size extended runs were invalidated by a pause of the whole host
+during this job (4 of 15 extended runs since the proxy fix met it, 2 of those failed; none of the other 11 did). That is an association
+from few cases, not a proven cause. The system log of the benchmark Mac from 2026-12-14 to 2026-12-19 shows:
+
+| Period | Synchronization activity |
+|---|---|
+| Until 2026-12-18 10:41 | Irregular, often 2 to 35 minutes apart, with a few hours at about every 30 minutes |
+| 2026-12-18 11:29 to 2026-12-19 20:33 | About hourly: 34 synchronizations of about 30 s, 51 to 72 minutes apart, median 60 |
+
+So it is neither every 30 minutes nor at a fixed minute: most began between :29 and :31, but on 2026-12-19 they came at 17:30, 18:42, 19:33
+and 20:33. Fixed minutes to avoid would have missed the one at 18:42. `benchmarks/schedule/quiet_window.py` therefore follows the last
+synchronization in the log. With a margin of 2 minutes, a pilot or measurement:
+
+- does not start from the beginning of a synchronization until 2 minutes after its last log entry;
+- starts only if it would end at least 2 minutes before the earliest next one (51 minutes after the last). An extended run is counted as
+  13 minutes, so it starts at most 36 minutes after the last synchronization; an original-condition run is counted as 4 minutes;
+- otherwise waits for the next one. If none is seen for 74 minutes, there is nothing to time against and it starts.
+
+The check comes before every full-size run, is the same for both policies and never interrupts a run. Only start times change; each run
+records its decision in `schedule.json`. Limits: the job could become irregular again, and other background jobs are not avoided. A run
+that misses a validity limit is still invalid, whatever the reason.
+
+**Unattended extended batch.** `benchmarks/overnight-extended.sh` runs four extended pilots (`pilot-4`) and, only if all are valid and both
+pairs comparable, the 20 extended measurements (`measurements-2`). It stops at the first invalid run and always archives, verifies, writes
+`benchmarks/results/pilot-4/overnight-summary.txt` and stops the benchmark stack. `--check` only tests whether it could start.
+
+**Fourth pilots and extended measurements (2026-12-19 to 2026-12-20): accepted and complete.** All four pilots
+([`pilot-4`](../benchmarks/results/pilot-4/README.md)) and all 20 measurements ([`measurements-2`](../benchmarks/results/measurements-2/README.md)) are valid.
+
+**Reading the lock metrics (C5).** A policy that creates almost no holds has almost nothing to wait for. Lock waits therefore get a
+direction only when both policies sold the same share of the seats, and the report adds the lock wait per hold created. The reports in
+`measurements-1` predate this rule: their lines about fewer lock waits under FairShot are not evidence of better concurrency.
 
 ## 12. Proposal: a controlled released-inventory experiment
 

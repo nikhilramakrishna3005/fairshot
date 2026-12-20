@@ -1,0 +1,9 @@
+TCP: inuse 661 orphan 0 tw 157 alloc 1372 mem 931
+TCP: inuse 947 orphan 0 tw 214 alloc 1944 mem 4398
+TCP: inuse 987 orphan 0 tw 244 alloc 2024 mem 3349
+TCP: inuse 1031 orphan 0 tw 403 alloc 2112 mem 3611
+TCP: inuse 1006 orphan 0 tw 475 alloc 2062 mem 2931
+TCP: inuse 993 orphan 0 tw 556 alloc 2036 mem 2337
+TCP: inuse 1200 orphan 0 tw 603 alloc 2450 mem 1453
+TCP: inuse 442 orphan 0 tw 739 alloc 934 mem 539
+TCP: inuse 2 orphan 0 tw 1093 alloc 54 mem 539

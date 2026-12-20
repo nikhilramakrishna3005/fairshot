@@ -1,0 +1,81 @@
+{
+ "commit": "1e48b0e1ba29e6b015b179c43b9d6714ab2a1a23",
+ "condition": "extended",
+ "database_clock_after": {
+  "offset_ms": -0.49,
+  "uncertainty_ms": 0.17
+ },
+ "draw_exit_code": 0,
+ "draw_seed": "7664221345619540325",
+ "environment": {
+  "database_clock": {
+   "offset_ms": -0.56,
+   "uncertainty_ms": 0.13
+  },
+  "docker": {
+   "architecture": "aarch64",
+   "kernel": "6.10.14-linuxkit",
+   "os": "Docker Desktop",
+   "server_version": "28.5.1",
+   "vm_cpus": 8,
+   "vm_memory_bytes": 8218316800
+  },
+  "images": {
+   "backend": {
+    "created": "2026-12-18T18:10:34.542973375Z",
+    "id": "sha256:fb7e5bd18dc144efd86212f15cb91bb344dd2e65271e15bf348ebebe7853c4cc",
+    "name": "fairshot-bench-backend",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "fairshot-bench-backend@sha256:fb7e5bd18dc144efd86212f15cb91bb344dd2e65271e15bf348ebebe7853c4cc"
+    ]
+   },
+   "frontend": {
+    "created": "2026-12-18T17:23:11.851899666Z",
+    "id": "sha256:f0545f021194fa02b023ec4b5c49d5b7f76788d7ebe6829b889e3a897aa65772",
+    "name": "fairshot-bench-frontend",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "fairshot-bench-frontend@sha256:f0545f021194fa02b023ec4b5c49d5b7f76788d7ebe6829b889e3a897aa65772"
+    ]
+   },
+   "postgres": {
+    "created": "2026-12-16T02:25:10.144737275Z",
+    "id": "sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93",
+    "name": "postgres:16-alpine",
+    "platform": "linux/arm64",
+    "repo_digests": [
+     "postgres@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93"
+    ]
+   }
+  },
+  "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS",
+  "other_running_containers": 0,
+  "postgres": {
+   "fsync": "on",
+   "max_connections": "100",
+   "server_version": "16.16",
+   "shared_buffers": "128MB",
+   "synchronous_commit": "on",
+   "work_mem": "4MB"
+  }
+ },
+ "generator_version": 1,
+ "harness_tree": "658e2dc758e4dd9f3bc2d47327432dd92286324c",
+ "host": "8 vCPU (Apple M3), 16 GiB, Darwin 25.5.0; Docker VM 8 vCPU, 7.7 GiB",
+ "invariant_exit_code": 0,
+ "k6_cpu_s": 549.476,
+ "k6_elapsed_s": 637.74,
+ "k6_exit_code": 0,
+ "k6_version": "v1.4.2",
+ "policy": "fcfs",
+ "purpose": "pilot",
+ "scenario": "opening-drop",
+ "seed": "opening-drop-pilot",
+ "seed_config": "{\"singleton\":true,\"seed\":\"fairshot-task03\",\"seat_count\":500,\"seats_per_row\":25,\"customer_count\":2000,\"sniper_count\":200,\"hoarder_count\":200,\"human_latencies_ms\":[20,100,250],\"sniper_latency_ms\":0,\"showtime_starts_at\":\"2030-06-01T18:00:00+00:00\",\"seat_price\":15.00}",
+ "settings": "hold TTL 15s, minimum time left to pay 5s, one seat per hold, seat map polled anonymously, payment poll after load once, fresh backend with 15 s warm-up per run, proxy reuses backend connections; FairShot: opening window 60 s, at most 10 outstanding admissions, admission TTL 120s, offer TTL 60s, allocator interval 1s",
+ "smoke": false,
+ "started_at": "2026-12-19T00:15:17Z",
+ "unresolved_after_poll": 0,
+ "unresolved_before_poll": 0
+}

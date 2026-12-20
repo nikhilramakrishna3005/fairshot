@@ -1,0 +1,73 @@
+{
+ "valid": true,
+ "complete": true,
+ "purpose": "measurement",
+ "checks": [
+  {
+   "check": "population",
+   "passed": true,
+   "found": "2000 participants, 500 seats",
+   "required": "2000 participants, 500 seats"
+  },
+  {
+   "check": "invariants",
+   "passed": true,
+   "found": "exit 0",
+   "required": "exit 0"
+  },
+  {
+   "check": "workload_completed",
+   "passed": true,
+   "found": "k6 exit 0, 2000 of 2000 finished, 2000 iterations, 0 dropped",
+   "required": "k6 exit 0, everyone finished, none dropped"
+  },
+  {
+   "check": "proxy_reached_backend",
+   "passed": true,
+   "found": "0 connection failures in the proxy log, 0 responses with status 502, 0 requests without a response",
+   "required": "a recorded proxy log and none of the three"
+  },
+  {
+   "check": "generator_on_time",
+   "passed": true,
+   "found": "late start p95 11.049999999999955 ms, worst timer delay per participant p95 13.0 ms",
+   "required": "both at most 100 ms"
+  },
+  {
+   "check": "generator_cpu",
+   "passed": true,
+   "found": "2.09 of 8 cores",
+   "required": "at most 50% of the host's cores"
+  },
+  {
+   "check": "clock_synchronized",
+   "passed": true,
+   "found": "offset before -0.42 ms, after -0.53 ms",
+   "required": "both measured and within 100 ms"
+  },
+  {
+   "check": "observation_covers_sessions",
+   "passed": true,
+   "found": "load 99 s, last session ended at 70 s, database sampled for 99 s",
+   "required": "load outlasts every session and sampling covers 90% of it"
+  },
+  {
+   "check": "attribution_consistent",
+   "passed": true,
+   "found": "0 disagreements in 500 booked seats",
+   "required": "labels equal those recomputed from the seat history"
+  },
+  {
+   "check": "payments_reconciled",
+   "passed": true,
+   "found": "500 bookings, 500 succeeded, 500 captured, 0 unresolved",
+   "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+  },
+  {
+   "check": "raw_output_retained",
+   "passed": true,
+   "found": "sha256 47ba492cac97b1e3b0c3e3a11aa129f7738da0d4f579506b0e7c62abd387ddcf",
+   "required": "checksum recorded and matching"
+  }
+ ]
+}

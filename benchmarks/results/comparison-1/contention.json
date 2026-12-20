@@ -1,0 +1,3678 @@
+[
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-1",
+  "lock_wait_s": {
+   "arrivals": 15.0,
+   "long_waits": 0.0,
+   "other": 1.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4751,
+     "p50": 24.686,
+     "p95": 457.80550000000005,
+     "max": 1588.196
+    },
+    "later": {
+     "count": 16699,
+     "p50": 2.33,
+     "p95": 6.460599999999976,
+     "max": 87.573
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2148,
+     "p50": 209.59,
+     "p95": 558.8387499999999,
+     "max": 1439.247
+    },
+    "later": {
+     "count": 2433,
+     "p50": 2.627,
+     "p95": 18.6888,
+     "max": 89.097
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 409,
+     "p50": 91.627,
+     "p95": 986.427199999999,
+     "max": 1515.672
+    },
+    "later": {
+     "count": 103,
+     "p50": 7.053,
+     "p95": 17.873999999999935,
+     "max": 64.946
+    }
+   }
+  },
+  "peak_holds_per_s": 216,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.333,
+    67.0
+   ],
+   [
+    1.333,
+    4.0
+   ],
+   [
+    1.836,
+    16.0
+   ],
+   [
+    2.333,
+    8.0
+   ],
+   [
+    2.833,
+    14.0
+   ],
+   [
+    3.334,
+    9.0
+   ],
+   [
+    19.319,
+    2.0
+   ],
+   [
+    35.819,
+    0.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-2",
+  "lock_wait_s": {
+   "arrivals": 18.5,
+   "long_waits": 0.0,
+   "other": 0.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4701,
+     "p50": 39.223,
+     "p95": 504.739,
+     "max": 1208.525
+    },
+    "later": {
+     "count": 16658,
+     "p50": 2.406,
+     "p95": 6.4886999999999935,
+     "max": 91.921
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2138,
+     "p50": 332.8165,
+     "p95": 694.5560999999997,
+     "max": 1240.611
+    },
+    "later": {
+     "count": 2575,
+     "p50": 2.691,
+     "p95": 21.5868,
+     "max": 94.679
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 400,
+     "p50": 141.19150000000002,
+     "p95": 1169.705199999999,
+     "max": 1960.395
+    },
+    "later": {
+     "count": 109,
+     "p50": 7.149,
+     "p95": 11.362599999999999,
+     "max": 50.713
+    }
+   }
+  },
+  "peak_holds_per_s": 225,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.557,
+    18.0
+   ],
+   [
+    1.056,
+    9.0
+   ],
+   [
+    2.057,
+    10.0
+   ],
+   [
+    2.557,
+    15.0
+   ],
+   [
+    3.056,
+    12.0
+   ],
+   [
+    3.558,
+    20.0
+   ],
+   [
+    4.056,
+    10.0
+   ],
+   [
+    17.556,
+    1.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-3",
+  "lock_wait_s": {
+   "arrivals": 14.0,
+   "long_waits": 0.0,
+   "other": 4.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4586,
+     "p50": 33.725,
+     "p95": 782.6524999999999,
+     "max": 1731.865
+    },
+    "later": {
+     "count": 17153,
+     "p50": 2.369,
+     "p95": 7.105199999999986,
+     "max": 66.05
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2182,
+     "p50": 413.56600000000003,
+     "p95": 913.9750999999999,
+     "max": 1695.053
+    },
+    "later": {
+     "count": 3048,
+     "p50": 2.7485,
+     "p95": 31.555800000000005,
+     "max": 111.055
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 433,
+     "p50": 48.748,
+     "p95": 1383.7158,
+     "max": 2004.582
+    },
+    "later": {
+     "count": 88,
+     "p50": 7.18,
+     "p95": 12.563999999999993,
+     "max": 59.871
+    }
+   }
+  },
+  "peak_holds_per_s": 182,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.61,
+    17.0
+   ],
+   [
+    1.113,
+    7.0
+   ],
+   [
+    2.61,
+    9.0
+   ],
+   [
+    3.111,
+    7.0
+   ],
+   [
+    3.611,
+    7.0
+   ],
+   [
+    4.11,
+    5.0
+   ],
+   [
+    20.111,
+    7.0
+   ],
+   [
+    34.611,
+    15.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-4",
+  "lock_wait_s": {
+   "arrivals": 23.0,
+   "long_waits": 0.0,
+   "other": 1.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4732,
+     "p50": 18.2775,
+     "p95": 511.21175,
+     "max": 1009.531
+    },
+    "later": {
+     "count": 16762,
+     "p50": 2.365,
+     "p95": 5.8775499999999905,
+     "max": 68.349
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2218,
+     "p50": 274.696,
+     "p95": 637.8354,
+     "max": 1262.161
+    },
+    "later": {
+     "count": 2586,
+     "p50": 2.7475,
+     "p95": 21.546999999999997,
+     "max": 69.08
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 418,
+     "p50": 57.831500000000005,
+     "p95": 1047.8752499999991,
+     "max": 1790.788
+    },
+    "later": {
+     "count": 99,
+     "p50": 7.195,
+     "p95": 11.921699999999998,
+     "max": 35.654
+    }
+   }
+  },
+  "peak_holds_per_s": 206,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.299,
+    75.0
+   ],
+   [
+    1.302,
+    2.0
+   ],
+   [
+    1.799,
+    8.0
+   ],
+   [
+    2.298,
+    55.0
+   ],
+   [
+    2.798,
+    8.0
+   ],
+   [
+    3.301,
+    32.0
+   ],
+   [
+    3.798,
+    5.0
+   ],
+   [
+    4.299,
+    0.0
+   ],
+   [
+    4.799,
+    4.0
+   ],
+   [
+    19.301,
+    9.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-5",
+  "lock_wait_s": {
+   "arrivals": 15.0,
+   "long_waits": 0.0,
+   "other": 1.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4775,
+     "p50": 13.727,
+     "p95": 456.50800000000004,
+     "max": 982.193
+    },
+    "later": {
+     "count": 16755,
+     "p50": 2.371,
+     "p95": 6.869799999999996,
+     "max": 118.156
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2193,
+     "p50": 256.155,
+     "p95": 640.9852,
+     "max": 1114.31
+    },
+    "later": {
+     "count": 2931,
+     "p50": 2.716,
+     "p95": 31.603499999999997,
+     "max": 120.203
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 405,
+     "p50": 78.665,
+     "p95": 890.6767999999998,
+     "max": 1312.746
+    },
+    "later": {
+     "count": 105,
+     "p50": 7.481,
+     "p95": 19.414799999999996,
+     "max": 102.304
+    }
+   }
+  },
+  "peak_holds_per_s": 199,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.541,
+    21.0
+   ],
+   [
+    1.555,
+    20.0
+   ],
+   [
+    2.041,
+    13.0
+   ],
+   [
+    2.54,
+    21.0
+   ],
+   [
+    3.041,
+    3.0
+   ],
+   [
+    3.54,
+    5.0
+   ],
+   [
+    17.04,
+    0.0
+   ],
+   [
+    19.04,
+    0.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-1",
+  "lock_wait_s": {
+   "arrivals": 15.5,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 209.74849999999998,
+     "p95": 412.12819999999994,
+     "max": 1395.63
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8293,
+     "p50": 2.343,
+     "p95": 288.3344,
+     "max": 601.43
+    },
+    "later": {
+     "count": 52021,
+     "p50": 2.133,
+     "p95": 13.824,
+     "max": 403.965
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 2,
+     "p50": 12.4825,
+     "p95": 14.89765,
+     "max": 15.166
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 2,
+     "p50": 13.536999999999999,
+     "p95": 18.083799999999997,
+     "max": 18.589
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 2,
+     "p50": 28.8985,
+     "p95": 34.17655,
+     "max": 34.763
+    }
+   }
+  },
+  "peak_holds_per_s": 1,
+  "peak_joins_per_s": 710,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.465,
+    11.0
+   ],
+   [
+    0.965,
+    6.0
+   ],
+   [
+    1.465,
+    11.0
+   ],
+   [
+    1.966,
+    7.0
+   ],
+   [
+    2.465,
+    5.0
+   ],
+   [
+    2.966,
+    3.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-2",
+  "lock_wait_s": {
+   "arrivals": 23.0,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 311.356,
+     "p95": 582.7719500000001,
+     "max": 1542.864
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 7936,
+     "p50": 2.538,
+     "p95": 405.089,
+     "max": 808.963
+    },
+    "later": {
+     "count": 52102,
+     "p50": 2.224,
+     "p95": 12.801699999999983,
+     "max": 95.364
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 1,
+     "p50": 4.797,
+     "p95": 4.797,
+     "max": 4.797
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 1,
+     "p50": 20.918,
+     "p95": 20.918,
+     "max": 20.918
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 1,
+     "p50": 11.6,
+     "p95": 11.6,
+     "max": 11.6
+    }
+   }
+  },
+  "peak_holds_per_s": 1,
+  "peak_joins_per_s": 722,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.197,
+    19.0
+   ],
+   [
+    0.698,
+    9.0
+   ],
+   [
+    1.197,
+    8.0
+   ],
+   [
+    1.698,
+    22.0
+   ],
+   [
+    2.198,
+    15.0
+   ],
+   [
+    2.697,
+    8.0
+   ],
+   [
+    3.198,
+    7.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-3",
+  "lock_wait_s": {
+   "arrivals": 25.0,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 219.4,
+     "p95": 473.81109999999984,
+     "max": 1697.811
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8186,
+     "p50": 2.4115,
+     "p95": 315.55775,
+     "max": 810.144
+    },
+    "later": {
+     "count": 52036,
+     "p50": 2.211,
+     "p95": 11.0205,
+     "max": 56.081
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 2,
+     "p50": 8.815000000000001,
+     "p95": 12.6931,
+     "max": 13.124
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 2,
+     "p50": 16.968,
+     "p95": 24.6936,
+     "max": 25.552
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 2,
+     "p50": 21.8485,
+     "p95": 25.910649999999997,
+     "max": 26.362
+    }
+   }
+  },
+  "peak_holds_per_s": 2,
+  "peak_joins_per_s": 719,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.127,
+    22.0
+   ],
+   [
+    0.626,
+    14.0
+   ],
+   [
+    1.126,
+    6.0
+   ],
+   [
+    1.626,
+    23.0
+   ],
+   [
+    2.126,
+    8.0
+   ],
+   [
+    2.626,
+    9.0
+   ],
+   [
+    3.126,
+    24.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-4",
+  "lock_wait_s": {
+   "arrivals": 24.5,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 206.56650000000002,
+     "p95": 441.45344999999975,
+     "max": 1432.959
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8170,
+     "p50": 2.3925,
+     "p95": 267.94284999999996,
+     "max": 653.003
+    },
+    "later": {
+     "count": 52212,
+     "p50": 2.22,
+     "p95": 13.952699999999982,
+     "max": 70.674
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 3,
+     "p50": 9.659,
+     "p95": 24.258799999999997,
+     "max": 25.881
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 3,
+     "p50": 7.756,
+     "p95": 37.420899999999996,
+     "max": 40.717
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 3,
+     "p50": 24.698,
+     "p95": 25.941799999999997,
+     "max": 26.08
+    }
+   }
+  },
+  "peak_holds_per_s": 2,
+  "peak_joins_per_s": 759,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.05,
+    10.0
+   ],
+   [
+    0.552,
+    7.0
+   ],
+   [
+    1.05,
+    8.0
+   ],
+   [
+    1.55,
+    10.0
+   ],
+   [
+    2.051,
+    11.0
+   ],
+   [
+    2.55,
+    9.0
+   ],
+   [
+    3.05,
+    10.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-5",
+  "lock_wait_s": {
+   "arrivals": 24.0,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 334.58050000000003,
+     "p95": 533.851,
+     "max": 1518.315
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8029,
+     "p50": 2.296,
+     "p95": 415.0682,
+     "max": 700.615
+    },
+    "later": {
+     "count": 52206,
+     "p50": 2.176,
+     "p95": 12.7695,
+     "max": 69.345
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 3,
+     "p50": 4.788,
+     "p95": 13.508999999999999,
+     "max": 14.478
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 3,
+     "p50": 12.405,
+     "p95": 14.691899999999999,
+     "max": 14.946
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 3,
+     "p50": 15.949,
+     "p95": 19.125999999999998,
+     "max": 19.479
+    }
+   }
+  },
+  "peak_holds_per_s": 1,
+  "peak_joins_per_s": 720,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.069,
+    21.0
+   ],
+   [
+    0.569,
+    10.0
+   ],
+   [
+    1.069,
+    13.0
+   ],
+   [
+    1.569,
+    19.0
+   ],
+   [
+    2.069,
+    9.0
+   ],
+   [
+    2.57,
+    10.0
+   ],
+   [
+    3.069,
+    9.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-1",
+  "lock_wait_s": {
+   "arrivals": 3.0,
+   "long_waits": 0.0,
+   "other": 6.0
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2837,
+     "p50": 3.755,
+     "p95": 144.2362,
+     "max": 1034.006
+    },
+    "later": {
+     "count": 12301,
+     "p50": 2.748,
+     "p95": 30.555,
+     "max": 327.838
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 848,
+     "p50": 3.6435,
+     "p95": 195.88885,
+     "max": 337.231
+    },
+    "later": {
+     "count": 1890,
+     "p50": 5.587,
+     "p95": 177.23945,
+     "max": 426.129
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 308,
+     "p50": 6.4559999999999995,
+     "p95": 79.21449999999972,
+     "max": 339.073
+    },
+    "later": {
+     "count": 192,
+     "p50": 94.2855,
+     "p95": 322.3269499999999,
+     "max": 539.957
+    }
+   }
+  },
+  "peak_holds_per_s": 215,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    1.086,
+    9.0
+   ],
+   [
+    5.088,
+    2.0
+   ],
+   [
+    16.087,
+    9.0
+   ],
+   [
+    16.59,
+    27.0
+   ],
+   [
+    18.085,
+    2.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-2",
+  "lock_wait_s": {
+   "arrivals": 8.0,
+   "long_waits": 0.0,
+   "other": 6.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2953,
+     "p50": 3.243,
+     "p95": 142.74100000000004,
+     "max": 282.52
+    },
+    "later": {
+     "count": 12166,
+     "p50": 2.756,
+     "p95": 36.445750000000004,
+     "max": 429.79
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 834,
+     "p50": 4.042,
+     "p95": 214.78724999999977,
+     "max": 298.377
+    },
+    "later": {
+     "count": 1594,
+     "p50": 13.349,
+     "p95": 224.69964999999974,
+     "max": 488.268
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 305,
+     "p50": 6.133,
+     "p95": 79.80960000000005,
+     "max": 249.613
+    },
+    "later": {
+     "count": 196,
+     "p50": 105.5755,
+     "p95": 322.04025,
+     "max": 450.038
+    }
+   }
+  },
+  "peak_holds_per_s": 227,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.863,
+    11.0
+   ],
+   [
+    5.372,
+    33.0
+   ],
+   [
+    15.863,
+    10.0
+   ],
+   [
+    16.363,
+    11.0
+   ],
+   [
+    16.904,
+    0.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-3",
+  "lock_wait_s": {
+   "arrivals": 0.5,
+   "long_waits": 0.0,
+   "other": 9.0
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2895,
+     "p50": 3.161,
+     "p95": 150.48469999999986,
+     "max": 528.611
+    },
+    "later": {
+     "count": 12390,
+     "p50": 2.75,
+     "p95": 25.01655,
+     "max": 367.884
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 849,
+     "p50": 4.203,
+     "p95": 249.18679999999998,
+     "max": 436.917
+    },
+    "later": {
+     "count": 1944,
+     "p50": 4.6475,
+     "p95": 187.96859999999995,
+     "max": 500.654
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 307,
+     "p50": 6.184,
+     "p95": 169.07579999999976,
+     "max": 453.536
+    },
+    "later": {
+     "count": 193,
+     "p50": 86.942,
+     "p95": 301.8471999999998,
+     "max": 519.951
+    }
+   }
+  },
+  "peak_holds_per_s": 214,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    1.228,
+    0.0
+   ],
+   [
+    15.728,
+    5.0
+   ],
+   [
+    16.23,
+    21.0
+   ],
+   [
+    16.728,
+    7.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-4",
+  "lock_wait_s": {
+   "arrivals": 0.0,
+   "long_waits": 0.0,
+   "other": 8.0
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2892,
+     "p50": 3.9455,
+     "p95": 99.92624999999995,
+     "max": 1045.591
+    },
+    "later": {
+     "count": 12333,
+     "p50": 2.772,
+     "p95": 36.76,
+     "max": 337.274
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 801,
+     "p50": 3.365,
+     "p95": 139.679,
+     "max": 265.668
+    },
+    "later": {
+     "count": 1766,
+     "p50": 11.130500000000001,
+     "p95": 205.5105,
+     "max": 401.68
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 302,
+     "p50": 6.1015,
+     "p95": 29.77759999999997,
+     "max": 264.198
+    },
+    "later": {
+     "count": 198,
+     "p50": 90.02850000000001,
+     "p95": 331.44809999999995,
+     "max": 630.42
+    }
+   }
+  },
+  "peak_holds_per_s": 203,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    15.593,
+    9.0
+   ],
+   [
+    16.093,
+    3.0
+   ],
+   [
+    16.593,
+    11.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-5",
+  "lock_wait_s": {
+   "arrivals": 0.0,
+   "long_waits": 0.0,
+   "other": 2.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2868,
+     "p50": 3.775,
+     "p95": 155.8552,
+     "max": 318.463
+    },
+    "later": {
+     "count": 12403,
+     "p50": 2.691,
+     "p95": 36.310899999999954,
+     "max": 275.645
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 843,
+     "p50": 3.485,
+     "p95": 187.34609999999995,
+     "max": 383.938
+    },
+    "later": {
+     "count": 2038,
+     "p50": 3.3434999999999997,
+     "p95": 181.71124999999998,
+     "max": 373.88
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 306,
+     "p50": 5.5785,
+     "p95": 70.3905,
+     "max": 369.605
+    },
+    "later": {
+     "count": 194,
+     "p50": 95.684,
+     "p95": 290.61524999999995,
+     "max": 487.164
+    }
+   }
+  },
+  "peak_holds_per_s": 219,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    16.003,
+    2.0
+   ],
+   [
+    16.503,
+    7.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-1",
+  "lock_wait_s": {
+   "arrivals": 1.0,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 894,
+     "p50": 3.417,
+     "p95": 1037.71875,
+     "max": 1108.92
+    },
+    "later": {
+     "count": 1106,
+     "p50": 3.218,
+     "p95": 7.369,
+     "max": 38.902
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6293,
+     "p50": 2.108,
+     "p95": 20.989199999999936,
+     "max": 1043.686
+    },
+    "later": {
+     "count": 34063,
+     "p50": 2.464,
+     "p95": 6.337799999999996,
+     "max": 59.634
+    }
+   }
+  },
+  "peak_holds_per_s": 0,
+  "peak_joins_per_s": 274,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    5.212,
+    10.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-2",
+  "lock_wait_s": {
+   "arrivals": 4.5,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 917,
+     "p50": 3.966,
+     "p95": 1039.2875999999999,
+     "max": 1100.855
+    },
+    "later": {
+     "count": 1083,
+     "p50": 3.141,
+     "p95": 5.75699999999998,
+     "max": 50.281
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6394,
+     "p50": 2.101,
+     "p95": 15.56529999999999,
+     "max": 1075.599
+    },
+    "later": {
+     "count": 34035,
+     "p50": 2.272,
+     "p95": 4.583,
+     "max": 48.689
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 1,
+     "p50": 5.992,
+     "p95": 5.992,
+     "max": 5.992
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 1,
+     "p50": 15.04,
+     "p95": 15.04,
+     "max": 15.04
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 1,
+     "p50": 32.907,
+     "p95": 32.907,
+     "max": 32.907
+    }
+   }
+  },
+  "peak_holds_per_s": 1,
+  "peak_joins_per_s": 300,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.162,
+    1.0
+   ],
+   [
+    5.164,
+    9.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-3",
+  "lock_wait_s": {
+   "arrivals": 0.5,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 911,
+     "p50": 3.781,
+     "p95": 261.9275,
+     "max": 1122.867
+    },
+    "later": {
+     "count": 1089,
+     "p50": 3.144,
+     "p95": 6.074,
+     "max": 54.353
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6418,
+     "p50": 2.093,
+     "p95": 9.807049999999997,
+     "max": 1078.672
+    },
+    "later": {
+     "count": 34049,
+     "p50": 2.245,
+     "p95": 4.6465999999999985,
+     "max": 48.095
+    }
+   }
+  },
+  "peak_holds_per_s": 0,
+  "peak_joins_per_s": 291,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.436,
+    1.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-4",
+  "lock_wait_s": {
+   "arrivals": 0.0,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 902,
+     "p50": 3.692,
+     "p95": 1033.5772,
+     "max": 1094.618
+    },
+    "later": {
+     "count": 1098,
+     "p50": 3.2155,
+     "p95": 7.029749999999996,
+     "max": 54.9
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6348,
+     "p50": 2.069,
+     "p95": 16.88629999999984,
+     "max": 1075.669
+    },
+    "later": {
+     "count": 33993,
+     "p50": 2.377,
+     "p95": 5.744,
+     "max": 121.627
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 2,
+     "p50": 7.2585,
+     "p95": 9.602549999999999,
+     "max": 9.863
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 2,
+     "p50": 16.9,
+     "p95": 18.8782,
+     "max": 19.098
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 2,
+     "p50": 30.095,
+     "p95": 31.641199999999998,
+     "max": 31.813
+    }
+   }
+  },
+  "peak_holds_per_s": 2,
+  "peak_joins_per_s": 277,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-5",
+  "lock_wait_s": {
+   "arrivals": 0.5,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 900,
+     "p50": 3.502,
+     "p95": 1038.4075500000001,
+     "max": 1104.684
+    },
+    "later": {
+     "count": 1100,
+     "p50": 3.1615,
+     "p95": 6.800649999999996,
+     "max": 53.784
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6310,
+     "p50": 2.1035000000000004,
+     "p95": 12.794599999999948,
+     "max": 1063.899
+    },
+    "later": {
+     "count": 33999,
+     "p50": 2.4,
+     "p95": 5.426,
+     "max": 75.764
+    }
+   }
+  },
+  "peak_holds_per_s": 0,
+  "peak_joins_per_s": 296,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.757,
+    0.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-1",
+  "lock_wait_s": {
+   "arrivals": 11.0,
+   "long_waits": 0.0,
+   "other": 0.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4852,
+     "p50": 6.0565,
+     "p95": 387.75379999999996,
+     "max": 1564.393
+    },
+    "later": {
+     "count": 173156,
+     "p50": 2.348,
+     "p95": 4.344,
+     "max": 74.598
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2164,
+     "p50": 183.11849999999998,
+     "p95": 544.56305,
+     "max": 1207.659
+    },
+    "later": {
+     "count": 5521,
+     "p50": 2.488,
+     "p95": 9.247,
+     "max": 68.294
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 411,
+     "p50": 32.1,
+     "p95": 824.1975,
+     "max": 1294.856
+    },
+    "later": {
+     "count": 104,
+     "p50": 7.5809999999999995,
+     "p95": 20.86654999999999,
+     "max": 62.277
+    }
+   }
+  },
+  "peak_holds_per_s": 239,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.124,
+    1.0
+   ],
+   [
+    0.631,
+    51.0
+   ],
+   [
+    1.624,
+    10.0
+   ],
+   [
+    2.132,
+    16.0
+   ],
+   [
+    2.625,
+    41.0
+   ],
+   [
+    3.125,
+    7.0
+   ],
+   [
+    65.125,
+    0.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-2",
+  "lock_wait_s": {
+   "arrivals": 13.5,
+   "long_waits": 0.0,
+   "other": 1.0
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4877,
+     "p50": 8.237,
+     "p95": 414.22279999999995,
+     "max": 878.869
+    },
+    "later": {
+     "count": 170348,
+     "p50": 2.367,
+     "p95": 4.326,
+     "max": 74.02
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2207,
+     "p50": 141.552,
+     "p95": 471.8857999999994,
+     "max": 1378.429
+    },
+    "later": {
+     "count": 4479,
+     "p50": 2.502,
+     "p95": 14.557899999999947,
+     "max": 73.147
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 398,
+     "p50": 84.8745,
+     "p95": 977.4865,
+     "max": 1576.62
+    },
+    "later": {
+     "count": 113,
+     "p50": 7.812,
+     "p95": 19.46939999999994,
+     "max": 50.161
+    }
+   }
+  },
+  "peak_holds_per_s": 226,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.126,
+    9.0
+   ],
+   [
+    0.629,
+    4.0
+   ],
+   [
+    1.626,
+    14.0
+   ],
+   [
+    2.129,
+    44.0
+   ],
+   [
+    2.627,
+    9.0
+   ],
+   [
+    3.126,
+    8.0
+   ],
+   [
+    65.627,
+    6.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-3",
+  "lock_wait_s": {
+   "arrivals": 15.0,
+   "long_waits": 0.0,
+   "other": 0.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4816,
+     "p50": 7.634,
+     "p95": 403.81075,
+     "max": 974.379
+    },
+    "later": {
+     "count": 171230,
+     "p50": 2.35,
+     "p95": 4.335549999999989,
+     "max": 90.039
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2155,
+     "p50": 170.939,
+     "p95": 565.0024999999999,
+     "max": 1417.78
+    },
+    "later": {
+     "count": 4025,
+     "p50": 2.493,
+     "p95": 14.670799999999984,
+     "max": 83.745
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 399,
+     "p50": 68.9,
+     "p95": 939.2001999999987,
+     "max": 1894.137
+    },
+    "later": {
+     "count": 115,
+     "p50": 7.2,
+     "p95": 11.4015,
+     "max": 43.464
+    }
+   }
+  },
+  "peak_holds_per_s": 217,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.16,
+    19.0
+   ],
+   [
+    0.66,
+    19.0
+   ],
+   [
+    1.659,
+    12.0
+   ],
+   [
+    2.205,
+    53.0
+   ],
+   [
+    2.66,
+    11.0
+   ],
+   [
+    3.159,
+    5.0
+   ],
+   [
+    65.66,
+    5.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-4",
+  "lock_wait_s": {
+   "arrivals": 13.0,
+   "long_waits": 0.0,
+   "other": 1.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4754,
+     "p50": 9.7425,
+     "p95": 468.0442999999999,
+     "max": 1322.989
+    },
+    "later": {
+     "count": 172254,
+     "p50": 2.387,
+     "p95": 4.44,
+     "max": 78.555
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2184,
+     "p50": 256.80150000000003,
+     "p95": 623.85895,
+     "max": 1159.67
+    },
+    "later": {
+     "count": 4717,
+     "p50": 2.57,
+     "p95": 19.43459999999992,
+     "max": 81.433
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 407,
+     "p50": 54.215,
+     "p95": 1019.3665,
+     "max": 1559.461
+    },
+    "later": {
+     "count": 107,
+     "p50": 7.21,
+     "p95": 12.339299999999989,
+     "max": 18.406
+    }
+   }
+  },
+  "peak_holds_per_s": 188,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.471,
+    31.0
+   ],
+   [
+    1.472,
+    7.0
+   ],
+   [
+    1.971,
+    16.0
+   ],
+   [
+    2.473,
+    6.0
+   ],
+   [
+    2.972,
+    11.0
+   ],
+   [
+    3.471,
+    10.0
+   ],
+   [
+    35.47,
+    30.0
+   ],
+   [
+    65.472,
+    3.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "run": "run-5",
+  "lock_wait_s": {
+   "arrivals": 16.5,
+   "long_waits": 0.0,
+   "other": 1.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 4845,
+     "p50": 6.417,
+     "p95": 384.5074000000001,
+     "max": 1092.973
+    },
+    "later": {
+     "count": 173549,
+     "p50": 2.344,
+     "p95": 4.410600000000006,
+     "max": 94.595
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 2146,
+     "p50": 202.7465,
+     "p95": 556.192,
+     "max": 1064.187
+    },
+    "later": {
+     "count": 4691,
+     "p50": 2.601,
+     "p95": 22.079,
+     "max": 106.227
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 402,
+     "p50": 70.229,
+     "p95": 987.90265,
+     "max": 1719.331
+    },
+    "later": {
+     "count": 108,
+     "p50": 7.088,
+     "p95": 10.83755,
+     "max": 21.877
+    }
+   }
+  },
+  "peak_holds_per_s": 229,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    0.232,
+    19.0
+   ],
+   [
+    0.73,
+    9.0
+   ],
+   [
+    1.73,
+    10.0
+   ],
+   [
+    2.23,
+    8.0
+   ],
+   [
+    2.73,
+    13.0
+   ],
+   [
+    3.229,
+    8.0
+   ],
+   [
+    19.73,
+    10.0
+   ],
+   [
+    35.229,
+    0.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-1",
+  "lock_wait_s": {
+   "arrivals": 14.0,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 179.589,
+     "p95": 403.16344999999995,
+     "max": 760.517
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8363,
+     "p50": 2.216,
+     "p95": 267.5976,
+     "max": 592.669
+    },
+    "later": {
+     "count": 409480,
+     "p50": 2.21,
+     "p95": 4.081,
+     "max": 66.126
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 509,
+     "p50": 2.32,
+     "p95": 4.368399999999999,
+     "max": 55.706
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 509,
+     "p50": 3.935,
+     "p95": 6.376199999999999,
+     "max": 17.081
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 516,
+     "p50": 7.156,
+     "p95": 12.10175,
+     "max": 61.103
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 63,
+     "p50": 3.869,
+     "p95": 6.782899999999999,
+     "max": 41.683
+    }
+   }
+  },
+  "peak_holds_per_s": 10,
+  "peak_joins_per_s": 733,
+  "slots": {
+   "admissions_per_s": 2.7672971465424894,
+   "seconds_per_admission": 3.1618373671875,
+   "busy_slots": 8.749743524049386
+  },
+  "offers": 63,
+  "long_waits": [],
+  "samples": [
+   [
+    0.382,
+    8.0
+   ],
+   [
+    0.882,
+    7.0
+   ],
+   [
+    1.382,
+    9.0
+   ],
+   [
+    1.882,
+    19.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-2",
+  "lock_wait_s": {
+   "arrivals": 18.5,
+   "long_waits": 4.5,
+   "other": 0.5
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 256.951,
+     "p95": 468.87399999999997,
+     "max": 709.888
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8192,
+     "p50": 2.317,
+     "p95": 356.6749,
+     "max": 632.414
+    },
+    "later": {
+     "count": 408293,
+     "p50": 2.193,
+     "p95": 4.055,
+     "max": 83.343
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 512,
+     "p50": 2.357,
+     "p95": 4.697149999999998,
+     "max": 21.518
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 512,
+     "p50": 3.888,
+     "p95": 6.3421,
+     "max": 1018.944
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 519,
+     "p50": 7.027,
+     "p95": 11.691199999999998,
+     "max": 993.154
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 54,
+     "p50": 4.047,
+     "p95": 7.552799999999999,
+     "max": 13.618
+    }
+   }
+  },
+  "peak_holds_per_s": 9,
+  "peak_joins_per_s": 722,
+  "slots": {
+   "admissions_per_s": 2.7995792237894572,
+   "seconds_per_admission": 3.087805996582031,
+   "busy_slots": 8.644557515123553
+  },
+  "offers": 54,
+  "long_waits": [
+   {
+    "first_s": 178.782,
+    "last_s": 179.282,
+    "waiting": 6.0,
+    "longest_ms": 801.0
+   }
+  ],
+  "samples": [
+   [
+    0.28,
+    13.0
+   ],
+   [
+    0.78,
+    9.0
+   ],
+   [
+    1.28,
+    20.0
+   ],
+   [
+    1.78,
+    10.0
+   ],
+   [
+    2.279,
+    9.0
+   ],
+   [
+    143.281,
+    0.0
+   ],
+   [
+    178.782,
+    301.0
+   ],
+   [
+    179.282,
+    801.0
+   ]
+  ],
+  "stalled_passes": 1,
+  "refused_busy": 1,
+  "requests_slowed": 5
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-3",
+  "lock_wait_s": {
+   "arrivals": 18.0,
+   "long_waits": 4.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 164.2305,
+     "p95": 436.28315,
+     "max": 1439.464
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8346,
+     "p50": 2.283,
+     "p95": 240.98325,
+     "max": 709.932
+    },
+    "later": {
+     "count": 405844,
+     "p50": 2.193,
+     "p95": 4.273849999999976,
+     "max": 74.277
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 513,
+     "p50": 2.322,
+     "p95": 4.5219999999999985,
+     "max": 47.442
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 513,
+     "p50": 3.955,
+     "p95": 6.7879999999999985,
+     "max": 1008.976
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 518,
+     "p50": 7.0015,
+     "p95": 13.018799999999999,
+     "max": 614.822
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 57,
+     "p50": 4.027,
+     "p95": 7.0493999999999994,
+     "max": 12.113
+    }
+   }
+  },
+  "peak_holds_per_s": 10,
+  "peak_joins_per_s": 765,
+  "slots": {
+   "admissions_per_s": 2.7684747930160567,
+   "seconds_per_admission": 3.138485960449219,
+   "busy_slots": 8.68881926973845
+  },
+  "offers": 57,
+  "long_waits": [
+   {
+    "first_s": 177.457,
+    "last_s": 177.958,
+    "waiting": 5.0,
+    "longest_ms": 956.0
+   }
+  ],
+  "samples": [
+   [
+    0.456,
+    7.0
+   ],
+   [
+    0.957,
+    5.0
+   ],
+   [
+    1.457,
+    9.0
+   ],
+   [
+    1.956,
+    6.0
+   ],
+   [
+    2.457,
+    15.0
+   ],
+   [
+    2.956,
+    8.0
+   ],
+   [
+    177.457,
+    456.0
+   ],
+   [
+    177.958,
+    956.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 3
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-4",
+  "lock_wait_s": {
+   "arrivals": 17.0,
+   "long_waits": 4.5,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 143.8675,
+     "p95": 387.4838,
+     "max": 539.963
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8451,
+     "p50": 2.262,
+     "p95": 231.7135,
+     "max": 549.892
+    },
+    "later": {
+     "count": 411545,
+     "p50": 2.201,
+     "p95": 4.135799999999988,
+     "max": 76.672
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 518,
+     "p50": 2.4635,
+     "p95": 5.118949999999998,
+     "max": 54.897
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 518,
+     "p50": 4.0095,
+     "p95": 7.632799999999995,
+     "max": 1015.508
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 520,
+     "p50": 7.1965,
+     "p95": 12.611699999999992,
+     "max": 76.228
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 48,
+     "p50": 3.9779999999999998,
+     "p95": 5.725499999999999,
+     "max": 11.653
+    }
+   }
+  },
+  "peak_holds_per_s": 8,
+  "peak_joins_per_s": 768,
+  "slots": {
+   "admissions_per_s": 2.7076938590837294,
+   "seconds_per_admission": 3.2178765742187503,
+   "busy_slots": 8.713024639301498
+  },
+  "offers": 48,
+  "long_waits": [
+   {
+    "first_s": 99.014,
+    "last_s": 99.514,
+    "waiting": 5.0,
+    "longest_ms": 754.0
+   }
+  ],
+  "samples": [
+   [
+    0.069,
+    30.0
+   ],
+   [
+    0.569,
+    13.0
+   ],
+   [
+    1.069,
+    11.0
+   ],
+   [
+    1.569,
+    15.0
+   ],
+   [
+    2.069,
+    10.0
+   ],
+   [
+    2.569,
+    1.0
+   ],
+   [
+    99.014,
+    255.0
+   ],
+   [
+    99.514,
+    754.0
+   ]
+  ],
+  "stalled_passes": 1,
+  "refused_busy": 1,
+  "requests_slowed": 4
+ },
+ {
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "run": "run-5",
+  "lock_wait_s": {
+   "arrivals": 20.5,
+   "long_waits": 7.5,
+   "other": 1.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 2000,
+     "p50": 102.741,
+     "p95": 384.1263,
+     "max": 1447.198
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 8441,
+     "p50": 2.32,
+     "p95": 180.183,
+     "max": 487.845
+    },
+    "later": {
+     "count": 413535,
+     "p50": 2.214,
+     "p95": 4.12,
+     "max": 82.561
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 519,
+     "p50": 2.328,
+     "p95": 3.9766999999999997,
+     "max": 14.768
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 519,
+     "p50": 3.928,
+     "p95": 7.3481,
+     "max": 1016.924
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 515,
+     "p50": 6.943,
+     "p95": 12.110699999999998,
+     "max": 919.419
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 41,
+     "p50": 3.9,
+     "p95": 7.06,
+     "max": 52.601
+    }
+   }
+  },
+  "peak_holds_per_s": 8,
+  "peak_joins_per_s": 802,
+  "slots": {
+   "admissions_per_s": 2.7234362846682205,
+   "seconds_per_admission": 3.214570329589844,
+   "busy_slots": 8.754677475222861
+  },
+  "offers": 41,
+  "long_waits": [
+   {
+    "first_s": 170.229,
+    "last_s": 170.229,
+    "waiting": 4.0,
+    "longest_ms": 529.0
+   },
+   {
+    "first_s": 230.729,
+    "last_s": 231.229,
+    "waiting": 6.0,
+    "longest_ms": 799.0
+   }
+  ],
+  "samples": [
+   [
+    0.222,
+    19.0
+   ],
+   [
+    0.724,
+    12.0
+   ],
+   [
+    1.222,
+    11.0
+   ],
+   [
+    1.722,
+    17.0
+   ],
+   [
+    2.223,
+    11.0
+   ],
+   [
+    2.722,
+    16.0
+   ],
+   [
+    169.729,
+    29.0
+   ],
+   [
+    170.229,
+    529.0
+   ],
+   [
+    230.729,
+    299.0
+   ],
+   [
+    231.229,
+    799.0
+   ]
+  ],
+  "stalled_passes": 2,
+  "refused_busy": 2,
+  "requests_slowed": 9
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-1",
+  "lock_wait_s": {
+   "arrivals": 0.0,
+   "long_waits": 0.0,
+   "other": 5.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2888,
+     "p50": 3.5860000000000003,
+     "p95": 177.54195000000004,
+     "max": 253.577
+    },
+    "later": {
+     "count": 165933,
+     "p50": 2.374,
+     "p95": 4.679,
+     "max": 319.018
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 832,
+     "p50": 3.4955,
+     "p95": 187.62749999999997,
+     "max": 312.166
+    },
+    "later": {
+     "count": 1493,
+     "p50": 11.679,
+     "p95": 179.27039999999994,
+     "max": 380.186
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 305,
+     "p50": 5.938,
+     "p95": 31.830400000000004,
+     "max": 344.172
+    },
+    "later": {
+     "count": 195,
+     "p50": 72.224,
+     "p95": 293.18459999999976,
+     "max": 402.758
+    }
+   }
+  },
+  "peak_holds_per_s": 225,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    16.047,
+    12.0
+   ],
+   [
+    16.547,
+    3.0
+   ],
+   [
+    17.047,
+    4.0
+   ],
+   [
+    17.548,
+    6.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-2",
+  "lock_wait_s": {
+   "arrivals": 0.5,
+   "long_waits": 0.0,
+   "other": 6.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2979,
+     "p50": 4.242,
+     "p95": 109.07139999999995,
+     "max": 223.048
+    },
+    "later": {
+     "count": 165279,
+     "p50": 2.408,
+     "p95": 5.076,
+     "max": 292.571
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 798,
+     "p50": 3.774,
+     "p95": 161.77614999999992,
+     "max": 278.937
+    },
+    "later": {
+     "count": 1921,
+     "p50": 6.646,
+     "p95": 193.582,
+     "max": 440.645
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 302,
+     "p50": 6.1905,
+     "p95": 25.875349999999933,
+     "max": 236.181
+    },
+    "later": {
+     "count": 199,
+     "p50": 96.739,
+     "p95": 303.2926,
+     "max": 469.081
+    }
+   }
+  },
+  "peak_holds_per_s": 228,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    1.025,
+    1.0
+   ],
+   [
+    15.526,
+    1.0
+   ],
+   [
+    16.025,
+    1.0
+   ],
+   [
+    16.525,
+    11.0
+   ],
+   [
+    17.025,
+    3.0
+   ],
+   [
+    18.526,
+    2.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-3",
+  "lock_wait_s": {
+   "arrivals": 2.5,
+   "long_waits": 0.0,
+   "other": 5.0
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2884,
+     "p50": 3.557,
+     "p95": 186.57284999999993,
+     "max": 364.475
+    },
+    "later": {
+     "count": 166993,
+     "p50": 2.379,
+     "p95": 5.035399999999994,
+     "max": 407.585
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 841,
+     "p50": 4.582,
+     "p95": 241.525,
+     "max": 378.625
+    },
+    "later": {
+     "count": 1751,
+     "p50": 10.687,
+     "p95": 211.418,
+     "max": 510.782
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 305,
+     "p50": 6.344,
+     "p95": 35.674400000000034,
+     "max": 265.319
+    },
+    "later": {
+     "count": 195,
+     "p50": 94.278,
+     "p95": 279.2244999999999,
+     "max": 601.184
+    }
+   }
+  },
+  "peak_holds_per_s": 225,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    5.276,
+    10.0
+   ],
+   [
+    15.776,
+    2.0
+   ],
+   [
+    16.276,
+    5.0
+   ],
+   [
+    16.777,
+    6.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-4",
+  "lock_wait_s": {
+   "arrivals": 0.0,
+   "long_waits": 0.0,
+   "other": 6.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2857,
+     "p50": 3.723,
+     "p95": 114.9572,
+     "max": 1046.467
+    },
+    "later": {
+     "count": 165905,
+     "p50": 2.439,
+     "p95": 4.830799999999988,
+     "max": 432.958
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 804,
+     "p50": 3.4405,
+     "p95": 214.10664999999992,
+     "max": 383.236
+    },
+    "later": {
+     "count": 1611,
+     "p50": 20.392,
+     "p95": 244.9385,
+     "max": 534.474
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 302,
+     "p50": 6.6135,
+     "p95": 44.14034999999996,
+     "max": 296.051
+    },
+    "later": {
+     "count": 198,
+     "p50": 80.61,
+     "p95": 417.59814999999963,
+     "max": 592.728
+    }
+   }
+  },
+  "peak_holds_per_s": 204,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    15.508,
+    6.0
+   ],
+   [
+    16.008,
+    4.0
+   ],
+   [
+    16.508,
+    8.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "run": "run-5",
+  "lock_wait_s": {
+   "arrivals": 4.5,
+   "long_waits": 0.0,
+   "other": 3.5
+  },
+  "latency_ms": {
+   "seat_map": {
+    "arrivals": {
+     "count": 2847,
+     "p50": 3.268,
+     "p95": 164.42219999999998,
+     "max": 1080.975
+    },
+    "later": {
+     "count": 167130,
+     "p50": 2.375,
+     "p95": 4.92,
+     "max": 280.8
+    }
+   },
+   "hold": {
+    "arrivals": {
+     "count": 813,
+     "p50": 3.096,
+     "p95": 165.60739999999998,
+     "max": 1059.456
+    },
+    "later": {
+     "count": 1876,
+     "p50": 3.6395,
+     "p95": 181.57,
+     "max": 405.955
+    }
+   },
+   "pay": {
+    "arrivals": {
+     "count": 308,
+     "p50": 6.0835,
+     "p95": 71.8942499999994,
+     "max": 226.655
+    },
+    "later": {
+     "count": 192,
+     "p50": 93.33,
+     "p95": 296.7767999999998,
+     "max": 382.843
+    }
+   }
+  },
+  "peak_holds_per_s": 218,
+  "peak_joins_per_s": 0,
+  "slots": null,
+  "offers": 0,
+  "long_waits": [],
+  "samples": [
+   [
+    5.278,
+    24.0
+   ],
+   [
+    16.272,
+    6.0
+   ],
+   [
+    16.771,
+    7.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-1",
+  "lock_wait_s": {
+   "arrivals": 4.0,
+   "long_waits": 6.0,
+   "other": 2.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 894,
+     "p50": 3.6585,
+     "p95": 206.18959999999996,
+     "max": 1036.016
+    },
+    "later": {
+     "count": 1106,
+     "p50": 3.379,
+     "p95": 8.1485,
+     "max": 90.378
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6406,
+     "p50": 2.078,
+     "p95": 37.257000000000005,
+     "max": 1024.991
+    },
+    "later": {
+     "count": 516618,
+     "p50": 2.218,
+     "p95": 4.466,
+     "max": 87.449
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 506,
+     "p50": 2.5004999999999997,
+     "p95": 6.50475,
+     "max": 53.271
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 506,
+     "p50": 4.1545000000000005,
+     "p95": 9.3345,
+     "max": 1010.247
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 513,
+     "p50": 7.646,
+     "p95": 15.548599999999992,
+     "max": 491.893
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 67,
+     "p50": 4.47,
+     "p95": 7.154199999999999,
+     "max": 1016.189
+    }
+   }
+  },
+  "peak_holds_per_s": 9,
+  "peak_joins_per_s": 274,
+  "slots": {
+   "admissions_per_s": 3.0169855105735324,
+   "seconds_per_admission": 2.8175621713867187,
+   "busy_slots": 8.50054424621383
+  },
+  "offers": 66,
+  "long_waits": [
+   {
+    "first_s": 150.184,
+    "last_s": 150.683,
+    "waiting": 5.0,
+    "longest_ms": 710.0
+   },
+   {
+    "first_s": 196.183,
+    "last_s": 196.183,
+    "waiting": 4.0,
+    "longest_ms": 610.0
+   }
+  ],
+  "samples": [
+   [
+    5.184,
+    8.0
+   ],
+   [
+    17.184,
+    0.0
+   ],
+   [
+    150.184,
+    211.0
+   ],
+   [
+    150.683,
+    710.0
+   ],
+   [
+    195.683,
+    110.0
+   ],
+   [
+    196.183,
+    610.0
+   ]
+  ],
+  "stalled_passes": 2,
+  "refused_busy": 2,
+  "requests_slowed": 9
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-2",
+  "lock_wait_s": {
+   "arrivals": 0.5,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 917,
+     "p50": 3.646,
+     "p95": 204.33519999999993,
+     "max": 298.09
+    },
+    "later": {
+     "count": 1083,
+     "p50": 3.245,
+     "p95": 7.262799999999996,
+     "max": 48.538
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6523,
+     "p50": 2.085,
+     "p95": 32.86499999999976,
+     "max": 265.47
+    },
+    "later": {
+     "count": 518107,
+     "p50": 2.241,
+     "p95": 4.298,
+     "max": 64.847
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 513,
+     "p50": 2.505,
+     "p95": 6.139199999999999,
+     "max": 33.504
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 513,
+     "p50": 4.14,
+     "p95": 7.599399999999998,
+     "max": 49.791
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 517,
+     "p50": 7.701,
+     "p95": 14.203399999999997,
+     "max": 71.068
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 59,
+     "p50": 4.152,
+     "p95": 5.770999999999996,
+     "max": 9.676
+    }
+   }
+  },
+  "peak_holds_per_s": 9,
+  "peak_joins_per_s": 301,
+  "slots": {
+   "admissions_per_s": 3.154406917090688,
+   "seconds_per_admission": 2.7351295297851563,
+   "busy_slots": 8.627711507893299
+  },
+  "offers": 59,
+  "long_waits": [],
+  "samples": [
+   [
+    0.32,
+    1.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-3",
+  "lock_wait_s": {
+   "arrivals": 0.0,
+   "long_waits": 6.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 911,
+     "p50": 3.647,
+     "p95": 1087.5765000000001,
+     "max": 1152.536
+    },
+    "later": {
+     "count": 1089,
+     "p50": 3.311,
+     "p95": 8.2194,
+     "max": 59.052
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6393,
+     "p50": 2.107,
+     "p95": 19.192799999999927,
+     "max": 1124.017
+    },
+    "later": {
+     "count": 525453,
+     "p50": 2.237,
+     "p95": 4.558,
+     "max": 76.84
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 518,
+     "p50": 2.595,
+     "p95": 6.130749999999997,
+     "max": 25.037
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 518,
+     "p50": 4.247999999999999,
+     "p95": 10.1182,
+     "max": 1035.87
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 524,
+     "p50": 7.8285,
+     "p95": 15.333399999999994,
+     "max": 932.328
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 55,
+     "p50": 4.11,
+     "p95": 8.137699999999999,
+     "max": 11.202
+    }
+   }
+  },
+  "peak_holds_per_s": 9,
+  "peak_joins_per_s": 291,
+  "slots": {
+   "admissions_per_s": 3.1509875748174725,
+   "seconds_per_admission": 2.7535845981445313,
+   "busy_slots": 8.676510854962181
+  },
+  "offers": 55,
+  "long_waits": [
+   {
+    "first_s": 106.304,
+    "last_s": 106.804,
+    "waiting": 8.0,
+    "longest_ms": 800.0
+   }
+  ],
+  "samples": [
+   [
+    106.304,
+    300.0
+   ],
+   [
+    106.804,
+    800.0
+   ]
+  ],
+  "stalled_passes": 1,
+  "refused_busy": 1,
+  "requests_slowed": 7
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-4",
+  "lock_wait_s": {
+   "arrivals": 0.5,
+   "long_waits": 0.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 902,
+     "p50": 3.7225,
+     "p95": 1069.2843500000001,
+     "max": 1134.375
+    },
+    "later": {
+     "count": 1098,
+     "p50": 3.1925,
+     "p95": 7.319199999999994,
+     "max": 34.17
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6340,
+     "p50": 2.108,
+     "p95": 40.097549999999934,
+     "max": 1043.048
+    },
+    "later": {
+     "count": 518487,
+     "p50": 2.226,
+     "p95": 3.974,
+     "max": 86.487
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 514,
+     "p50": 2.459,
+     "p95": 4.96885,
+     "max": 27.639
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 514,
+     "p50": 4.041,
+     "p95": 6.72725,
+     "max": 21.833
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 515,
+     "p50": 7.427,
+     "p95": 11.912199999999997,
+     "max": 45.01
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 57,
+     "p50": 3.814,
+     "p95": 5.064199999999998,
+     "max": 8.329
+    }
+   }
+  },
+  "peak_holds_per_s": 9,
+  "peak_joins_per_s": 275,
+  "slots": {
+   "admissions_per_s": 3.1116324864726717,
+   "seconds_per_admission": 2.7621343974609376,
+   "busy_slots": 8.594747123143073
+  },
+  "offers": 57,
+  "long_waits": [],
+  "samples": [
+   [
+    0.254,
+    1.0
+   ]
+  ],
+  "stalled_passes": 0,
+  "refused_busy": 0,
+  "requests_slowed": 0
+ },
+ {
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "run": "run-5",
+  "lock_wait_s": {
+   "arrivals": 0.0,
+   "long_waits": 5.0,
+   "other": 0.0
+  },
+  "latency_ms": {
+   "join": {
+    "arrivals": {
+     "count": 900,
+     "p50": 3.9565,
+     "p95": 199.7557999999999,
+     "max": 303.267
+    },
+    "later": {
+     "count": 1100,
+     "p50": 3.303,
+     "p95": 6.879799999999999,
+     "max": 30.962
+    }
+   },
+   "queue_status": {
+    "arrivals": {
+     "count": 6426,
+     "p50": 2.067,
+     "p95": 13.61325,
+     "max": 284.887
+    },
+    "later": {
+     "count": 513360,
+     "p50": 2.24,
+     "p95": 4.269,
+     "max": 91.664
+    }
+   },
+   "seat_map": {
+    "later": {
+     "count": 516,
+     "p50": 2.537,
+     "p95": 5.511,
+     "max": 53.487
+    }
+   },
+   "hold": {
+    "later": {
+     "count": 516,
+     "p50": 4.2155000000000005,
+     "p95": 9.14375,
+     "max": 1034.201
+    }
+   },
+   "pay": {
+    "later": {
+     "count": 515,
+     "p50": 7.71,
+     "p95": 14.473899999999995,
+     "max": 1012.792
+    }
+   },
+   "accept_offer": {
+    "later": {
+     "count": 57,
+     "p50": 4.139,
+     "p95": 6.936199999999989,
+     "max": 41.067
+    }
+   }
+  },
+  "peak_holds_per_s": 9,
+  "peak_joins_per_s": 296,
+  "slots": {
+   "admissions_per_s": 3.0158236408300594,
+   "seconds_per_admission": 2.8842333793945314,
+   "busy_slots": 8.698339211249202
+  },
+  "offers": 57,
+  "long_waits": [
+   {
+    "first_s": 177.919,
+    "last_s": 178.419,
+    "waiting": 6.0,
+    "longest_ms": 973.0
+   }
+  ],
+  "samples": [
+   [
+    177.919,
+    473.0
+   ],
+   [
+    178.419,
+    973.0
+   ]
+  ],
+  "stalled_passes": 1,
+  "refused_busy": 1,
+  "requests_slowed": 3
+ }
+]

@@ -1,0 +1,38 @@
+FairShot overnight extended batch
+
+Outcome:  complete: 4 pilots and 20 measurements, all valid
+Started:  2026-12-19 21:08:37 EST
+Finished: 2026-12-20 05:07:25 EST
+Stack:    benchmark stack stopped, its database volume kept
+
+pilot-4: 4 of 4 runs recorded, 4 valid
+  fcfs-opening-drop pilot                  valid    late start p95 13.0 ms, worst timer delay per participant p95 23.0 ms
+  fairshot-opening-drop pilot              valid    late start p95 4.0 ms, worst timer delay per participant p95 16.0 ms
+  fcfs-released-inventory pilot            valid    late start p95 7.0 ms, worst timer delay per participant p95 24.0 ms
+  fairshot-released-inventory pilot        valid    late start p95 4.0 ms, worst timer delay per participant p95 23.049999999999955 ms
+  raw archive: verified, benchmarks/raw-archive/pilot-4: 672320913da6ef4d51258678ccb14fc5e406bbda29beed9e3c6ae250586a329a  raw.tar.part-aa 
+
+measurements-2: 20 of 20 runs recorded, 20 valid
+  fcfs-opening-drop run-1                  valid    late start p95 12.0 ms, worst timer delay per participant p95 21.0 ms
+  fairshot-opening-drop run-1              valid    late start p95 9.0 ms, worst timer delay per participant p95 13.0 ms
+  fairshot-opening-drop run-2              valid    late start p95 31.049999999999955 ms, worst timer delay per participant p95 31.0 ms
+  fcfs-opening-drop run-2                  valid    late start p95 9.0 ms, worst timer delay per participant p95 17.0 ms
+  fcfs-opening-drop run-3                  valid    late start p95 6.0 ms, worst timer delay per participant p95 18.0 ms
+  fairshot-opening-drop run-3              valid    late start p95 13.0 ms, worst timer delay per participant p95 16.0 ms
+  fairshot-opening-drop run-4              valid    late start p95 6.0 ms, worst timer delay per participant p95 15.0 ms
+  fcfs-opening-drop run-4                  valid    late start p95 7.0499999999999545 ms, worst timer delay per participant p95 18.0 ms
+  fcfs-opening-drop run-5                  valid    late start p95 9.0 ms, worst timer delay per participant p95 20.0 ms
+  fairshot-opening-drop run-5              valid    late start p95 14.0 ms, worst timer delay per participant p95 16.0 ms
+  fcfs-released-inventory run-1            valid    late start p95 8.0 ms, worst timer delay per participant p95 20.049999999999955 ms
+  fairshot-released-inventory run-1        valid    late start p95 5.0 ms, worst timer delay per participant p95 15.0 ms
+  fairshot-released-inventory run-2        valid    late start p95 6.0 ms, worst timer delay per participant p95 19.0 ms
+  fcfs-released-inventory run-2            valid    late start p95 7.0 ms, worst timer delay per participant p95 21.0 ms
+  fcfs-released-inventory run-3            valid    late start p95 7.0 ms, worst timer delay per participant p95 55.0 ms
+  fairshot-released-inventory run-3        valid    late start p95 1.0 ms, worst timer delay per participant p95 14.0 ms
+  fairshot-released-inventory run-4        valid    late start p95 5.0 ms, worst timer delay per participant p95 19.0 ms
+  fcfs-released-inventory run-4            valid    late start p95 6.0 ms, worst timer delay per participant p95 18.0 ms
+  fcfs-released-inventory run-5            valid    late start p95 6.0 ms, worst timer delay per participant p95 17.0 ms
+  fairshot-released-inventory run-5        valid    late start p95 6.0 ms, worst timer delay per participant p95 21.0 ms
+  raw archive: verified, benchmarks/raw-archive/measurements-2: 7b0f4ac12a4f3da0db485cb66dd3302fe9ac284e4b73638ed763f260a868cd37  raw.tar.part-aa 
+
+This is a record of validity, not a result. Nothing was committed or pushed.

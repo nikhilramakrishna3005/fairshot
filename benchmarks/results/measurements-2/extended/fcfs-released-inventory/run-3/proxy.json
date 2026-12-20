@@ -1,0 +1,8 @@
+{
+ "requests": 172969,
+ "connections_opened": 1888,
+ "connection_failures": 0,
+ "failure_reasons": {},
+ "backend_timeouts": 0,
+ "example": null
+}

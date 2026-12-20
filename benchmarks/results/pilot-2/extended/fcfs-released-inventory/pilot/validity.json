@@ -1,0 +1,79 @@
+{
+ "valid": true,
+ "complete": true,
+ "purpose": "pilot",
+ "checks": [
+  {
+   "check": "population",
+   "passed": true,
+   "found": "2000 participants, 500 seats",
+   "required": "2000 participants, 500 seats"
+  },
+  {
+   "check": "invariants",
+   "passed": true,
+   "found": "exit 0",
+   "required": "exit 0"
+  },
+  {
+   "check": "workload_completed",
+   "passed": true,
+   "found": "k6 exit 0, 2000 of 2000 finished, 2000 iterations, 0 dropped",
+   "required": "k6 exit 0, everyone finished, none dropped"
+  },
+  {
+   "check": "proxy_reached_backend",
+   "passed": true,
+   "found": "0 connection failures in the proxy log, 0 responses with status 502, 0 requests without a response",
+   "required": "a recorded proxy log and none of the three"
+  },
+  {
+   "check": "generator_on_time",
+   "passed": true,
+   "found": "late start p95 11.0 ms, worst timer delay per participant p95 20.0 ms",
+   "required": "both at most 100 ms"
+  },
+  {
+   "check": "generator_cpu",
+   "passed": true,
+   "found": "0.83 of 8 cores",
+   "required": "at most 50% of the host's cores"
+  },
+  {
+   "check": "clock_synchronized",
+   "passed": true,
+   "found": "offset before -0.53 ms, after -0.92 ms",
+   "required": "both measured and within 100 ms"
+  },
+  {
+   "check": "observation_covers_sessions",
+   "passed": true,
+   "found": "load 640 s, last session ended at 610 s, database sampled for 640 s",
+   "required": "load outlasts every session and sampling covers 90% of it"
+  },
+  {
+   "check": "service_within_patience",
+   "passed": true,
+   "found": "last hold at 35 s",
+   "required": "before the first participant may leave, at 560 s"
+  },
+  {
+   "check": "attribution_consistent",
+   "passed": true,
+   "found": "0 disagreements in 500 booked seats",
+   "required": "labels equal those recomputed from the seat history"
+  },
+  {
+   "check": "payments_reconciled",
+   "passed": true,
+   "found": "500 bookings, 500 succeeded, 500 captured, 0 unresolved",
+   "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+  },
+  {
+   "check": "raw_output_retained",
+   "passed": true,
+   "found": "sha256 9c551d08c8f8ae0c60c92cf5e53472ec82d1cdce2ddb022bef4036e9225ab604",
+   "required": "checksum recorded and matching"
+  }
+ ]
+}

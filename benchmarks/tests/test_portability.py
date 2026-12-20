@@ -36,7 +36,7 @@ esac""",
   machdep.cpu.brand_string) echo "Apple M3" ;;
 esac""",
 }
-PYTHON_STUB = 'case "$*" in *"draw.py seed"*) echo 42 ;; *"validate.py run"*"${INVALID_RUN:-none}") exit_code=1 ;; *"validate.py gate"*) exit_code="${GATE:-0}" ;; esac; printf "%s|HOST_INFO=%s\\n" "$*" "${HOST_INFO:-}" >> "$CALLS"; exit "${exit_code:-0}"'
+PYTHON_STUB = 'case "$*" in *"draw.py seed"*) echo 42 ;; *"validate.py run"*"${INVALID_RUN:-none}") exit_code=1 ;; *"validate.py gate"*) exit_code="${GATE:-0}" ;; *"quiet_window.py"*) exit_code="${QUIET:-0}" ;; esac; printf "%s|HOST_INFO=%s\\n" "$*" "${HOST_INFO:-}" >> "$CALLS"; exit "${exit_code:-0}"'
 
 
 def write_stub(path, body):
@@ -138,6 +138,27 @@ class PortabilityTest(unittest.TestCase):
         plans = [c for c in calls if "generate_plan.py" in c]
         self.assertTrue(all("--seed opening-drop-pilot " in c and "--max-accounts" not in c for c in plans))
         self.assertFalse(any("validate.py gate" in c for c in calls))
+
+    def test_an_invalid_pilot_stops_the_pilots(self):
+        calls = self.run_experiment("--pilot", "--policy", "both", code=1, INVALID_RUN="fcfs-opening-drop/pilot")
+        self.assertEqual(self.clients(calls), ["fcfs"])
+
+    def test_every_full_size_run_of_both_policies_waits_for_the_same_quiet_window(self):
+        calls = self.run_experiment(*self.MEASURE, "--runs", "2", "--condition", "extended")
+        steps = [c.split("|")[0] for c in calls if "quiet_window.py" in c or "-client.js" in c]
+        self.assertEqual(len(steps), 8)
+        guards = steps[::2]
+        self.assertTrue(all("quiet_window.py wait --run-minutes 13" in guard for guard in guards))
+        self.assertEqual(len(set(guards)), 1, "the guard must not depend on the policy")
+        self.assertTrue(all("-client.js" in step for step in steps[1::2]))
+
+    def test_smoke_runs_do_not_wait(self):
+        self.assertFalse(any("quiet_window.py" in c for c in self.run_experiment("--smoke")))
+
+    def test_nothing_runs_if_no_quiet_window_can_be_found(self):
+        calls = self.run_experiment("--pilot", "--policy", "both", "--results-set", "set", code=2, QUIET="1")
+        self.assertEqual(self.clients(calls), [])
+        self.assertFalse((self.bench / "results/set").exists())
 
     def test_an_interrupted_run_stays_marked_incomplete(self):
         write_stub(self.stubs / "gzip", "exit 1")

@@ -1,0 +1,67 @@
+{
+ "valid": true,
+ "complete": true,
+ "purpose": "smoke",
+ "checks": [
+  {
+   "check": "invariants",
+   "passed": true,
+   "found": "exit 0",
+   "required": "exit 0"
+  },
+  {
+   "check": "workload_completed",
+   "passed": true,
+   "found": "k6 exit 0, 200 of 200 finished, 200 iterations, 0 dropped",
+   "required": "k6 exit 0, everyone finished, none dropped"
+  },
+  {
+   "check": "proxy_reached_backend",
+   "passed": true,
+   "found": "0 connection failures in the proxy log, 0 responses with status 502, 0 requests without a response",
+   "required": "a recorded proxy log and none of the three"
+  },
+  {
+   "check": "generator_on_time",
+   "passed": true,
+   "found": "late start p95 2.0 ms, worst timer delay per participant p95 5.049999999999983 ms",
+   "required": "both at most 100 ms"
+  },
+  {
+   "check": "generator_cpu",
+   "passed": true,
+   "found": "0.08 of 8 cores",
+   "required": "at most 50% of the host's cores"
+  },
+  {
+   "check": "clock_synchronized",
+   "passed": true,
+   "found": "offset before 0.67 ms, after 0.12 ms",
+   "required": "both measured and within 100 ms"
+  },
+  {
+   "check": "observation_covers_sessions",
+   "passed": true,
+   "found": "load 74 s, last session ended at 68 s, database sampled for 74 s",
+   "required": "load outlasts every session and sampling covers 90% of it"
+  },
+  {
+   "check": "attribution_consistent",
+   "passed": true,
+   "found": "0 disagreements in 50 booked seats",
+   "required": "labels equal those recomputed from the seat history"
+  },
+  {
+   "check": "payments_reconciled",
+   "passed": true,
+   "found": "50 bookings, 50 succeeded, 50 captured, 0 unresolved",
+   "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+  },
+  {
+   "check": "raw_output_retained",
+   "passed": true,
+   "found": "sha256 fbcc58e496485f322bd9a20cfbfccb09b15531b47341467978814b2d5e44e206",
+   "required": "checksum recorded and matching"
+  }
+ ]
+}

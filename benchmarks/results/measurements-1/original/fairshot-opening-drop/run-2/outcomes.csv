@@ -1,0 +1,5 @@
+role,outcome,count
+hoarder,no_hold,200
+human,no_hold,1600
+sniper,booked,1
+sniper,no_hold,199

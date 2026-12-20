@@ -40,7 +40,7 @@ def run_fixture():
         "responses": [{"endpoint": "hold", "status": "409", "code": "SEATS_UNAVAILABLE", "count": "3"},
                       {"endpoint": "hold", "status": "201", "code": "", "count": "2"}],
         "outcomes": [{"role": "human", "outcome": "booked", "count": "1"}],
-        "journeys": [], "queue_entries": [], "db_activity": [], "k6_summary": {}, "draw": None,
+        "journeys": [], "queue_entries": [], "db_activity": [], "k6_summary": {}, "draw": None, "proxy": None,
         "t0_ms": t0,
         "run": {"unresolved_before_poll": 0, "unresolved_after_poll": 0, "invariant_exit_code": 0},
     }

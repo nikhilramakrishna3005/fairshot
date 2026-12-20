@@ -1,0 +1,41 @@
+Sat Dec 19 03:52:01 UTC 2026
+2c6c9bc7550edfd0da0c15e9fbde2fc0cfe336ac
+ProductName:		macOS
+ProductVersion:		26.5.1
+BuildVersion:		25F80
+Apple M3
+17179869184
+8
+Now drawing from 'AC Power'
+Filesystem      Size    Used   Avail Capacity iused ifree %iused  Mounted on
+/dev/disk3s5   228Gi   143Gi    58Gi    72%    1.3M  603M    0%   /System/Volumes/Data
+vm.swapusage: total = 5120.00M  used = 3813.31M  free = 1306.69M  (encrypted)
+22:52  up 19 days,  3:27, 2 users, load averages: 3.72 4.49 3.61
+System-wide memory free percentage: 80%
+largest applications (MB):
+2646 com.app
+1019 Cursor.app
+825 Docker.app
+318 Claude.app
+271 claude
+259 /Users/nikhilramakrishna/Library/Application Support/Cursor/User/globalStorage/anysphere.cursor-agent-worker/agent-cli/.local/bin/cursor-agent
+142 Cursor Helper (Plugin): extension-host (agent-exec) fairshot [1-17]
+137 Cursor Helper (Plugin): extension-host (always-local) fairshot [1-16]
+docker client 28.5.1 server 28.5.1
+VM 8 cpu 8218316800 bytes 6.10.14-linuxkit
+running containers:
+fairshot-bench-frontend-1 fairshot-bench-frontend
+fairshot-bench-backend-1 fairshot-bench-backend
+fairshot-bench-postgres-1 postgres:16-alpine
+[fairshot-bench-backend:latest] sha256:1714e6e6c68ebf101a7f5a4909a86518e5d1b285390f0eac0b37ad02f48015b3 created 2026-12-18T18:10:34.542973375Z
+[fairshot-bench-frontend:latest] sha256:c01fe0eb0d994837f2fed15d5655a7b482c28cecda301c5a1d89e07775d82439 created 2026-12-18T17:23:11.851899666Z
+[postgres:16-alpine] sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93 created 2026-12-16T02:25:10.144737275Z
+BOOKING_HOLD_TTL=15s
+BOOKING_PAYMENT_MIN_REMAINING=5s
+FAIRSHOT_ADMISSION_MAX_OUTSTANDING=10
+FAIRSHOT_ADMISSION_TTL=120s
+FAIRSHOT_ALLOCATOR_INTERVAL=1s
+FAIRSHOT_OFFER_TTL=60s
+FAIRSHOT_RANDOM_SEED=
+FAIRSHOT_VISA_DEMO_SEED=false
+SPRING_PROFILES_ACTIVE=benchmark
