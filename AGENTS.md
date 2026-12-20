@@ -35,6 +35,7 @@ Key documents:
 | `docs/benchmark-methodology.md` | Fairness, performance and correctness metrics; how FCFS and FairShot are compared |
 | `docs/benchmark-environment.md` | Environment setup script, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
 | `docs/fcfs-baseline-results.md` | Measured FCFS baseline results and limitations |
+| `docs/research-summary.md` | Consolidated research summary of the measured results; its tables are generated |
 | `docs/comparison-results.md` | Measured comparison of FCFS and FairShot, trade-offs and limitations |
 | `docs/account-multiplicity-results.md` | Offline analysis: what many accounts gain in the draw |
 | `docs/fairshot-implementation-plan.md` | Seven-day plan, acceptance criteria, dependencies, scope cuts |
