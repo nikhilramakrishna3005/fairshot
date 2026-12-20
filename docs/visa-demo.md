@@ -18,6 +18,45 @@
    open sale while someone is waiting. It is offered to the next person in line alone, who has
    60 s to accept.
 
+## The flow in pictures
+
+Screenshots of the running application on the demo stack (2026-12-20), with the demo accounts Alice and Bob and simulated appointments. They are
+unedited apart from compression. The draw is random, so in your run the roles can be swapped.
+
+**1. Landing page.** The panel on the right is an illustration and is labeled as one.
+
+![Landing page with the headline Fair access. Not fastest access.](screenshots/visa/1-landing.webp)
+
+**2. Appointment discovery.** Category, consulate, day and time.
+
+![Appointment discovery with visa categories, consulates and a calendar](screenshots/visa/2-discovery.webp)
+
+**3. Waiting room.** Alice has joined. The draw runs when the registration window closes.
+
+![Waiting room with a countdown to the draw](screenshots/visa/3-waiting-room.webp)
+
+**4. Admitted.** The draw admitted Alice. There are two minutes to choose the interview slot.
+
+![Admitted applicant with the admission countdown and the interview slot picker](screenshots/visa/4-admitted.webp)
+
+**5. Appointment held.** The slot is held during the simulated checkout. Alice releases it instead of paying.
+
+![Simulated checkout with the hold countdown](screenshots/visa/5-appointment-held.webp)
+
+**6. Exclusive offer.** The slot goes to Bob alone, who has 60 seconds to accept.
+
+![Exclusive offer to the next applicant in line with a countdown](screenshots/visa/6-exclusive-offer.webp)
+
+**7. Confirmed.** Bob accepted and paid with the simulated card.
+
+![Confirmed simulated appointment with its reference](screenshots/visa/7-confirmed.webp)
+
+## Demo video
+
+[`demo/fairshot-visa-demo.mp4`](demo/fairshot-visa-demo.mp4?raw=true) (download; GitHub does not play it in the browser): 69 seconds, 1920 × 1080, captions, no sound. It shows one real run on the demo stack on 2026-12-20, recorded from
+two browser sessions at the same time and driven by a script. Added in editing: title cards, captions and orange rings that mark clicks. Cut: sign-in and most
+of the registration window, which is marked in the video. Nothing on the application's pages was changed.
+
 ## Commands
 
 The demo runs as its own throwaway Compose project, `fairshot-demo` (database `fairshot_demo`, its
@@ -101,6 +140,4 @@ without resetting. `scripts/visa-demo.sh reset` wipes the demo database (booking
   from using several accounts ([`threat-model.md`](threat-model.md)).
 - Each appointment time has its own waiting room. Joining several releases at once is not prevented
   ([`proposals/visa-appointment-architecture.md`](proposals/visa-appointment-architecture.md) §5).
-- Recorded walkthrough (2026-12-15, two windows as above): one video per window,
-  `fairshot-visa-demo-window-a-alice-admitted-then-releases.webm` and
-  `fairshot-visa-demo-window-b-bob-exclusive-offer-confirmed.webm`, kept outside the repository.
+- The first recordings (2026-12-15, Task 08D, two WebM files) were kept outside the repository and are replaced by the demo video above.

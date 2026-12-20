@@ -12,6 +12,15 @@ released is **offered to the next person in line** instead of the fastest one.
 > **This is a research prototype, not a visa booking service.** FairShot is an independent engineering project. It is not affiliated with any government, embassy or
 > scheduling provider, creates no real appointments and is not deployed anywhere. All participants in the experiments are simulated.
 
+In simulated sales with patient customers, 27.7% of simulated humans got a booking instead of 18.8%. The price was a median wait of 157 s instead of 5 s.
+
+| The draw is pending: joining first gives no advantage | A released slot is offered to one person only |
+|---|---|
+| [![Waiting room with a countdown to the random draw](docs/screenshots/visa/3-waiting-room.webp)](docs/screenshots/visa/3-waiting-room.webp) | [![Exclusive offer with a 60-second countdown](docs/screenshots/visa/6-exclusive-offer.webp)](docs/screenshots/visa/6-exclusive-offer.webp) |
+
+**[Download the demo video](docs/demo/fairshot-visa-demo.mp4?raw=true)** (MP4, 69 s, 2.3 MB, captions, no sound) or [see every step](docs/visa-demo.md#the-flow-in-pictures). Real application,
+fictional accounts.
+
 ### What the experiments show
 
 500 seats, 2,000 simulated participants, 40 accepted benchmark runs. Medians of five runs, when sales open to everyone at once:
@@ -34,7 +43,7 @@ The first four rows apply when customers wait up to ten minutes. Both policies t
 <sub>¹ Median of the paired differences, which can deviate from the difference of the two medians. Humans with 20 ms of delay show no consistent improvement.</sub>
 
 **Contents:** [How it works](#how-it-works) · [Architecture](#architecture) · [Results and trade-offs](#results-and-trade-offs) ·
-[Run it](#run-it-locally) · [Screenshots and demo](#screenshots-and-demo-video) · [Tests](#tests) · [Documentation](#documentation) · [Background](#background)
+[Run it](#run-it-locally) · [Screenshots](docs/visa-demo.md#the-flow-in-pictures) · [Tests](#tests) · [Documentation](#documentation) · [Background](#background)
 
 ## How it works
 
@@ -217,10 +226,6 @@ Sign-in is HTTP Basic over plain HTTP on this computer. A real deployment would 
 the [development log](docs/development-log.md#6-environment-notes).
 
 </details>
-
-## Screenshots and demo video
-
-*To be added in Task 10C: screenshots of the running application and a short demo video. None are published yet.*
 
 ## Tests
 
