@@ -11,8 +11,11 @@
    10 is 38.7%, against 0.48% for a customer with one account: about 81 times as high.
 2. **Ten accounts almost guarantee an early place somewhere.** The chance of at least one rank in the first 500 is 25.0% with one account, 94.3% with ten, and
    above 99.99% with fifty.
-3. **The lottery works as designed.** The simulation agrees with the theory. Every account has the same chance, and that is why the person with more accounts has more.
-4. **Being fast does not help.** It makes no detectable difference whether the adversary's accounts join first, last or in between.
+3. **The simulation is consistent with theory:** no statistically significant departure was detected. In theory every account has the same chance, and
+   that is why the person with more accounts has more.
+4. **Within the opening window, arrival order gives no theoretical advantage in rank,** because the draw ranks all its entries at random. The simulation
+   detected no effect of joining first, last or in between. This does not apply to **late arrivals**: entries after the window are ranked
+   behind the draw in the order they arrive, so among them an earlier arrival does get a better rank.
 
 These are **ranks, not seats** (§2).
 
@@ -72,9 +75,12 @@ The denominator of every percentage is 100,000 draws.
 | 100 | 10 | 38,674.6 | 38,484 | 38.67% | 38.48% (38.18 to 38.79) |
 | 100 | 500 | 100,000.0 | 100,000 | >99.99% | 100% (>99.99 to 100) |
 
-**Consistent with theory.** The smallest of the 12 p-values is 0.043; the threshold is 0.0042. Eleven of the 12 intervals contain the theoretical value. The
+**Consistent with theory; no statistically significant departure detected.** The smallest of the 12 p-values is 0.043; the threshold is 0.0042. Eleven of the 12 intervals contain the theoretical value. The
 exception is K = 1 in the first 500 (24.71% against 24.99%); with 12 intervals of 95%, 0.6 misses are expected on average. With the
 other two positions included, the smallest of 36 p-values is 0.043 and the threshold 0.0014.
+
+This is not proof that the generator is unbiased. A bias too small for 100,000 draws, or one that affects other properties than these ranks, would not
+show. Production's `SecureRandom` was not tested at all.
 
 100% observed does not mean certain: at K = 50 the theory expects a miss about once in 1.4 million draws.
 
