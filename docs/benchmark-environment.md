@@ -290,9 +290,10 @@ payments use HTTP Basic):
 | | 1,300 remaining humans | 5–35 s | As above, 30 s session |
 
 Python tests: run `../.venv/bin/python -m unittest` in each of `benchmarks/workload`,
-`benchmarks/report`, `benchmarks/schedule` and `benchmarks/tests` (shell scripts, including the overnight batch).
+`benchmarks/analysis`, `benchmarks/report`, `benchmarks/schedule` and `benchmarks/tests` (shell scripts, including the overnight batch).
 
 ## 6. Not yet done
 
-- The comparative measurements (Task 09C) and the multiple-account experiment (methodology §5).
+- The full-stack multiple-account experiment (methodology §5). Its effect on ranks was analyzed offline
+  ([`account-multiplicity-results.md`](account-multiplicity-results.md)).
 - Anti-hoarding. It is not implemented in the application.

@@ -156,6 +156,9 @@ Caveats to record with FairShot results:
 
 ## 5. Multiple-account experiment (separate)
 
+**Status:** the effect on ranks in the draw was analyzed offline (Task 09D, [`account-multiplicity-results.md`](account-multiplicity-results.md)). The full-stack
+experiment described below has not been run.
+
 Repeats FairShot only (and FCFS for reference) with bot operators controlling *k* accounts each,
 for several values of *k* (for example 1, 5, 20), everything else unchanged and five runs per
 point. The expected result is that bot share grows roughly in proportion to the number of
