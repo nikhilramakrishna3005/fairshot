@@ -531,7 +531,7 @@ def grouped(ax, labels, values, scale, label_format):
             runs = [r * scale for r in v[policy]["values"] if r is not None]
             if len(runs) > 1:
                 ax.scatter([x] * len(runs), runs, s=14, color=INK, alpha=0.55, zorder=3, linewidths=0)
-            ax.annotate(label_format(top) if runs else "n/a", (x, max([top, *runs])), textcoords="offset points", xytext=(0, 4),
+            ax.annotate(label_format(top) if runs else "n/a", (x, max([top, *runs])), textcoords="offset points", xytext=(0, 6),
                         ha="center", fontsize=8, color=INK, zorder=4, bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
     ax.set_xticks(range(len(labels)), labels)
     ax.margins(y=0.15)
