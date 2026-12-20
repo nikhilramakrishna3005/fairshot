@@ -296,6 +296,7 @@ working rules for agents are in [`AGENTS.md`](AGENTS.md).
 | [`docs/threat-model.md`](docs/threat-model.md) | Assets, actors, threats, and what FairShot does not protect against |
 | [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
 | [`docs/comparison-experiment.md`](docs/comparison-experiment.md) | FCFS and FairShot comparison: conditions, fixed settings, metrics, checks, commands, limitations |
+| [`docs/research-summary.md`](docs/research-summary.md) | **Start here for the results:** questions, method, findings and limitations in one document |
 | [`docs/comparison-results.md`](docs/comparison-results.md) | Measured comparison of FCFS and FairShot: findings, trade-offs, contention, limitations |
 | [`docs/account-multiplicity-results.md`](docs/account-multiplicity-results.md) | What one person gains in the draw by using many accounts (offline analysis) |
 | [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
