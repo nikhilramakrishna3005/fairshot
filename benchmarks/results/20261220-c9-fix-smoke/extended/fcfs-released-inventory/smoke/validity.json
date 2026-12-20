@@ -1,0 +1,73 @@
+{
+ "valid": true,
+ "complete": true,
+ "purpose": "smoke",
+ "checks": [
+  {
+   "check": "invariants",
+   "passed": true,
+   "found": "exit 0",
+   "required": "exit 0"
+  },
+  {
+   "check": "workload_completed",
+   "passed": true,
+   "found": "k6 exit 0, 200 of 200 finished, 200 iterations, 0 dropped",
+   "required": "k6 exit 0, everyone finished, none dropped"
+  },
+  {
+   "check": "proxy_reached_backend",
+   "passed": true,
+   "found": "0 connection failures in the proxy log, 0 responses with status 502, 0 requests without a response",
+   "required": "a recorded proxy log and none of the three"
+  },
+  {
+   "check": "generator_on_time",
+   "passed": true,
+   "found": "late start p95 2.0 ms, worst timer delay per participant p95 32.14999999999995 ms",
+   "required": "both at most 100 ms"
+  },
+  {
+   "check": "generator_cpu",
+   "passed": true,
+   "found": "0.05 of 8 cores",
+   "required": "at most 50% of the host's cores"
+  },
+  {
+   "check": "clock_synchronized",
+   "passed": true,
+   "found": "offset before -0.5 ms, after -0.68 ms",
+   "required": "both measured and within 100 ms"
+  },
+  {
+   "check": "observation_covers_sessions",
+   "passed": true,
+   "found": "load 613 s, last session ended at 608 s, database sampled for 614 s",
+   "required": "load outlasts every session and sampling covers 90% of it"
+  },
+  {
+   "check": "service_within_patience",
+   "passed": true,
+   "found": "last hold at 18 s",
+   "required": "before the first participant may leave, at 560 s"
+  },
+  {
+   "check": "attribution_consistent",
+   "passed": true,
+   "found": "0 disagreements in 50 booked seats",
+   "required": "labels equal those recomputed from the seat history"
+  },
+  {
+   "check": "payments_reconciled",
+   "passed": true,
+   "found": "50 bookings, 50 succeeded, 50 captured, 0 unresolved",
+   "required": "bookings, succeeded attempts and captures are equal; none unresolved"
+  },
+  {
+   "check": "raw_output_retained",
+   "passed": true,
+   "found": "sha256 34eb2d3cdf448cd73b2aa3008c3685c0fda01cbb920afc36d42b84141d70fb27",
+   "required": "checksum recorded and matching"
+  }
+ ]
+}
