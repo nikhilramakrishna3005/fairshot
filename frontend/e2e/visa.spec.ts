@@ -1,7 +1,7 @@
 import { expect, test, type Page, type Request } from '@playwright/test';
-import { USERS, basicAuth, holdSeatsViaApi, joinQueueViaApi, myQueueEntry, releaseHoldViaApi, waitForAdmission } from './support/data.ts';
+import { USERS, basicAuth, holdSeatsViaApi, joinQueueViaApi, myQueueEntry, releaseHoldViaApi, waitForAdmission, waitForOffer } from './support/data.ts';
 import { chooseScenario, expectNoCinemaWording, longDate, reserveFirstOpenUnit, signInFromHeader, submitLogin, usd } from './support/ui.ts';
-import { createVisaSlot, istDate, istRange, lateBand, visaInventory } from './support/visa.ts';
+import { createVisaSlot, istDate, istRange, lateBand, payViaApi, visaInventory } from './support/visa.ts';
 
 // Every test schedules its own slot (support/visa.ts), so tests never share inventory or queues.
 
@@ -203,5 +203,70 @@ test.describe('FairShot visa appointments', () => {
     };
     expect(booking).toMatchObject({ status: 'CONFIRMED', reservationDomain: 'VISA' });
     expect(booking.seats.map((seat) => seat.seatId)).toEqual([fixture.units[0]!.seatId]);
+  });
+
+  test('after a hold ends the waiting room offers checkout only while the hold is active, then says released or confirmed', async ({ browser, page, request }) => {
+    test.setTimeout(120_000);
+    // One unit, so e2e.alice's release goes to e2e.bob as an exclusive offer rather than back to open inventory.
+    const fixture = await createVisaSlot(request, { category: 'B1-B2', units: 1, protect: lateBand() });
+    const slotId = fixture.slotId;
+    const room = page.getByTestId('waiting-room');
+
+    await page.goto(`/appointments/${slotId}`);
+    await signInFromHeader(page, USERS.e2eAlice);
+    await page.getByTestId('join-queue').click();
+    await expect(room).toHaveAttribute('data-state', 'admitted', { timeout: 30_000 });
+    await reserveFirstOpenUnit(page);
+    await joinQueueViaApi(request, USERS.e2eBob, slotId);
+
+    // Back on the slot page during the hold: the only way forward is the existing checkout.
+    await page.goBack();
+    await expect(room).toHaveAttribute('data-state', 'entitlement_consumed');
+    await expect(room).toHaveAttribute('data-outcome', 'active');
+    await expect(room).toContainText('Finish your checkout');
+    await expect(page.getByTestId('consumed-hold-countdown')).toBeVisible();
+    await expect(page.getByTestId('reservation-panel')).toHaveCount(0);
+    await page.getByTestId('resume-checkout').click();
+    await expect(page.getByTestId('checkout-page')).toHaveAttribute('data-domain', 'VISA');
+
+    // Releasing returns to the slot page, which no longer offers a checkout.
+    await page.getByTestId('release-hold-button').click();
+    await expect(page).toHaveURL(new RegExp(`/appointments/${slotId}$`));
+    await expect(room).toHaveAttribute('data-outcome', 'released');
+    await expect(room).toContainText('Hold released');
+    await expect(room).toContainText('No payment was taken');
+    await expect(room).not.toContainText('Finish the simulated checkout');
+    await expect(page.getByTestId('resume-checkout')).toHaveCount(0);
+    await expect(page.getByTestId('reservation-panel')).toHaveCount(0);
+    await expectNoCinemaWording(page);
+
+    // The released unit is offered to bob alone; once he pays, his slot page shows the confirmed appointment.
+    await waitForOffer(request, USERS.e2eBob, slotId);
+    const accept = await request.post(`/api/showtimes/${slotId}/offer`, { headers: basicAuth(USERS.e2eBob) });
+    expect(accept.status(), await accept.text()).toBe(201);
+    const bookingId = await payViaApi(request, USERS.e2eBob, ((await accept.json()) as { holdId: string }).holdId);
+
+    const bobContext = await browser.newContext();
+    try {
+      const bob = await bobContext.newPage();
+      await bob.goto(`/appointments/${slotId}`);
+      await signInFromHeader(bob, USERS.e2eBob);
+      const bobRoom = bob.getByTestId('waiting-room');
+      await expect(bobRoom).toHaveAttribute('data-outcome', 'confirmed');
+      await expect(bobRoom).toContainText('Appointment confirmed');
+      await expect(bob.getByTestId('resume-checkout')).toHaveCount(0);
+      await bob.getByTestId('view-appointment').click();
+      await expect(bob).toHaveURL(new RegExp(`/bookings/${bookingId}$`));
+      await expect(bob.getByTestId('appointment-confirmed-heading')).toHaveText('Appointment confirmed');
+    } finally {
+      await bobContext.close();
+    }
+
+    // After a reload this tab no longer knows alice's hold; it claims nothing it cannot check.
+    await page.reload();
+    await signInFromHeader(page, USERS.e2eAlice);
+    await expect(room).toHaveAttribute('data-outcome', 'unknown');
+    await expect(room).toContainText('Admission used');
+    await expect(page.getByTestId('resume-checkout')).toHaveCount(0);
   });
 });

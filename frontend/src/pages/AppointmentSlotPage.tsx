@@ -7,6 +7,7 @@ import type { VisaUnit } from '../api/types.ts';
 import { useAuth } from '../state/AuthContext.tsx';
 import { useCheckoutSessions } from '../state/CheckoutContext.tsx';
 import { useAsync } from '../hooks/useAsync.ts';
+import { useConsumedOutcome } from '../hooks/useConsumedOutcome.ts';
 import { useProtectedSale } from '../hooks/useProtectedSale.ts';
 import { availabilityLabel, countAvailability, interviewSlotName, unitNumber } from '../features/visa/availability.ts';
 import { describeVisaHoldError } from '../features/visa/holdCopy.ts';
@@ -57,7 +58,7 @@ function SlotMissing() {
 function AppointmentSlot({ slotId }: { slotId: number }) {
   const navigate = useNavigate();
   const { api, user, requestLogin } = useAuth();
-  const { sessions, saveSession, dropSession } = useCheckoutSessions();
+  const { sessions, saveSession, dropSession, lastHoldId } = useCheckoutSessions();
   const slot = useAsync(() => api.visaSlot(slotId), [api, slotId]);
   const detail = useAsync(() => api.showtime(slotId), [api, slotId]);
   const inventory = useAsync(() => api.visaInventory(slotId), [api, slotId]);
@@ -79,7 +80,14 @@ function AppointmentSlot({ slotId }: { slotId: number }) {
   const offeredUnit = offer ? units.find((unit) => unit.seatId === offer.seatId) : undefined;
   const fee = slot.data?.fee.amount ?? chosen?.fee ?? 0;
   const facts = detail.data ? factsFromShowtime(detail.data) : slot.data ? factsFromSlot(slot.data, null) : null;
-  const ownSession = Object.values(sessions).find((session) => session.hold.showtimeId === slotId && session.ownerUsername === user?.username);
+  const consumed = useConsumedOutcome({
+    api,
+    slotId,
+    user,
+    consumed: sale.ui.kind === 'entitlement_consumed',
+    holdId: user ? lastHoldId(user.username, slotId) : null,
+    now: sale.now,
+  });
   const discoveryPath = slot.data
     ? `/appointments?category=${slot.data.category.id}&consulate=${slot.data.consulate.id}&date=${slot.data.localStartsAt.slice(0, 10)}`
     : '/appointments';
@@ -292,15 +300,7 @@ function AppointmentSlot({ slotId }: { slotId: number }) {
               acceptingOffer={accepting}
               offerUnitName={offeredUnit ? unitName(offeredUnit) : null}
               discoveryPath={discoveryPath}
-              consumedAction={
-                ownSession ? (
-                  <ButtonLink to={`/checkout/${ownSession.hold.holdId}`} variant="onDark" data-testid="resume-checkout">
-                    Continue to checkout <ArrowRight className="size-4" aria-hidden />
-                  </ButtonLink>
-                ) : (
-                  <ButtonLink to="/tickets" variant="onDarkSecondary">My reservations</ButtonLink>
-                )
-              }
+              consumed={consumed}
             />
           )}
 
