@@ -290,7 +290,7 @@ payments use HTTP Basic):
 | | 1,300 remaining humans | 5–35 s | As above, 30 s session |
 
 Python tests: run `../.venv/bin/python -m unittest` in each of `benchmarks/workload`,
-`benchmarks/report` and `benchmarks/tests` (shell script portability).
+`benchmarks/report`, `benchmarks/schedule` and `benchmarks/tests` (shell scripts, including the overnight batch).
 
 ## 6. Not yet done
 

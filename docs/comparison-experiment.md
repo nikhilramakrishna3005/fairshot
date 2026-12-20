@@ -402,6 +402,32 @@ no conclusion yet: [`measurements-1`](../benchmarks/results/measurements-1/READM
 **Third pilots (2026-12-18, extended condition only): not accepted.** One of four runs missed the same limit during the same
 background job: [`pilot-3`](../benchmarks/results/pilot-3/README.md).
 
+**Scheduling around the Mac's Contacts synchronization.** Two full-size extended runs were invalidated by a pause of the whole host
+during this job (4 of 15 extended runs since the proxy fix met it, 2 of those failed; none of the other 11 did). That is an association
+from few cases, not a proven cause. The system log of the benchmark Mac from 2026-12-14 to 2026-12-19 shows:
+
+| Period | Synchronization activity |
+|---|---|
+| Until 2026-12-18 10:41 | Irregular, often 2 to 35 minutes apart, with a few hours at about every 30 minutes |
+| 2026-12-18 11:29 to 2026-12-19 20:33 | About hourly: 34 synchronizations of about 30 s, 51 to 72 minutes apart, median 60 |
+
+So it is neither every 30 minutes nor at a fixed minute: most began between :29 and :31, but on 2026-12-19 they came at 17:30, 18:42, 19:33
+and 20:33. Fixed minutes to avoid would have missed the one at 18:42. `benchmarks/schedule/quiet_window.py` therefore follows the last
+synchronization in the log. With a margin of 2 minutes, a pilot or measurement:
+
+- does not start from the beginning of a synchronization until 2 minutes after its last log entry;
+- starts only if it would end at least 2 minutes before the earliest next one (51 minutes after the last). An extended run is counted as
+  13 minutes, so it starts at most 36 minutes after the last synchronization; an original-condition run is counted as 4 minutes;
+- otherwise waits for the next one. If none is seen for 74 minutes, there is nothing to time against and it starts.
+
+The check comes before every full-size run, is the same for both policies and never interrupts a run. Only start times change; each run
+records its decision in `schedule.json`. Limits: the job could become irregular again, and other background jobs are not avoided. A run
+that misses a validity limit is still invalid, whatever the reason.
+
+**Unattended extended batch.** `benchmarks/overnight-extended.sh` runs four extended pilots (`pilot-4`) and, only if all are valid and both
+pairs comparable, the 20 extended measurements (`measurements-2`). It stops at the first invalid run and always archives, verifies, writes
+`benchmarks/results/pilot-4/overnight-summary.txt` and stops the benchmark stack. `--check` only tests whether it could start.
+
 **Reading the lock metrics (C5).** A policy that creates almost no holds has almost nothing to wait for. Lock waits therefore get a
 direction only when both policies sold the same share of the seats, and the report adds the lock wait per hold created. The reports in
 `measurements-1` predate this rule: their lines about fewer lock waits under FairShot are not evidence of better concurrency.

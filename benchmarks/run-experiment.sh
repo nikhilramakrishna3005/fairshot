@@ -20,9 +20,11 @@
 # faces the same plan. "--policy both" alternates which policy goes first, so slow drift of the host
 # does not favor one of them.
 #
-# Every run is validated (report/validate.py). An invalid run is kept and labeled. Measurements stop at
-# the first invalid run, and the results set accepts no more of them. Harness and application files must be committed, so results always name the code that produced
-# them. Design: docs/comparison-experiment.md.
+# Every run is validated (report/validate.py). An invalid run is kept and labeled. Pilots and measurements
+# stop at the first invalid run. Before each of them the runner waits until the run fits between two Contacts
+# synchronizations of the Mac (schedule/quiet_window.py); the rule is the same for both policies. Harness and
+# application files must be committed, so results always name the code that produced them.
+# Design: docs/comparison-experiment.md.
 set -euo pipefail
 # shellcheck source-path=SCRIPTDIR source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -76,6 +78,8 @@ HOST_INFO="$(bench_host_info)" || bench_fail "cannot read this host's CPU and me
 
 COMMIT="$(git -C "$REPO_ROOT" rev-parse HEAD)"
 HARNESS_TREE="$(bench_harness_tree)"
+# From the start of a run to the end of its load, rounded up: at most 12 and 3 minutes so far.
+case "$CONDITION" in extended) RUN_MINUTES=13 ;; *) RUN_MINUTES=4 ;; esac
 CONDITION_DIR="$BENCH_DIR/results/$RESULTS_SET/$CONDITION"
 if [ "$PURPOSE" = measurement ]; then
     "$PYTHON" "$BENCH_DIR/report/validate.py" gate "$CONDITION_DIR" --scenario "$SCENARIO" \
@@ -126,7 +130,13 @@ proxy_connections() {
 run_once() {
     local policy="$1" seed="$2" run_dir="$3" max_accounts="$4" draw_seed showtime seat_count
     [ ! -e "$run_dir" ] || bench_fail "$run_dir exists; results are never overwritten, choose another --results-set"
+    local schedule="{}"
+    if [ "$PURPOSE" != smoke ]; then
+        schedule="$("$PYTHON" "$BENCH_DIR/schedule/quiet_window.py" wait --run-minutes "$RUN_MINUTES")" \
+            || bench_fail "cannot find a quiet window on this host"
+    fi
     mkdir -p "$run_dir"
+    printf '%s\n' "$schedule" > "$run_dir/schedule.json"
     # Removed only when everything is recorded, so an interrupted run can never pass for a complete one.
     printf '%s %s %s started %s\n' "$policy" "$CONDITION" "$seed" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$run_dir/INCOMPLETE"
     bench_log "Run $policy $CONDITION $seed -> ${run_dir#"$REPO_ROOT"/}"
@@ -261,7 +271,9 @@ if [ "$PURPOSE" != measurement ]; then
     accounts=""
     if [ "$PURPOSE" = smoke ]; then accounts="$SMOKE_ACCOUNTS"; fi
     for policy in $POLICIES; do
-        run_once "$policy" "$SCENARIO-$PURPOSE" "$CONDITION_DIR/$policy-$SCENARIO/$PURPOSE" "$accounts" || failed=1
+        run_once "$policy" "$SCENARIO-$PURPOSE" "$CONDITION_DIR/$policy-$SCENARIO/$PURPOSE" "$accounts" && continue
+        failed=1
+        if [ "$PURPOSE" = pilot ]; then break; fi
     done
 else
     for i in $(seq 1 "$RUNS"); do
