@@ -55,7 +55,8 @@ unedited apart from compression. The draw is random, so in your run the roles ca
 
 [`demo/fairshot-visa-demo.mp4`](demo/fairshot-visa-demo.mp4?raw=true) (download; GitHub does not play it in the browser): 70 seconds, 1920 × 1080, captions, no sound. It shows one real run on the demo stack on 2026-12-20, recorded from
 two browser sessions at the same time and driven by a script. Added in editing: title cards, captions and orange rings that mark clicks. Cut: sign-in and most
-of the registration window, which is marked in the video. Nothing on the application's pages was changed.
+of the registration window, which is marked in the video. Nothing on the application's pages was changed. The draw is random, so the
+winner differs between runs: in the video Bob is admitted first, in the screenshots above Alice.
 
 ## Commands
 

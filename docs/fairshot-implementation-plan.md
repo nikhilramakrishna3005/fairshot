@@ -13,7 +13,8 @@
   offline what many accounts gain in the draw ([`account-multiplicity-results.md`](account-multiplicity-results.md)); the
   full-stack multiple-account experiment has not been run. Task 10B rewrote the README, and Task 10C added
   screenshots and a demo video ([`visa-demo.md`](visa-demo.md)). Task 10C.1 made the slot page show
-  whether a used admission's hold is active, released, expired or confirmed, and re-recorded the video.
+  whether a used admission's hold is active, released, expired or confirmed, and re-recorded the video. Task 11
+  added the README's motivation and headline chart and removed the Movies link from the visa pages.
   Lock-order conflict C9, which the benchmarks found, is fixed (Task 09C.3,
   [`fairness-model.md`](fairness-model.md) §7.3).
 - **Goal:** a showcaseable MVP that demonstrates fair allocation of scarce seats on top of
