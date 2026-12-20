@@ -1,0 +1,421 @@
+condition,scenario,metric,unit,of,mean,median,sample_sd,min,max,runs_defined,direction
+original,opening-drop,human_success,%,fcfs,0.1875,0.1875,0.0,0.1875,0.1875,5,fcfs
+original,opening-drop,human_success,%,fairshot,0.00075,0.000625,0.0005229125165837973,0.0,0.00125,5,fcfs
+original,opening-drop,human_success,%,paired_difference,-0.18675,-0.186875,0.0005229125165837993,-0.1875,-0.18625,5,fcfs
+original,opening-drop,human_class_success,%,fcfs,0.1875,0.1875,0.0,0.1875,0.1875,5,fcfs
+original,opening-drop,human_class_success,%,fairshot,0.00075,0.000625,0.0005229125165837973,0.0,0.00125,5,fcfs
+original,opening-drop,human_class_success,%,paired_difference,-0.18675,-0.186875,0.0005229125165837993,-0.1875,-0.18625,5,fcfs
+original,opening-drop,sniper_success,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,not judged
+original,opening-drop,sniper_success,%,fairshot,0.005,0.005,0.0,0.005,0.005,5,not judged
+original,opening-drop,sniper_success,%,paired_difference,-0.995,-0.995,0.0,-0.995,-0.995,5,not judged
+original,opening-drop,fast_slow_ratio,ratio,fcfs,2.2414533455446066,2.195880149812734,0.4203662872314757,1.6551225525055706,2.7307257437636916,5,not judged
+original,opening-drop,fast_slow_ratio,ratio,fairshot,0.499063670411985,0.499063670411985,0.7057826111843255,0.0,0.99812734082397,2,not judged
+original,opening-drop,fast_slow_ratio,ratio,paired_difference,-1.9046736124883457,-1.9046736124883457,1.1682141272767945,-2.7307257437636916,-1.0786214812129997,2,not judged
+original,opening-drop,bot_share_all,%,fcfs,0.4,0.4,0.0,0.4,0.4,5,not judged
+original,opening-drop,bot_share_all,%,fairshot,0.5333333333333333,0.5,0.27386127875258304,0.3333333333333333,1.0,5,not judged
+original,opening-drop,bot_share_all,%,paired_difference,0.1333333333333333,0.09999999999999998,0.27386127875258304,-0.06666666666666671,0.6,5,not judged
+original,opening-drop,utilization,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,fcfs
+original,opening-drop,utilization,%,fairshot,0.0044,0.004,0.001673320053068151,0.002,0.006,5,fcfs
+original,opening-drop,utilization,%,paired_difference,-0.9956,-0.996,0.0016733200530681526,-0.998,-0.994,5,fcfs
+original,opening-drop,ever_held,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,fcfs
+original,opening-drop,ever_held,%,fairshot,0.0044,0.004,0.001673320053068151,0.002,0.006,5,fcfs
+original,opening-drop,ever_held,%,paired_difference,-0.9956,-0.996,0.0016733200530681526,-0.998,-0.994,5,fcfs
+original,opening-drop,bot_share_initial,%,fcfs,0.494941631974339,0.4975124378109453,0.010519574324413724,0.4771084337349398,0.5037783375314862,5,not judged
+original,opening-drop,bot_share_initial,%,fairshot,0.5333333333333333,0.5,0.27386127875258304,0.3333333333333333,1.0,5,not judged
+original,opening-drop,bot_share_initial,%,paired_difference,0.03839170135899432,0.002487562189054715,0.2725373176668406,-0.17044500419815284,0.49874055415617125,5,not judged
+original,opening-drop,leftover,count,fcfs,,,,,,0,not judged
+original,opening-drop,leftover,count,fairshot,,,,,,0,not judged
+original,opening-drop,leftover,count,paired_difference,,,,,,0,not judged
+original,opening-drop,released_seats,count,fcfs,156,157,10.793516572461451,140,168,5,not judged
+original,opening-drop,released_seats,count,fairshot,0,0,0.0,0,0,5,not judged
+original,opening-drop,released_seats,count,paired_difference,-156,-157,10.793516572461451,-168,-140,5,not judged
+original,opening-drop,released_reclaimed,count,fcfs,156,157,10.793516572461451,140,168,5,not judged
+original,opening-drop,released_reclaimed,count,fairshot,0,0,0.0,0,0,5,not judged
+original,opening-drop,released_reclaimed,count,paired_difference,-156,-157,10.793516572461451,-168,-140,5,not judged
+original,opening-drop,claims_bot,%,fcfs,0.004084136722173532,0.0,0.006291236314243057,0.0,0.014285714285714285,5,not judged
+original,opening-drop,claims_bot,%,fairshot,,,,,,0,not judged
+original,opening-drop,claims_bot,%,paired_difference,,,,,,0,not judged
+original,opening-drop,claims_expected,%,fcfs,5.447968204817421e-06,0.0,8.392402602787277e-06,0.0,1.905715345186786e-05,5,not judged
+original,opening-drop,claims_expected,%,fairshot,,,,,,0,not judged
+original,opening-drop,claims_expected,%,paired_difference,,,,,,0,not judged
+original,opening-drop,competitors,count,fcfs,1406.1527855824156,1405.7791411042945,1.3315926779226284,1404.3690476190477,1407.6842105263158,5,not judged
+original,opening-drop,competitors,count,fairshot,,,,,,0,not judged
+original,opening-drop,competitors,count,paired_difference,,,,,,0,not judged
+original,opening-drop,bot_share_released,%,fcfs,0.00664762992575671,0.0,0.010331237713330554,0.0,0.023529411764705882,5,not judged
+original,opening-drop,bot_share_released,%,fairshot,,,,,,0,not judged
+original,opening-drop,bot_share_released,%,paired_difference,,,,,,0,not judged
+original,opening-drop,released_idle_p50,s,fcfs,0.8367821533203125,0.84326904296875,0.028960746045530703,0.8020535888671876,0.874090087890625,5,not judged
+original,opening-drop,released_idle_p50,s,fairshot,,,,,,0,not judged
+original,opening-drop,released_idle_p50,s,paired_difference,,,,,,0,not judged
+original,opening-drop,hoarded,min,fcfs,39.0,39.25,2.6983791431153628,35.0,42.0,5,not judged
+original,opening-drop,hoarded,min,fairshot,0.0,0.0,0.0,0.0,0.0,5,not judged
+original,opening-drop,hoarded,min,paired_difference,-39.0,-39.25,2.6983791431153628,-42.0,-35.0,5,not judged
+original,opening-drop,reservation_p50,s,fcfs,4.73086611328125,4.6021025390625,0.2987650916615566,4.477492065429688,5.219156982421875,5,not judged
+original,opening-drop,reservation_p50,s,fairshot,63.020602563476565,63.054159057617184,0.9917384805392049,61.63906396484375,64.33794091796875,5,not judged
+original,opening-drop,reservation_p50,s,paired_difference,58.28973645019531,58.17859289550781,0.9573021245493105,57.03696142578125,59.53326245117188,5,not judged
+original,opening-drop,reservation_p95,s,fcfs,36.11228835693359,36.125754418945306,0.047843213256998564,36.03956145019531,36.16661934814453,5,not judged
+original,opening-drop,reservation_p95,s,fairshot,63.71257659423828,63.8465986328125,1.2803646447138977,61.63906396484375,64.80415599365234,5,not judged
+original,opening-drop,reservation_p95,s,paired_difference,27.600288237304692,27.807037182617194,1.272768541170055,25.513309545898444,28.670411315917974,5,not judged
+original,opening-drop,half_booked,s,fcfs,5.300148388671875,5.15127197265625,0.33499303124368557,5.007596923828125,5.855444091796875,5,fcfs
+original,opening-drop,half_booked,s,fairshot,,,,,,0,fcfs
+original,opening-drop,half_booked,s,paired_difference,,,,,,0,fcfs
+original,opening-drop,last_booking,s,fcfs,42.43041123046875,40.6086630859375,4.138475318981577,40.06295703125,49.78592407226562,5,not judged
+original,opening-drop,last_booking,s,fairshot,65.44571337890625,66.1688779296875,2.288364678719503,61.63906396484375,67.76626098632812,5,not judged
+original,opening-drop,last_booking,s,paired_difference,23.0153021484375,24.854621093749998,4.587001568165271,15.682839843749996,27.15759790039062,5,not judged
+original,opening-drop,admission_p50,s,fcfs,,,,,,0,not judged
+original,opening-drop,admission_p50,s,fairshot,58.924488427734374,59.02238647460938,0.25106756594345997,58.528468994140624,59.130388916015626,5,not judged
+original,opening-drop,admission_p50,s,paired_difference,,,,,,0,not judged
+original,opening-drop,turn_p50,s,fcfs,,,,,,0,not judged
+original,opening-drop,turn_p50,s,fairshot,58.924488427734374,59.02238647460938,0.25106756594345997,58.528468994140624,59.130388916015626,5,not judged
+original,opening-drop,turn_p50,s,paired_difference,,,,,,0,not judged
+original,opening-drop,turn_p95,s,fcfs,,,,,,0,not judged
+original,opening-drop,turn_p95,s,fairshot,61.322861513671874,61.084114758300785,0.8156589635656094,60.69620349121094,62.738476025390625,5,not judged
+original,opening-drop,turn_p95,s,paired_difference,,,,,,0,not judged
+original,opening-drop,forfeited,count,fcfs,0,0,0.0,0,0,5,not judged
+original,opening-drop,forfeited,count,fairshot,0,0,0.0,0,0,5,not judged
+original,opening-drop,forfeited,count,paired_difference,0,0,0.0,0,0,5,not judged
+original,opening-drop,holds_peak,/s,fcfs,50.0,50.0,0.0,50.0,50.0,5,fcfs
+original,opening-drop,holds_peak,/s,fairshot,0.22,0.2,0.08366600265340754,0.1,0.3,5,fcfs
+original,opening-drop,holds_peak,/s,paired_difference,-49.78,-49.8,0.08366600265340535,-49.9,-49.7,5,fcfs
+original,opening-drop,bookings_peak,/s,fcfs,40.28,40.2,0.7596051605933167,39.6,41.5,5,fcfs
+original,opening-drop,bookings_peak,/s,fairshot,0.22,0.2,0.08366600265340754,0.1,0.3,5,fcfs
+original,opening-drop,bookings_peak,/s,paired_difference,-40.06,-40.0,0.7635443667528405,-41.3,-39.300000000000004,5,fcfs
+original,opening-drop,requests_per_s,/s,fcfs,276.2364129630251,275.1455385444074,3.822794320747923,272.3417766897809,282.27759760252883,5,not judged
+original,opening-drop,requests_per_s,/s,fairshot,521.8009671356517,521.1486418763155,2.1550620738332933,520.129349242956,525.4491649031693,5,not judged
+original,opening-drop,requests_per_s,/s,paired_difference,245.56455417262666,247.0280979060684,5.094719681660483,238.09600910700618,250.3036263587619,5,not judged
+original,opening-drop,lock_waiters,count,fcfs,0.1942473847805666,0.18974358974358974,0.03326584499378301,0.16751269035532995,0.25,5,not judged
+original,opening-drop,lock_waiters,count,fairshot,0.1872058823529412,0.2,0.032319971802725486,0.13025210084033614,0.20833333333333334,5,not judged
+original,opening-drop,lock_waiters,count,paired_difference,-0.0070415024276254175,-0.0006002400960384013,0.03479312562835391,-0.04583333333333334,0.03248730964467006,5,not judged
+original,opening-drop,lock_per_hold,ms,fcfs,28.88941540326235,28.549712192569334,5.053700218190351,24.58148423964255,37.242389649923894,5,not judged
+original,opening-drop,lock_per_hold,ms,fairshot,11857.081631652662,8147.883333333332,6517.237127950866,7724.535714285715,22977.193277310926,5,not judged
+original,opening-drop,lock_per_hold,ms,paired_difference,11828.1922162494,8110.640943683408,6517.344534613154,7699.349498992564,22948.643565118356,5,not judged
+original,opening-drop,lock_share,%,fcfs,0.0429417252354836,0.041025641025641026,0.004522181036844234,0.04060913705583756,0.05102040816326531,5,not judged
+original,opening-drop,lock_share,%,fairshot,0.02842436974789916,0.029166666666666667,0.0017999719166522472,0.025210084033613446,0.029411764705882353,5,not judged
+original,opening-drop,lock_share,%,paired_difference,-0.014517355487584437,-0.011858974358974358,0.004536327476073722,-0.02185374149659864,-0.011404561824729889,5,not judged
+original,opening-drop,lock_longest,ms,fcfs,40.0,21.0,28.478061731796284,17.0,75.0,5,not judged
+original,opening-drop,lock_longest,ms,fairshot,17.8,21.0,6.300793600809346,11.0,24.0,5,not judged
+original,opening-drop,lock_longest,ms,paired_difference,-22.2,0.0,34.71599055190562,-64.0,7.0,5,not judged
+original,opening-drop,unresolved,count,fcfs,0,0,0.0,0,0,5,equal
+original,opening-drop,unresolved,count,fairshot,0,0,0.0,0,0,5,equal
+original,opening-drop,unresolved,count,paired_difference,0,0,0.0,0,0,5,equal
+original,opening-drop,no_response,count,fcfs,0,0,0.0,0,0,5,equal
+original,opening-drop,no_response,count,fairshot,0,0,0.0,0,0,5,equal
+original,opening-drop,no_response,count,paired_difference,0,0,0.0,0,0,5,equal
+original,opening-drop,server_errors,count,fcfs,0,0,0.0,0,0,5,equal
+original,opening-drop,server_errors,count,fairshot,0,0,0.0,0,0,5,equal
+original,opening-drop,server_errors,count,paired_difference,0,0,0.0,0,0,5,equal
+original,released-inventory,human_success,%,fcfs,0.0021538461538461538,0.002307692307692308,0.0006435846357954428,0.0015384615384615385,0.003076923076923077,5,not judged
+original,released-inventory,human_success,%,fairshot,0.00046153846153846153,0.0,0.0006880209161537814,0.0,0.0015384615384615385,5,not judged
+original,released-inventory,human_success,%,paired_difference,-0.0016923076923076924,-0.0015384615384615385,0.001002954216185023,-0.003076923076923077,-0.0007692307692307692,5,not judged
+original,released-inventory,human_class_success,%,fcfs,0.1875,0.1875,0.0,0.1875,0.1875,5,fcfs
+original,released-inventory,human_class_success,%,fairshot,0.000375,0.0,0.0005590169943749475,0.0,0.00125,5,fcfs
+original,released-inventory,human_class_success,%,paired_difference,-0.187125,-0.1875,0.0005590169943749464,-0.1875,-0.18625,5,fcfs
+original,released-inventory,sniper_success,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,not judged
+original,released-inventory,sniper_success,%,fairshot,0.0,0.0,0.0,0.0,0.0,5,not judged
+original,released-inventory,sniper_success,%,paired_difference,-1.0,-1.0,0.0,-1.0,-1.0,5,not judged
+original,released-inventory,fast_slow_ratio,ratio,fcfs,,,,,,0,not judged
+original,released-inventory,fast_slow_ratio,ratio,fairshot,0.0,0.0,,0.0,0.0,1,not judged
+original,released-inventory,fast_slow_ratio,ratio,paired_difference,,,,,,0,not judged
+original,released-inventory,bot_share_all,%,fcfs,0.4,0.4,0.0,0.4,0.4,5,not judged
+original,released-inventory,bot_share_all,%,fairshot,0.0,0.0,0.0,0.0,0.0,2,not judged
+original,released-inventory,bot_share_all,%,paired_difference,-0.4,-0.4,0.0,-0.4,-0.4,2,not judged
+original,released-inventory,utilization,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,fcfs
+original,released-inventory,utilization,%,fairshot,0.0012000000000000001,0.0,0.0017888543819998318,0.0,0.004,5,fcfs
+original,released-inventory,utilization,%,paired_difference,-0.9988,-1.0,0.0017888543819998333,-1.0,-0.996,5,fcfs
+original,released-inventory,ever_held,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,fcfs
+original,released-inventory,ever_held,%,fairshot,0.0012000000000000001,0.0,0.0017888543819998318,0.0,0.004,5,fcfs
+original,released-inventory,ever_held,%,paired_difference,-0.9988,-1.0,0.0017888543819998333,-1.0,-0.996,5,fcfs
+original,released-inventory,bot_share_initial,%,fcfs,0.036576952297142314,0.0392156862745098,0.012305269516328687,0.019867549668874173,0.05194805194805195,5,not judged
+original,released-inventory,bot_share_initial,%,fairshot,0.0,0.0,0.0,0.0,0.0,2,not judged
+original,released-inventory,bot_share_initial,%,paired_difference,-0.024687873195092823,-0.024687873195092823,0.006816966905804519,-0.029508196721311476,-0.019867549668874173,2,not judged
+original,released-inventory,leftover,count,fcfs,11.2,12,3.8340579025361627,6,16,5,not judged
+original,released-inventory,leftover,count,fairshot,0.6,0,0.8944271909999159,0,2,5,not judged
+original,released-inventory,leftover,count,paired_difference,-10.6,-12,4.669047011971501,-16,-4,5,not judged
+original,released-inventory,released_seats,count,fcfs,195.4,195,1.816590212458495,193,198,5,not judged
+original,released-inventory,released_seats,count,fairshot,0,0,0.0,0,0,5,not judged
+original,released-inventory,released_seats,count,paired_difference,-195.4,-195,1.816590212458495,-198,-193,5,not judged
+original,released-inventory,released_reclaimed,count,fcfs,195.4,195,1.816590212458495,193,198,5,not judged
+original,released-inventory,released_reclaimed,count,fairshot,0,0,0.0,0,0,5,not judged
+original,released-inventory,released_reclaimed,count,paired_difference,-195.4,-195,1.816590212458495,-198,-193,5,not judged
+original,released-inventory,claims_bot,%,fcfs,0.9661622134753148,0.9591836734693877,0.012525466017406827,0.9533678756476683,0.9797979797979798,5,not judged
+original,released-inventory,claims_bot,%,fairshot,,,,,,0,not judged
+original,released-inventory,claims_bot,%,paired_difference,,,,,,0,not judged
+original,released-inventory,claims_expected,%,fcfs,0.15042702687943144,0.14943868606687638,0.0035454668495823014,0.1455834196080557,0.1540346698121353,5,not judged
+original,released-inventory,claims_expected,%,fairshot,,,,,,0,not judged
+original,released-inventory,claims_expected,%,paired_difference,,,,,,0,not judged
+original,released-inventory,competitors,count,fcfs,602.0311133689075,608.6464646464647,16.067214239369275,583.6476683937824,618.0102564102564,5,not judged
+original,released-inventory,competitors,count,fairshot,,,,,,0,not judged
+original,released-inventory,competitors,count,paired_difference,,,,,,0,not judged
+original,released-inventory,bot_share_released,%,fcfs,0.9711205149330784,0.9690721649484536,0.00891466667298845,0.9583333333333334,0.9797979797979798,5,not judged
+original,released-inventory,bot_share_released,%,fairshot,,,,,,0,not judged
+original,released-inventory,bot_share_released,%,paired_difference,,,,,,0,not judged
+original,released-inventory,released_idle_p50,s,fcfs,0.1098256591796875,0.11023388671875,0.012926114218519486,0.091822021484375,0.126588134765625,5,not judged
+original,released-inventory,released_idle_p50,s,fairshot,,,,,,0,not judged
+original,released-inventory,released_idle_p50,s,paired_difference,,,,,,0,not judged
+original,released-inventory,hoarded,min,fcfs,48.85,48.75,0.45414755311462374,48.25,49.5,5,not judged
+original,released-inventory,hoarded,min,fairshot,0.0,0.0,0.0,0.0,0.0,5,not judged
+original,released-inventory,hoarded,min,paired_difference,-48.85,-48.75,0.45414755311462374,-49.5,-48.25,5,not judged
+original,released-inventory,reservation_p50,s,fcfs,1.8214303466796875,1.797306396484375,0.04588152966877874,1.7807734375000002,1.8914993896484376,5,not judged
+original,released-inventory,reservation_p50,s,fairshot,33.88594122314453,33.88594122314453,1.2495563423970175,33.00237145996094,34.76951098632812,2,not judged
+original,released-inventory,reservation_p50,s,paired_difference,32.04980480957031,32.04980480957031,1.3278514140145132,31.110872070312503,32.98873754882812,2,not judged
+original,released-inventory,reservation_p95,s,fcfs,12.636644636230464,12.579965002441405,0.2534772253132636,12.417330541992184,13.07280369873047,5,not judged
+original,released-inventory,reservation_p95,s,fairshot,34.576682928466795,34.576682928466795,0.27270005463355235,34.38385487060547,34.76951098632812,2,not judged
+original,released-inventory,reservation_p95,s,paired_difference,22.020120959472663,22.020120959472663,0.3239871603012676,21.791027441406264,22.249214477539063,2,not judged
+original,released-inventory,half_booked,s,fcfs,4.07752998046875,4.0900869140625,0.13533723257233865,3.92804296875,4.257696044921875,5,fcfs
+original,released-inventory,half_booked,s,fairshot,,,,,,0,fcfs
+original,released-inventory,half_booked,s,paired_difference,,,,,,0,fcfs
+original,released-inventory,last_booking,s,fcfs,33.345832958984374,37.9797958984375,7.895330759740451,24.405324951171874,40.40073388671875,5,not judged
+original,released-inventory,last_booking,s,fairshot,67.17643200683594,67.17643200683594,0.04112388717781503,67.14735302734375,67.20551098632812,2,not judged
+original,released-inventory,last_booking,s,paired_difference,42.42287902832031,42.42287902832031,0.5335926862457767,42.045572021484375,42.800186035156244,2,not judged
+original,released-inventory,admission_p50,s,fcfs,,,,,,0,not judged
+original,released-inventory,admission_p50,s,fairshot,44.22922829589844,41.77897338867187,8.885956180585131,33.94893603515625,54.70464794921875,5,not judged
+original,released-inventory,admission_p50,s,paired_difference,,,,,,0,not judged
+original,released-inventory,turn_p50,s,fcfs,,,,,,0,not judged
+original,released-inventory,turn_p50,s,fairshot,44.22922829589844,41.77897338867187,8.885956180585131,33.94893603515625,54.70464794921875,5,not judged
+original,released-inventory,turn_p50,s,paired_difference,,,,,,0,not judged
+original,released-inventory,turn_p95,s,fcfs,,,,,,0,not judged
+original,released-inventory,turn_p95,s,fairshot,59.456357995605465,60.14810419921875,1.3950438048251925,57.340251464843746,60.583829187011716,5,not judged
+original,released-inventory,turn_p95,s,paired_difference,,,,,,0,not judged
+original,released-inventory,forfeited,count,fcfs,0,0,0.0,0,0,5,not judged
+original,released-inventory,forfeited,count,fairshot,0,0,0.0,0,0,5,not judged
+original,released-inventory,forfeited,count,paired_difference,0,0,0.0,0,0,5,not judged
+original,released-inventory,holds_peak,/s,fcfs,50.0,50.0,0.0,50.0,50.0,5,fcfs
+original,released-inventory,holds_peak,/s,fairshot,0.060000000000000005,0.0,0.08944271909999159,0.0,0.2,5,fcfs
+original,released-inventory,holds_peak,/s,paired_difference,-49.94,-50.0,0.08944271909999287,-50.0,-49.8,5,fcfs
+original,released-inventory,bookings_peak,/s,fcfs,30.56,30.6,0.23021728866442717,30.2,30.8,5,fcfs
+original,released-inventory,bookings_peak,/s,fairshot,0.060000000000000005,0.0,0.08944271909999159,0.0,0.2,5,fcfs
+original,released-inventory,bookings_peak,/s,paired_difference,-30.5,-30.6,0.3162277660168382,-30.8,-30.0,5,fcfs
+original,released-inventory,requests_per_s,/s,fcfs,186.42852855190876,186.04745776503015,2.689213643916631,182.89420348601539,190.1015124954136,5,not judged
+original,released-inventory,requests_per_s,/s,fairshot,430.5991151760751,432.02842614715433,3.37158139308596,425.86839591816215,434.06273315413466,5,not judged
+original,released-inventory,requests_per_s,/s,paired_difference,244.1705866241663,242.3447816086169,3.7975965120465918,240.49565305525485,249.74957780126175,5,not judged
+original,released-inventory,lock_waiters,count,fcfs,0.08789509770046974,0.09045226130653267,0.04317000063879177,0.025380710659898477,0.14646464646464646,5,not judged
+original,released-inventory,lock_waiters,count,fairshot,0.013187922415350346,0.00510204081632653,0.018510857878550755,0.0,0.04568527918781726,5,not judged
+original,released-inventory,lock_waiters,count,paired_difference,-0.07470717528511939,-0.08121827411167512,0.03153522522651061,-0.10077936727682921,-0.020278669843571948,5,not judged
+original,released-inventory,lock_per_hold,ms,fcfs,12.483351219483172,12.9387195718854,6.1460027065481215,3.577950872279596,20.795872392994696,5,not judged
+original,released-inventory,lock_per_hold,ms,fairshot,2240.47461928934,2240.47461928934,3168.5095927516813,0.0,4480.94923857868,2,not judged
+original,released-inventory,lock_per_hold,ms,paired_difference,2224.356554516635,2224.356554516635,3161.894173772895,-11.440257152415166,4460.153366185685,2,not judged
+original,released-inventory,lock_share,%,fcfs,0.01919217685102949,0.020202020202020204,0.0065265692788014805,0.01015228426395939,0.025252525252525252,5,not judged
+original,released-inventory,lock_share,%,fairshot,0.005076298304950631,0.00510204081632653,0.0035895118725787246,0.0,0.01015228426395939,5,not judged
+original,released-inventory,lock_share,%,paired_difference,-0.01411587854607886,-0.015100240988565862,0.005504013316601994,-0.020100502512562814,-0.00505024344763286,5,not judged
+original,released-inventory,lock_longest,ms,fcfs,19.8,21.0,10.825894882179487,7.0,33.0,5,not judged
+original,released-inventory,lock_longest,ms,fairshot,4.0,1.0,5.049752469181039,0.0,10.0,5,not judged
+original,released-inventory,lock_longest,ms,paired_difference,-15.8,-17.0,6.833739825307955,-24.0,-7.0,5,not judged
+original,released-inventory,unresolved,count,fcfs,0,0,0.0,0,0,5,equal
+original,released-inventory,unresolved,count,fairshot,0,0,0.0,0,0,5,equal
+original,released-inventory,unresolved,count,paired_difference,0,0,0.0,0,0,5,equal
+original,released-inventory,no_response,count,fcfs,0,0,0.0,0,0,5,equal
+original,released-inventory,no_response,count,fairshot,0,0,0.0,0,0,5,equal
+original,released-inventory,no_response,count,paired_difference,0,0,0.0,0,0,5,equal
+original,released-inventory,server_errors,count,fcfs,0,0,0.0,0,0,5,equal
+original,released-inventory,server_errors,count,fairshot,0,0,0.0,0,0,5,equal
+original,released-inventory,server_errors,count,paired_difference,0,0,0.0,0,0,5,equal
+extended,opening-drop,human_success,%,fcfs,0.1875,0.1875,0.0,0.1875,0.1875,5,fairshot
+extended,opening-drop,human_success,%,fairshot,0.2765,0.276875,0.0015051993223490487,0.274375,0.278125,5,fairshot
+extended,opening-drop,human_success,%,paired_difference,0.089,0.08937499999999998,0.0015051993223490487,0.08687499999999998,0.09062500000000001,5,fairshot
+extended,opening-drop,human_class_success,%,fcfs,0.1875,0.1875,0.0,0.1875,0.1875,5,fairshot
+extended,opening-drop,human_class_success,%,fairshot,0.2765,0.276875,0.0015051993223490487,0.274375,0.278125,5,fairshot
+extended,opening-drop,human_class_success,%,paired_difference,0.089,0.08937499999999998,0.0015051993223490487,0.08687499999999998,0.09062500000000001,5,fairshot
+extended,opening-drop,sniper_success,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,not judged
+extended,opening-drop,sniper_success,%,fairshot,0.288,0.285,0.012041594578792282,0.275,0.305,5,not judged
+extended,opening-drop,sniper_success,%,paired_difference,-0.7120000000000001,-0.7150000000000001,0.012041594578792258,-0.725,-0.6950000000000001,5,not judged
+extended,opening-drop,fast_slow_ratio,ratio,fcfs,2.5995351222734686,2.5741178789670807,0.14396579886125896,2.451540837111505,2.77739781794496,5,fairshot
+extended,opening-drop,fast_slow_ratio,ratio,fairshot,0.9446893058524751,0.9462765698720755,0.09330996580469925,0.8359316479400748,1.0636977500751799,5,fairshot
+extended,opening-drop,fast_slow_ratio,ratio,paired_difference,-1.6548458164209934,-1.6415630016051366,0.15266272754357194,-1.8445476958832905,-1.5052642672394296,5,fairshot
+extended,opening-drop,bot_share_all,%,fcfs,0.4,0.4,0.0,0.4,0.4,5,fairshot
+extended,opening-drop,bot_share_all,%,fairshot,0.1152,0.114,0.004816637831516916,0.11,0.122,5,fairshot
+extended,opening-drop,bot_share_all,%,paired_difference,-0.28480000000000005,-0.28600000000000003,0.0048166378315169225,-0.29000000000000004,-0.278,5,fairshot
+extended,opening-drop,utilization,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,equal
+extended,opening-drop,utilization,%,fairshot,1.0,1.0,0.0,1.0,1.0,5,equal
+extended,opening-drop,utilization,%,paired_difference,0.0,0.0,0.0,0.0,0.0,5,equal
+extended,opening-drop,ever_held,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,equal
+extended,opening-drop,ever_held,%,fairshot,1.0,1.0,0.0,1.0,1.0,5,equal
+extended,opening-drop,ever_held,%,paired_difference,0.0,0.0,0.0,0.0,0.0,5,equal
+extended,opening-drop,bot_share_initial,%,fcfs,0.5053926573477822,0.5037783375314862,0.007917495154729679,0.4937655860349127,0.5128205128205128,5,fairshot
+extended,opening-drop,bot_share_initial,%,fairshot,0.11464027145766004,0.11233480176211454,0.007307903148061967,0.10585585585585586,0.12387387387387387,5,fairshot
+extended,opening-drop,bot_share_initial,%,paired_difference,-0.39075238589012207,-0.39144353576937163,0.002219922504051103,-0.3929087723140948,-0.38790973017905683,5,fairshot
+extended,opening-drop,leftover,count,fcfs,,,,,,0,not judged
+extended,opening-drop,leftover,count,fairshot,,,,,,0,not judged
+extended,opening-drop,leftover,count,paired_difference,,,,,,0,not judged
+extended,opening-drop,released_seats,count,fcfs,190.6,190,3.714835124201342,186,196,5,not judged
+extended,opening-drop,released_seats,count,fairshot,52.6,54,8.44393273303382,41,63,5,not judged
+extended,opening-drop,released_seats,count,paired_difference,-138,-142,7.648529270389178,-145,-126,5,not judged
+extended,opening-drop,released_reclaimed,count,fcfs,190.6,190,3.714835124201342,186,196,5,not judged
+extended,opening-drop,released_reclaimed,count,fairshot,52.6,54,8.44393273303382,41,63,5,not judged
+extended,opening-drop,released_reclaimed,count,paired_difference,-138,-142,7.648529270389178,-145,-126,5,not judged
+extended,opening-drop,claims_bot,%,fcfs,0.002116402116402116,0.0,0.004732418999999555,0.0,0.010582010582010581,5,not judged
+extended,opening-drop,claims_bot,%,fairshot,0.1143582193967303,0.12195121951219512,0.014889403459080375,0.09259259259259259,0.12698412698412698,5,not judged
+extended,opening-drop,claims_bot,%,paired_difference,0.11224181728032818,0.1164021164021164,0.0133148932068632,0.09259259259259259,0.125,5,not judged
+extended,opening-drop,claims_expected,%,fcfs,2.1168727417337598e-06,0.0,4.7334713502330435e-06,0.0,1.05843637086688e-05,5,not judged
+extended,opening-drop,claims_expected,%,fairshot,0.09874072634085534,0.09823810235257499,0.001276186162519727,0.09742619202377027,0.10055014473482117,5,not judged
+extended,opening-drop,claims_expected,%,paired_difference,0.09873860946811362,0.09823810235257499,0.0012724377218419794,0.09742619202377027,0.1005395603711125,5,not judged
+extended,opening-drop,competitors,count,fcfs,1405.2,1405.5,1.857417562100671,1402.5,1407.5,5,not judged
+extended,opening-drop,competitors,count,fairshot,1668.337974339643,1667.8947368421052,14.220015662364164,1648.6296296296296,1688.5,5,not judged
+extended,opening-drop,competitors,count,paired_difference,263.13797433964316,263.3947368421052,13.187774133942394,246.12962962962956,283.0,5,not judged
+extended,opening-drop,bot_share_released,%,fcfs,0.00404040404040404,0.0,0.009034618090908242,0.0,0.020202020202020204,5,not judged
+extended,opening-drop,bot_share_released,%,fairshot,0.12069479965899403,0.125,0.018038168594502836,0.09803921568627451,0.14285714285714285,5,not judged
+extended,opening-drop,bot_share_released,%,paired_difference,0.11665439561858999,0.12265512265512264,0.013532841452766717,0.09803921568627451,0.13043478260869565,5,not judged
+extended,opening-drop,released_idle_p50,s,fcfs,0.7917303955078124,0.79242138671875,0.03998628475928631,0.731364013671875,0.8365419921875,5,not judged
+extended,opening-drop,released_idle_p50,s,fairshot,3.5913911376953123,3.520359985351562,0.24743992216493974,3.260453857421875,3.844218994140625,5,not judged
+extended,opening-drop,released_idle_p50,s,paired_difference,2.7996607421874997,2.727938598632812,0.2092906532601898,2.52908984375,3.0272734375,5,not judged
+extended,opening-drop,hoarded,min,fcfs,47.65,47.5,0.9287087810503355,46.5,49.0,5,not judged
+extended,opening-drop,hoarded,min,fairshot,13.15,13.5,2.110983183258455,10.25,15.75,5,not judged
+extended,opening-drop,hoarded,min,paired_difference,-34.5,-35.5,1.9121323175972944,-36.25,-31.5,5,not judged
+extended,opening-drop,reservation_p50,s,fcfs,4.563835717773437,4.575936401367187,0.09722113927961037,4.399798095703125,4.6459345703125,5,fcfs
+extended,opening-drop,reservation_p50,s,fairshot,157.10705769042968,156.64821643066406,1.3329744296307524,155.82646447753905,159.07325402832032,5,fcfs
+extended,opening-drop,reservation_p50,s,paired_difference,152.54322197265626,152.07228002929688,1.2586045934487893,151.42666638183593,154.42731945800782,5,fcfs
+extended,opening-drop,reservation_p95,s,fcfs,37.012197875976554,36.66997003173828,0.7479986680724406,36.32634958496094,38.20904409179687,5,fcfs
+extended,opening-drop,reservation_p95,s,fairshot,239.77641725097655,239.44735263671873,2.9751438012967006,235.87349788818358,242.73737468261717,5,fcfs
+extended,opening-drop,reservation_p95,s,paired_difference,202.76421937499998,201.45178186035153,2.8686415918050123,199.54714830322263,206.09352799072263,5,fcfs
+extended,opening-drop,half_booked,s,fcfs,5.2111585937500005,5.207986083984375,0.04148730468089123,5.17476611328125,5.279472900390625,5,fcfs
+extended,opening-drop,half_booked,s,fairshot,157.9512773925781,158.08135693359375,1.3598049164609611,156.10153295898436,159.86501806640624,5,fcfs
+extended,opening-drop,half_booked,s,paired_difference,152.74011879882812,152.89990600585938,1.3446249600733098,150.92676684570313,154.65290112304686,5,fcfs
+extended,opening-drop,last_booking,s,fcfs,92.46837119140625,82.24673706054688,21.172291785429312,68.6612509765625,116.30059301757812,5,not judged
+extended,opening-drop,last_booking,s,fairshot,271.70467080078123,267.94632299804687,8.67745328331733,262.8085139160156,283.7835590820313,5,not judged
+extended,opening-drop,last_booking,s,paired_difference,179.236299609375,186.22019604492186,20.486593368751418,149.40136596679685,197.76971801757816,5,not judged
+extended,opening-drop,admission_p50,s,fcfs,,,,,,0,not judged
+extended,opening-drop,admission_p50,s,fairshot,148.29335537109375,148.1162764892578,1.2575669624594543,146.6348078613281,150.09554296875,5,not judged
+extended,opening-drop,admission_p50,s,paired_difference,,,,,,0,not judged
+extended,opening-drop,turn_p50,s,fcfs,,,,,,0,not judged
+extended,opening-drop,turn_p50,s,fairshot,150.21360288085938,150.0262470703125,1.3001201983811645,148.6329619140625,152.18985400390625,5,not judged
+extended,opening-drop,turn_p50,s,paired_difference,,,,,,0,not judged
+extended,opening-drop,turn_p95,s,fcfs,,,,,,0,not judged
+extended,opening-drop,turn_p95,s,fairshot,233.37943916748046,232.17271147460934,3.1557366441781096,229.40986435546876,236.6782315307617,5,not judged
+extended,opening-drop,turn_p95,s,paired_difference,,,,,,0,not judged
+extended,opening-drop,forfeited,count,fcfs,0,0,0.0,0,0,5,not judged
+extended,opening-drop,forfeited,count,fairshot,0,0,0.0,0,0,5,not judged
+extended,opening-drop,forfeited,count,paired_difference,0,0,0.0,0,0,5,not judged
+extended,opening-drop,holds_peak,/s,fcfs,50.0,50.0,0.0,50.0,50.0,5,fcfs
+extended,opening-drop,holds_peak,/s,fairshot,3.98,3.9,0.2588435821108958,3.7,4.4,5,fcfs
+extended,opening-drop,holds_peak,/s,paired_difference,-46.02,-46.1,0.2588435821108946,-46.3,-45.6,5,fcfs
+extended,opening-drop,bookings_peak,/s,fcfs,39.480000000000004,39.7,0.45497252664309373,39.0,40.0,5,fcfs
+extended,opening-drop,bookings_peak,/s,fairshot,3.7199999999999998,3.7,0.24899799195977448,3.5,4.1,5,fcfs
+extended,opening-drop,bookings_peak,/s,paired_difference,-35.76,-35.6,0.4159326868617106,-36.2,-35.3,5,fcfs
+extended,opening-drop,requests_per_s,/s,fcfs,290.0769834229882,290.1902105076004,2.7688451780469086,287.01734293193715,292.98141561038386,5,not judged
+extended,opening-drop,requests_per_s,/s,fairshot,641.6289825682998,641.1206794282533,4.399985827101967,635.8185018996711,647.3464483699992,5,not judged
+extended,opening-drop,requests_per_s,/s,paired_difference,351.5519991453115,352.61564492566686,3.1546374198199647,348.13926381786945,354.7132044672143,5,not judged
+extended,opening-drop,lock_waiters,count,fcfs,0.023279354231664436,0.02279874213836478,0.0036859300112505504,0.018081761006289308,0.028346456692913385,5,fcfs
+extended,opening-drop,lock_waiters,count,fairshot,0.03345384348669094,0.033460076045627375,0.00816428590052046,0.02129277566539924,0.044072948328267476,5,fcfs
+extended,opening-drop,lock_waiters,count,paired_difference,0.010174489255026503,0.009876029898109383,0.004700967935476975,0.0032110146591099314,0.01572649163535409,5,fcfs
+extended,opening-drop,lock_per_hold,ms,fcfs,21.422853040142204,20.9999213836478,3.429307252658106,16.68143490246552,26.229025963591283,5,fcfs
+extended,opening-drop,lock_per_hold,ms,fairshot,39.90707297023043,39.48042678389799,10.243107990405756,24.866558158696286,53.56492536055599,5,fcfs
+extended,opening-drop,lock_per_hold,ms,paired_difference,18.484219930088226,18.213024836927705,7.0009935521290565,8.185123256230767,27.335899396964706,5,fcfs
+extended,opening-drop,lock_share,%,fcfs,0.005819590947357995,0.00550314465408805,0.00043332608181453637,0.00550314465408805,0.006299212598425197,5,varies
+extended,opening-drop,lock_share,%,fairshot,0.005778313379241176,0.006083650190114068,0.0016644984925034258,0.003041825095057034,0.007598784194528876,5,varies
+extended,opening-drop,lock_share,%,paired_difference,-4.1277568116819543e-05,0.0005805055360260181,0.0014544800842588323,-0.002461319559031016,0.0012995715961036788,5,varies
+extended,opening-drop,lock_longest,ms,fcfs,39.6,44.0,14.38054240979804,19.0,53.0,5,varies
+extended,opening-drop,lock_longest,ms,fairshot,665.8,799.0,369.5831435550058,19.0,956.0,5,varies
+extended,opening-drop,lock_longest,ms,paired_difference,626.2,757.0,374.1586561874521,-32.0,903.0,5,varies
+extended,opening-drop,unresolved,count,fcfs,0,0,0.0,0,0,5,equal
+extended,opening-drop,unresolved,count,fairshot,0,0,0.0,0,0,5,equal
+extended,opening-drop,unresolved,count,paired_difference,0,0,0.0,0,0,5,equal
+extended,opening-drop,no_response,count,fcfs,0,0,0.0,0,0,5,equal
+extended,opening-drop,no_response,count,fairshot,0,0,0.0,0,0,5,equal
+extended,opening-drop,no_response,count,paired_difference,0,0,0.0,0,0,5,equal
+extended,opening-drop,server_errors,count,fcfs,0,0,0.0,0,0,5,equal
+extended,opening-drop,server_errors,count,fairshot,0,0,0.0,0,0,5,equal
+extended,opening-drop,server_errors,count,paired_difference,0,0,0.0,0,0,5,equal
+extended,released-inventory,human_success,%,fcfs,0.0016923076923076924,0.0015384615384615385,0.0006435846357954429,0.0007692307692307692,0.002307692307692308,5,not judged
+extended,released-inventory,human_success,%,fairshot,0.2815384615384615,0.2815384615384615,0.005384615384615383,0.27615384615384614,0.29,5,not judged
+extended,released-inventory,human_success,%,paired_difference,0.27984615384615386,0.2792307692307692,0.0049074270485343335,0.2753846153846154,0.2876923076923077,5,not judged
+extended,released-inventory,human_class_success,%,fcfs,0.1875,0.1875,0.0,0.1875,0.1875,5,fairshot
+extended,released-inventory,human_class_success,%,fairshot,0.281375,0.279375,0.003962716871036832,0.2775,0.28625,5,fairshot
+extended,released-inventory,human_class_success,%,paired_difference,0.093875,0.09187499999999998,0.003962716871036832,0.09000000000000002,0.09875,5,fairshot
+extended,released-inventory,sniper_success,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,not judged
+extended,released-inventory,sniper_success,%,fairshot,0.249,0.265,0.03170173496829473,0.21,0.28,5,not judged
+extended,released-inventory,sniper_success,%,paired_difference,-0.751,-0.735,0.031701734968294745,-0.79,-0.72,5,not judged
+extended,released-inventory,fast_slow_ratio,ratio,fcfs,,,,,,0,not judged
+extended,released-inventory,fast_slow_ratio,ratio,fairshot,0.9756399880754189,0.9512791783380019,0.0388094276109292,0.9418796965447813,1.025848265345025,5,not judged
+extended,released-inventory,fast_slow_ratio,ratio,paired_difference,,,,,,0,not judged
+extended,released-inventory,bot_share_all,%,fcfs,0.4,0.4,0.0,0.4,0.4,5,fairshot
+extended,released-inventory,bot_share_all,%,fairshot,0.0996,0.106,0.012680693987317885,0.084,0.112,5,fairshot
+extended,released-inventory,bot_share_all,%,paired_difference,-0.30040000000000006,-0.29400000000000004,0.01268069398731788,-0.316,-0.28800000000000003,5,fairshot
+extended,released-inventory,utilization,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,equal
+extended,released-inventory,utilization,%,fairshot,1.0,1.0,0.0,1.0,1.0,5,equal
+extended,released-inventory,utilization,%,paired_difference,0.0,0.0,0.0,0.0,0.0,5,equal
+extended,released-inventory,ever_held,%,fcfs,1.0,1.0,0.0,1.0,1.0,5,equal
+extended,released-inventory,ever_held,%,fairshot,1.0,1.0,0.0,1.0,1.0,5,equal
+extended,released-inventory,ever_held,%,paired_difference,0.0,0.0,0.0,0.0,0.0,5,equal
+extended,released-inventory,bot_share_initial,%,fcfs,0.02886700965954033,0.02622950819672131,0.006872454866404695,0.023178807947019868,0.03896103896103896,5,not judged
+extended,released-inventory,bot_share_initial,%,fairshot,0.09754282458527991,0.10067114093959731,0.008787203269326374,0.08764044943820225,0.10714285714285714,5,not judged
+extended,released-inventory,bot_share_initial,%,paired_difference,0.06867581492573957,0.06440974755581497,0.011624753207568611,0.05610200364298725,0.08396404919583728,5,not judged
+extended,released-inventory,leftover,count,fcfs,8.8,8,2.16794833886788,7,12,5,not judged
+extended,released-inventory,leftover,count,fairshot,370.2,371,4.969909455915671,364,377,5,not judged
+extended,released-inventory,leftover,count,paired_difference,361.4,362,6.148170459575759,355,370,5,not judged
+extended,released-inventory,released_seats,count,fcfs,196,195,2.449489742783178,193,199,5,not judged
+extended,released-inventory,released_seats,count,fairshot,58.8,57,4.266145801540309,55,66,5,not judged
+extended,released-inventory,released_seats,count,paired_difference,-137.2,-140,4.969909455915671,-141,-129,5,not judged
+extended,released-inventory,released_reclaimed,count,fcfs,196,195,2.449489742783178,193,199,5,not judged
+extended,released-inventory,released_reclaimed,count,fairshot,58.8,57,4.266145801540309,55,66,5,not judged
+extended,released-inventory,released_reclaimed,count,paired_difference,-137.2,-140,4.969909455915671,-141,-129,5,not judged
+extended,released-inventory,claims_bot,%,fcfs,0.9755328688403389,0.9743589743589743,0.005451215283822304,0.9698492462311558,0.9846153846153847,5,not judged
+extended,released-inventory,claims_bot,%,fairshot,0.10568323736923202,0.10526315789473684,0.053528837977123746,0.03636363636363636,0.17543859649122806,5,not judged
+extended,released-inventory,claims_bot,%,paired_difference,-0.8698496314711068,-0.8694843168527379,0.05590446380161269,-0.937995337995338,-0.7986546677574766,5,not judged
+extended,released-inventory,claims_expected,%,fcfs,0.1540997895168795,0.15204129040828673,0.0049364747800510955,0.14995038449956355,0.16167082551562034,5,not judged
+extended,released-inventory,claims_expected,%,fairshot,0.10309863573874496,0.10270590122600033,0.0018362025964518203,0.10097332653539406,0.10546758661813896,5,not judged
+extended,released-inventory,claims_expected,%,paired_difference,-0.051001153778134536,-0.05106796387289267,0.0050376648110366075,-0.057234247599556476,-0.044969823139479864,5,not judged
+extended,released-inventory,competitors,count,fcfs,599.4260440897111,607.4102564102565,19.50143506696846,575.5230769230769,621.1407035175879,5,not judged
+extended,released-inventory,competitors,count,fairshot,1662.4942194469224,1664.8030303030303,15.956888852103269,1637.0350877192982,1677.4237288135594,5,not judged
+extended,released-inventory,competitors,count,paired_difference,1063.0681753572112,1066.55337995338,23.86762260743684,1026.403774587985,1089.2799533799534,5,not judged
+extended,released-inventory,bot_share_released,%,fcfs,0.977527195027195,0.9747474747474747,0.004427798853952985,0.9743589743589743,0.9846153846153847,5,not judged
+extended,released-inventory,bot_share_released,%,fairshot,0.11581105686766065,0.11538461538461539,0.05467821302261145,0.04,0.18181818181818182,5,not judged
+extended,released-inventory,bot_share_released,%,paired_difference,-0.8617161381595344,-0.8593628593628593,0.05451240382450156,-0.9343589743589743,-0.7973484848484849,5,not judged
+extended,released-inventory,released_idle_p50,s,fcfs,0.1101065185546875,0.104017822265625,0.015927056198510738,0.091339111328125,0.131592041015625,5,not judged
+extended,released-inventory,released_idle_p50,s,fairshot,3.1098884033203125,3.34031298828125,0.527140008032061,2.3994898681640624,3.700969970703125,5,not judged
+extended,released-inventory,released_idle_p50,s,paired_difference,2.999781884765625,3.237411865234375,0.5305823814277095,2.2954720458984372,3.609630859375,5,not judged
+extended,released-inventory,hoarded,min,fcfs,49.0,48.75,0.6123724356957945,48.25,49.75,5,not judged
+extended,released-inventory,hoarded,min,fairshot,14.7,14.25,1.0665364503850772,13.75,16.5,5,not judged
+extended,released-inventory,hoarded,min,paired_difference,-34.3,-35.0,1.2424773639789177,-35.25,-32.25,5,not judged
+extended,released-inventory,reservation_p50,s,fcfs,1.83604990234375,1.8293254394531249,0.032495413878154765,1.805052001953125,1.8878350830078126,5,fcfs
+extended,released-inventory,reservation_p50,s,fairshot,133.230245703125,132.8220744628906,2.661100970688085,130.35933105468752,137.60737951660155,5,fcfs
+extended,released-inventory,reservation_p50,s,paired_difference,131.39419580078126,131.0078399658203,2.6642248098383807,128.51552856445315,135.77805407714843,5,fcfs
+extended,released-inventory,reservation_p95,s,fcfs,12.493100554199218,12.545196044921875,0.09615525878700315,12.363903759765623,12.576332482910157,5,fcfs
+extended,released-inventory,reservation_p95,s,fairshot,210.39952092529293,209.37444437255851,4.555826622996014,204.75127435302733,216.39324471435546,5,fcfs
+extended,released-inventory,reservation_p95,s,paired_difference,197.90642037109373,196.79811188964837,4.583274701015005,192.1883308227539,203.97611776123046,5,fcfs
+extended,released-inventory,half_booked,s,fcfs,4.060021435546875,4.087361083984375,0.10587023792405797,3.8920029296875,4.14897802734375,5,fcfs
+extended,released-inventory,half_booked,s,fairshot,149.48661455078124,148.57993408203126,2.3167228942101388,147.34600390625,153.30401489257812,5,fcfs
+extended,released-inventory,half_booked,s,paired_difference,145.42659311523437,144.43658203125,2.2936875458766965,143.3175908203125,149.15503686523436,5,fcfs
+extended,released-inventory,last_booking,s,fcfs,30.115233642578126,24.672205078125,7.925820501093541,24.084172119140625,40.401700927734375,5,not judged
+extended,released-inventory,last_booking,s,fairshot,252.87343061523438,255.13561791992188,6.724474899384188,243.64767211914062,259.4167009277344,5,not judged
+extended,released-inventory,last_booking,s,paired_difference,222.75819697265626,219.21388110351563,11.476360573314293,207.79621606445312,235.33252880859376,5,not judged
+extended,released-inventory,admission_p50,s,fcfs,,,,,,0,not judged
+extended,released-inventory,admission_p50,s,fairshot,127.04252456054688,126.44278039550781,1.692036212452074,125.62527795410156,129.96959143066408,5,not judged
+extended,released-inventory,admission_p50,s,paired_difference,,,,,,0,not judged
+extended,released-inventory,turn_p50,s,fcfs,,,,,,0,not judged
+extended,released-inventory,turn_p50,s,fairshot,130.0221344970703,128.08549584960937,3.541880343721367,127.25800903320312,135.3581837158203,5,not judged
+extended,released-inventory,turn_p50,s,paired_difference,,,,,,0,not judged
+extended,released-inventory,turn_p95,s,fcfs,,,,,,0,not judged
+extended,released-inventory,turn_p95,s,fairshot,206.93637357177732,207.33034002685548,3.7666942547392304,203.22179221191405,212.37342080078125,5,not judged
+extended,released-inventory,turn_p95,s,paired_difference,,,,,,0,not judged
+extended,released-inventory,forfeited,count,fcfs,0,0,0.0,0,0,5,not judged
+extended,released-inventory,forfeited,count,fairshot,0,0,0.0,0,0,5,not judged
+extended,released-inventory,forfeited,count,paired_difference,0,0,0.0,0,0,5,not judged
+extended,released-inventory,holds_peak,/s,fcfs,50.0,50.0,0.0,50.0,50.0,5,fcfs
+extended,released-inventory,holds_peak,/s,fairshot,4.34,4.2,0.21908902300206645,4.2,4.7,5,fcfs
+extended,released-inventory,holds_peak,/s,paired_difference,-45.66,-45.8,0.21908902300206615,-45.8,-45.3,5,fcfs
+extended,released-inventory,bookings_peak,/s,fcfs,30.44,30.5,0.25099800796022326,30.2,30.8,5,fcfs
+extended,released-inventory,bookings_peak,/s,fairshot,4.1,4.1,0.12247448713915901,3.9,4.2,5,fcfs
+extended,released-inventory,bookings_peak,/s,paired_difference,-26.34,-26.3,0.3286335345031,-26.900000000000002,-26.1,5,fcfs
+extended,released-inventory,requests_per_s,/s,fcfs,270.4637623483526,269.60343982813424,1.344722964432962,269.2833161116468,271.9685403363894,5,not judged
+extended,released-inventory,requests_per_s,/s,fairshot,830.1538285634497,829.4688007131624,6.950820593642388,822.1777562777606,841.2773216961837,5,not judged
+extended,released-inventory,requests_per_s,/s,paired_difference,559.6900662150971,559.8653608850282,6.784965405777455,550.2859314343411,569.3087813597942,5,not judged
+extended,released-inventory,lock_waiters,count,fcfs,0.010835727614703356,0.01098901098901099,0.0015127489175813288,0.008634222919937205,0.012558869701726845,5,varies
+extended,released-inventory,lock_waiters,count,fairshot,0.007538158365648513,0.007849293563579277,0.007464640524526255,0.000784313725490196,0.018853102906520033,5,varies
+extended,released-inventory,lock_waiters,count,paired_difference,-0.003297569249054843,-0.004709576138147568,0.008226841218374855,-0.010204081632653062,0.010218879986582828,5,varies
+extended,released-inventory,lock_per_hold,ms,fcfs,9.912751175312762,10.011067616217831,1.3973102975353853,7.910389302372858,11.542072440031625,5,varies
+extended,released-inventory,lock_per_hold,ms,fairshot,8.552030090421638,8.97232031881942,8.400747460386054,0.8937705534945506,21.193152704026826,5,varies
+extended,released-inventory,lock_per_hold,ms,paired_difference,-1.3607210848911229,-2.569752121212204,9.050721056391495,-9.117297062723281,13.282763401653968,5,varies
+extended,released-inventory,lock_share,%,fcfs,0.0031407047579554317,0.0031397174254317113,0.0009613407386750382,0.002354788069073783,0.004709576138147566,5,varies
+extended,released-inventory,lock_share,%,fairshot,0.0018844472467819686,0.0015698587127158557,0.001629373791979872,0.000784313725490196,0.004713275726630008,5,varies
+extended,released-inventory,lock_share,%,paired_difference,-0.0012562575111734631,-0.001570474343583587,0.0019717065989698296,-0.003924646781789639,0.0015735583011982968,5,varies
+extended,released-inventory,lock_longest,ms,fcfs,13.0,11.0,6.324555320336759,8.0,24.0,5,varies
+extended,released-inventory,lock_longest,ms,fairshot,497.0,710.0,462.5435114667592,1.0,973.0,5,varies
+extended,released-inventory,lock_longest,ms,paired_difference,484.0,698.0,458.46864669244286,-10.0,949.0,5,varies
+extended,released-inventory,unresolved,count,fcfs,0,0,0.0,0,0,5,equal
+extended,released-inventory,unresolved,count,fairshot,0,0,0.0,0,0,5,equal
+extended,released-inventory,unresolved,count,paired_difference,0,0,0.0,0,0,5,equal
+extended,released-inventory,no_response,count,fcfs,0,0,0.0,0,0,5,equal
+extended,released-inventory,no_response,count,fairshot,0,0,0.0,0,0,5,equal
+extended,released-inventory,no_response,count,paired_difference,0,0,0.0,0,0,5,equal
+extended,released-inventory,server_errors,count,fcfs,0,0,0.0,0,0,5,equal
+extended,released-inventory,server_errors,count,fairshot,0,0,0.0,0,0,5,equal
+extended,released-inventory,server_errors,count,paired_difference,0,0,0.0,0,0,5,equal

@@ -1,0 +1,1122 @@
+[
+ {
+  "source": "measurements-1/original/fairshot-opening-drop/run-1",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s1",
+  "started_at": "2026-12-19T01:27:47Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "e974950f5c5a27381268a18bfaf9bd390e62dad45737106e86694a66ea3e2c14",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.004,
+   "human_success": 0.000625,
+   "human_class_success": 0.000625,
+   "sniper_success": 0.005,
+   "bot_share_all": 0.5
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-opening-drop/run-2",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s2",
+  "started_at": "2026-12-19T01:30:32Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "5cbcdde62ef3d9a26399e06d8095c34c3a056b4923e7ca3425c302b3db6e5621",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.002,
+   "human_success": 0.0,
+   "human_class_success": 0.0,
+   "sniper_success": 0.005,
+   "bot_share_all": 1.0
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-opening-drop/run-3",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s3",
+  "started_at": "2026-12-19T01:38:00Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "29de5291e78ee52514e4f476fb13ff6f9e80cce511e58142ac84a4e0adabeb9d",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.004,
+   "human_success": 0.000625,
+   "human_class_success": 0.000625,
+   "sniper_success": 0.005,
+   "bot_share_all": 0.5
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-opening-drop/run-4",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s4",
+  "started_at": "2026-12-19T01:40:46Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "246a90b7e72f92695f7967b468ae5ab7ebe51df7eb98e08248fb07b9a59434d0",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.006,
+   "human_success": 0.00125,
+   "human_class_success": 0.00125,
+   "sniper_success": 0.005,
+   "bot_share_all": 0.3333333333333333
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-opening-drop/run-5",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s5",
+  "started_at": "2026-12-19T01:48:16Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "07675fb7b85ac0ba26ef9517b59ffb4c9f9cddfe9da1db3fed67b7130021d86c",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.006,
+   "human_success": 0.00125,
+   "human_class_success": 0.00125,
+   "sniper_success": 0.005,
+   "bot_share_all": 0.3333333333333333
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-released-inventory/run-1",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s1",
+  "started_at": "2026-12-19T01:53:45Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "6160a819e9e94122f6377381668f08633b706010bf47d999f9ec9adf7a1822bc",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.0,
+   "human_success": 0.0,
+   "human_class_success": 0.0,
+   "sniper_success": 0.0,
+   "bot_share_all": null
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-released-inventory/run-2",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s2",
+  "started_at": "2026-12-19T01:56:09Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "a0a755fcd0f191f639500d57b663ac7f126963bc6a7b9efda2a26bb429e42f77",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.002,
+   "human_success": 0.0007692307692307692,
+   "human_class_success": 0.000625,
+   "sniper_success": 0.0,
+   "bot_share_all": 0.0
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-released-inventory/run-3",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s3",
+  "started_at": "2026-12-19T02:03:18Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "59f104fcb07ff17cae4257a0b1bcbda11ef3c8a20479c80100af244f5025f922",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.0,
+   "human_success": 0.0,
+   "human_class_success": 0.0,
+   "sniper_success": 0.0,
+   "bot_share_all": null
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-released-inventory/run-4",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s4",
+  "started_at": "2026-12-19T02:05:41Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "ed35a78a232e296a82df658221bd39807a4ac2f4a7334d3a6cb24b3a8f2667ec",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.004,
+   "human_success": 0.0015384615384615385,
+   "human_class_success": 0.00125,
+   "sniper_success": 0.0,
+   "bot_share_all": 0.0
+  }
+ },
+ {
+  "source": "measurements-1/original/fairshot-released-inventory/run-5",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s5",
+  "started_at": "2026-12-19T02:12:49Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "ce28d772d7121f67f826a3db07d913b75cd2fe818a331a415f68cf18b16b38a2",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 0.0,
+   "human_success": 0.0,
+   "human_class_success": 0.0,
+   "sniper_success": 0.0,
+   "bot_share_all": null
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-opening-drop/run-1",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s1",
+  "started_at": "2026-12-19T01:25:27Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "7c07b4cc3996dfde29fe87733c90b86c0b40e780844b9d1de3196b6f663d107c",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-opening-drop/run-2",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s2",
+  "started_at": "2026-12-19T01:33:18Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "8a4b035e88d8b1feb62518cd391845ef8b3ed463990031251c7d660892971e4f",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-opening-drop/run-3",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s3",
+  "started_at": "2026-12-19T01:35:39Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "1bef27edf1090a819d0e47c80fa56570ffdb38391d16dd75db737543e604c304",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-opening-drop/run-4",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s4",
+  "started_at": "2026-12-19T01:43:32Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "a42fb6e659b726469159f4a0a0bba8a41c6cabed4e0326632ab3bcec1e357e45",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-opening-drop/run-5",
+  "condition": "original",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s5",
+  "started_at": "2026-12-19T01:45:54Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "7d20d37f6b8b91ccb99a5d08f74aa4237cd7cc01d4d64cacd7542113ac702e44",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-released-inventory/run-1",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s1",
+  "started_at": "2026-12-19T01:51:22Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "83b6fd0199034df27f7c72b8b52aec0d2781828d34354ca6c95a1c8455f74f8f",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.003076923076923077,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-released-inventory/run-2",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s2",
+  "started_at": "2026-12-19T01:58:33Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "ab7d26594cb4f2a32f2f5647e964956b6d1bb37e9987ed5cbab411b45aa55a24",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.0015384615384615385,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-released-inventory/run-3",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s3",
+  "started_at": "2026-12-19T02:00:56Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "47ba492cac97b1e3b0c3e3a11aa129f7738da0d4f579506b0e7c62abd387ddcf",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.002307692307692308,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-released-inventory/run-4",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s4",
+  "started_at": "2026-12-19T02:08:06Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "3df6faf3cb0487165548707049069d823e17b3a3c968461c80d475c3397c1b6f",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.002307692307692308,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-1/original/fcfs-released-inventory/run-5",
+  "condition": "original",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s5",
+  "started_at": "2026-12-19T02:10:28Z",
+  "commit": "1387ecb8867685d49d1d160aba966f985c2c7651",
+  "raw_sha256": "6c9edaff29236550791df8e48073b3e06e1ec1e04c129d18d112af440fb2eb91",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.0015384615384615385,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-opening-drop/run-1",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s1",
+  "started_at": "2026-12-20T03:56:07Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "f49ec426fd12f69e5ac8f53a72311300691774214a14205be7b90ab25c97caa8",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.278125,
+   "human_class_success": 0.278125,
+   "sniper_success": 0.275,
+   "bot_share_all": 0.11
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-opening-drop/run-2",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s2",
+  "started_at": "2026-12-20T04:32:36Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "f1e90fa453fab95143dfe22ec030b5a0fcd740ee45370f4e8d05f7ccdae1e2b9",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.275625,
+   "human_class_success": 0.275625,
+   "sniper_success": 0.295,
+   "bot_share_all": 0.118
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-opening-drop/run-3",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s3",
+  "started_at": "2026-12-20T05:32:33Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "b99f9e78ec008e24aac7aa7c2e429c90ca9b70f9b39bece52f2c0ebadc06d620",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.274375,
+   "human_class_success": 0.274375,
+   "sniper_success": 0.305,
+   "bot_share_all": 0.122
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-opening-drop/run-4",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s4",
+  "started_at": "2026-12-20T05:44:28Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "7abfb171f14172f6dd691a6df675170ca08b1a46edd27071ffc03967f7436e75",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.276875,
+   "human_class_success": 0.276875,
+   "sniper_success": 0.285,
+   "bot_share_all": 0.114
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-opening-drop/run-5",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fairshot",
+  "seed": "opening-drop-s5",
+  "started_at": "2026-12-20T06:44:07Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "c352f1a4e6992587a9f11ec06f4d13889aad030eb48599dbe1408d5162e9b7ec",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.2775,
+   "human_class_success": 0.2775,
+   "sniper_success": 0.28,
+   "bot_share_all": 0.112
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-released-inventory/run-1",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s1",
+  "started_at": "2026-12-20T07:33:24Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "6c8110ffaab789effe0d754fa42d00e0c5afed72469a9bb0ad3e03acd3fc5284",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.27615384615384614,
+   "human_class_success": 0.285,
+   "sniper_success": 0.22,
+   "bot_share_all": 0.088
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-released-inventory/run-2",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s2",
+  "started_at": "2026-12-20T07:45:01Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "f855061a628bb5f4fd95d1f3e2c92493b77893876d8e879448121242c27cbdce",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.2823076923076923,
+   "human_class_success": 0.279375,
+   "sniper_success": 0.265,
+   "bot_share_all": 0.106
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-released-inventory/run-3",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s3",
+  "started_at": "2026-12-20T08:44:20Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "6a379a878b37abd717d865e9c9a357d8e1e95288fedaf7ba02f846cd6087eeba",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.29,
+   "human_class_success": 0.28625,
+   "sniper_success": 0.21,
+   "bot_share_all": 0.084
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-released-inventory/run-4",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s4",
+  "started_at": "2026-12-20T08:55:58Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "75836781d7e3741f07fc7dc7222a6aa03d976e4abdf6e5feebdf64e5b912273b",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.2815384615384615,
+   "human_class_success": 0.27875,
+   "sniper_success": 0.27,
+   "bot_share_all": 0.108
+  }
+ },
+ {
+  "source": "measurements-2/extended/fairshot-released-inventory/run-5",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fairshot",
+  "seed": "released-inventory-s5",
+  "started_at": "2026-12-20T09:55:42Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "637f21d888c43987b863e399b37b33bbcc9876b3089529fdaa0803dfe941e8e7",
+  "checks_passed": [
+   "draw_recomputed",
+   "invariant_checker",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.2776923076923077,
+   "human_class_success": 0.2775,
+   "sniper_success": 0.28,
+   "bot_share_all": 0.112
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-opening-drop/run-1",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s1",
+  "started_at": "2026-12-20T03:44:42Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "b3d997568a71e84ec1d12fc1ef582e1ec4ae9520d7406bd7c5e865f29d392620",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-opening-drop/run-2",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s2",
+  "started_at": "2026-12-20T04:44:30Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "6634cd7fc87a527898153661efd53f882f26c5200f9bdec7015ec27f8e3a2cb8",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-opening-drop/run-3",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s3",
+  "started_at": "2026-12-20T04:55:55Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "6239d9b02fab101a5156e62c3fdf58c9b0f6aadb3b6003a91842871e786d7b10",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-opening-drop/run-4",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s4",
+  "started_at": "2026-12-20T05:56:23Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "6eea977306f5b05bd7e9fbfe464a964b7b7d75c87e2a5ad7ea91aa9632a4be73",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-opening-drop/run-5",
+  "condition": "extended",
+  "scenario": "opening-drop",
+  "policy": "fcfs",
+  "seed": "opening-drop-s5",
+  "started_at": "2026-12-20T06:32:43Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "8b405fd03a3897d70474a7b5aae453b47a7cca5a86b729ae304ce5200a81631c",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.1875,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-released-inventory/run-1",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s1",
+  "started_at": "2026-12-20T06:56:25Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "3a437632d7cbd1ea24521fba8f231cfd510a57e7be182977e5bc1bfa42ccb1a1",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.0007692307692307692,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-released-inventory/run-2",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s2",
+  "started_at": "2026-12-20T07:56:38Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "e1d2f47479533d28eec293c8cf0f7104a502c4225ee353ccaad2535a1548ccd7",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.0015384615384615385,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-released-inventory/run-3",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s3",
+  "started_at": "2026-12-20T08:32:56Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "6c084d5a6656904e39bcdf4f32424e27d51150abecd5f636c5ddae1206378610",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.002307692307692308,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-released-inventory/run-4",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s4",
+  "started_at": "2026-12-20T09:32:51Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "81dc8a0813ef536d7fc54ab538c5afaa63a55645b28b7cf619ee7241fc4a36f4",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.002307692307692308,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ },
+ {
+  "source": "measurements-2/extended/fcfs-released-inventory/run-5",
+  "condition": "extended",
+  "scenario": "released-inventory",
+  "policy": "fcfs",
+  "seed": "released-inventory-s5",
+  "started_at": "2026-12-20T09:44:16Z",
+  "commit": "51e648ef3fb91f07a486f586e0a98e2f50f07739",
+  "raw_sha256": "3a58b8b9252b0e408f7411f690ca7bbf675097c2234b510174b34875e263d06d",
+  "checks_passed": [
+   "invariant_checker",
+   "no_queue",
+   "one_capture_per_booking",
+   "only_patience_differs_from_original",
+   "plan_regenerated",
+   "raw_checksum",
+   "raw_reduces_to_stored_files",
+   "seat_history"
+  ],
+  "problems": {},
+  "recounted": {
+   "utilization": 1.0,
+   "human_success": 0.0015384615384615385,
+   "human_class_success": 0.1875,
+   "sniper_success": 1.0,
+   "bot_share_all": 0.4
+  }
+ }
+]
