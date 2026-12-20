@@ -41,6 +41,7 @@ Key documents:
 | `docs/fairshot-implementation-plan.md` | Seven-day plan, acceptance criteria, dependencies, scope cuts |
 | `docs/decisions/` | Architecture Decision Records (ADRs 0001–0004) |
 | `docs/architecture.md`, `docs/data-model.md`, `docs/api.md`, `docs/test-strategy.md` | The implemented Cinéva system FairShot builds on |
+| `docs/development-log.md` | Status by task and recorded test runs, moved from the README |
 | `docs/ai-workflow.md` | How AI assistance was used and reviewed |
 
 `docs/product-scope.md`, `docs/implementation-plan.md`, `docs/requirements-checklist.md` and

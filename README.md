@@ -1,256 +1,202 @@
-# FairShot — Fair Access Infrastructure for Scarce Reservations
+# FairShot
 
-FairShot is an independent engineering project about **who gets a scarce reservation when far
-more people want it than there are slots**, and whether that can be decided by something fairer
-than raw speed. It builds on **Cinéva**, a full-stack movie ticket booking system with
-concurrency-safe seat holds and simulated payments, and uses movie seats as the stand-in for any
-scarce, time-limited reservation.
+**Fair access to scarce reservations: a randomized admission queue, measured against first come, first served.**
 
-> **Status (2026-12-20):** The admission queue, protected release and exclusive offers are
-> implemented (Tasks 05 and 06). A seat that comes back from a protected hold is offered to the
-> next eligible customer; it is not claimable directly. Showtimes without a queue stay
-> first-come-first-served. FairShot has been measured against FCFS (2026-12-20): see
-> [the results](docs/comparison-results.md).
-> See [Development status](#development-status).
+When a few visa interview appointments open and thousands of people want them, a first-come-first-served system gives them to whoever sends a
+request first. That favors scripts and fast connections over people who refresh a page by hand. Cancelled appointments go the same way.
 
-## Contents
+FairShot replaces the race with a **random draw**. Everyone who joins within an opening window has one entry per account and the same chance per entry.
+Customers are then admitted a few at a time, and a slot that comes back is **offered to the next person in line** instead of the fastest one.
 
-- [The real-world problem](#the-real-world-problem)
-- [FairShot's proposed solution](#fairshots-proposed-solution)
-- [Existing capabilities inherited from Cinéva](#existing-capabilities-inherited-from-cinéva)
-- [Planned MVP capabilities](#planned-mvp-capabilities)
-- [Architecture](#architecture)
-- [Benchmark methodology](#benchmark-methodology)
-- [Development status](#development-status)
-- [How this was built](#how-this-was-built)
-- [Documentation](#documentation)
+> **This is a research prototype, not a visa booking service.** FairShot is an independent engineering project. It is not affiliated with any government, embassy or
+> scheduling provider, creates no real appointments and is not deployed anywhere. All participants in the experiments are simulated.
 
-## The real-world problem
+### What the experiments show
 
-Many scarce reservations are handed out first come, first served: concert and sports tickets,
-limited product drops, campsite permits, and **government appointment slots such as visa
-interviews**. Public reporting on visa appointments in several countries has described slots
-being captured by automated scripts within moments of release and then resold by intermediaries,
-leaving applicants who check manually with few or no options.
+500 seats, 2,000 simulated participants, 40 accepted benchmark runs. Medians of five runs, when sales open to everyone at once:
 
-The mechanics are the same in every case:
+| | First come, first served | FairShot | |
+|---|---|---|---|
+| Simulated humans who got a booking | 18.8% | **27.7%** | +8.9 percentage points (+48% relative) |
+| Simulated sniper bots who got a booking | 100% | **28.5%** | −71.5 percentage points |
+| Humans with a slow connection (250 ms) | 10.5% | **28.9%** | +18.8 percentage points ¹ |
+| Median wait until a confirmed booking | **5 s** | 157 s | the price of the queue |
+| Seats sold if customers leave after one minute | **500** | 2 | the queue fails without patience |
 
-- **Speed wins.** When the first request to lock a slot gets it, lower latency, scripted polling
-  and parallel connections beat a person refreshing a page.
-- **Released slots go to the fastest poller.** A slot that frees up (a hold expires or is
-  cancelled) reappears at an instant nobody is told about, so it is won by whoever checks most
-  often.
-- **Holding is free.** Slots can be held without intent to pay, denying them to others until the
-  hold expires.
+The first four rows apply when customers wait up to ten minutes. Both policies then sell all 500 seats.
 
-## FairShot's proposed solution
+![Booking success of simulated snipers and humans by network delay, for both policies and both patience conditions](benchmarks/results/comparison-1/figures/2-success-by-delay.png)
 
-FairShot keeps the correctness guarantees of a careful booking system and changes **allocation**:
+**FairShot reduces the advantage of speed. It does not detect bots, and a person with many accounts still has many chances.** Details:
+[research summary](docs/research-summary.md).
 
-1. **One protected queue per showtime**, with one entry per eligible identity.
-2. **Randomized ranking within an opening window.** Everyone who joins during the window is
-   ranked by a random draw after it closes, so joining in the first millisecond is no better than
-   joining in the last. Later arrivals queue behind them in arrival order.
-3. **Time-limited, unpredictable admissions.** After the draw, customers are admitted in rank
-   order, never more at once than 10 or the seats still available. An admission allows one
-   one-seat hold and is consumed only when that hold succeeds, in the same database transaction.
-4. **Protected release.** Seats that come back from an expired or released hold are not open to
-   whoever asks first while eligible customers are still waiting.
-5. **Exclusive offers.** Released seats are offered to the next eligible customer for a limited
-   time. Accepting creates the hold atomically; an expired offer passes to the next customer.
-6. **Measured, not asserted.** FairShot and first-come-first-served are compared on identical
-   synthetic workloads, with recorded seeds and repeated runs.
+<sub>¹ Median of the paired differences, which can deviate from the difference of the two medians. Humans with 20 ms of delay show no consistent improvement.</sub>
 
-**What FairShot does not do:** it reduces the advantage of being *fast*. It does **not**
-eliminate bots or fake identities. Someone who controls many accounts still gets many lottery
-tickets; preventing that needs identity verification, which is out of scope. The
-[threat model](docs/threat-model.md) states these limits explicitly, and an
-[offline analysis of the draw](docs/account-multiplicity-results.md) shows the size of the effect: with 100 accounts among 2,000
-other customers, a person is about 81 times as likely to get one of the first 10 places.
+**Contents:** [How it works](#how-it-works) · [Architecture](#architecture) · [Results and trade-offs](#results-and-trade-offs) ·
+[Run it](#run-it-locally) · [Screenshots and demo](#screenshots-and-demo-video) · [Tests](#tests) · [Documentation](#documentation) · [Background](#background)
 
-The full rules are in [`docs/fairness-model.md`](docs/fairness-model.md).
+## How it works
 
-## Existing capabilities inherited from Cinéva
+```mermaid
+flowchart TB
+    subgraph FAIR["FairShot"]
+        direction TB
+        Q1["Join the queue, one entry per account"] --> Q2["Random draw when the window closes"]
+        Q2 --> Q3["Admission in rank order, at most 10 at a time"]
+        Q3 --> Q4["Hold"]
+        Q4 --> Q5["Pay and book"]
+        Q4 -->|"hold ends unpaid"| Q6["Exclusive offer to the next in line"]
+        Q6 -->|"accepted"| Q4
+        Q6 -->|"expired: next person"| Q6
+    end
+    subgraph FCFS["First come, first served"]
+        direction TB
+        F1["Everyone requests a seat at once"] --> F2{"Seat still free?"}
+        F2 -->|"first request wins"| F3["Hold"]
+        F2 -->|"too late"| F4["Try another seat"]
+        F4 --> F2
+        F3 --> F5["Pay and book"]
+        F3 -->|"hold ends unpaid"| F6["Free again: the next request takes it"]
+        F6 --> F2
+    end
+```
 
-These exist in the code today and are covered by the inherited test suites.
+- **The draw covers the opening window only.** Within it, joining early gives no better rank. Later arrivals queue behind the draw in arrival order.
+- **Admissions are scarce and short-lived.** Each allows one seat, has an unpredictable ID and expires after 120 s. It is used up in the same database
+  transaction that creates the hold.
+- **The old race is still there.** Sales without a queue stay first come, first served, which is the baseline of the benchmarks.
 
-**Booking core** (`backend/`, Java 21, Spring Boot 3.5, PostgreSQL 16, Flyway V1–V15)
-- **Seat holds:** all-or-nothing, ordered `SELECT … FOR UPDATE` locks with a 2 s lock timeout,
-  at most 10 seats on an unprotected showtime (one seat when the showtime has an admission
-  queue), one active hold per customer per showtime, 8-minute expiry against an injected UTC
-  `Clock`. Unprotected showtimes still use lazy expiry. On a protected showtime an expired hold
-  is not released back to `AVAILABLE`.
-- **No seat sold twice:** `UNIQUE (showtime_id, seat_id)` on booked seats, a partial unique
-  index for active holds, and row-shape `CHECK` constraints on seat inventory.
-- **Payments:** a simulated provider with its own ledger; idempotency keys, at most 3 attempts per
-  hold, `UNKNOWN` outcomes never treated as declines and resolved on demand with a ledger fence,
-  late captures after hold expiry voided, and a guard that refuses provider calls inside a
-  database transaction.
-- **Authorization:** customers see only their own holds, payments and bookings (404 otherwise);
-  theater admins are scoped to their assigned theaters (403 otherwise).
-- **Transactional outbox:** booking confirmations delivered at least once to an in-app inbox.
-
-**Applications**
-- A React customer app: discovery with typo-tolerant search, live seat maps, checkout with a
-  countdown and simulated payment outcomes, tickets and a notification inbox.
-- A theater-admin dashboard: screens, layouts, scheduling and cancellation.
-
-**Tests:** JUnit 5 unit tests, Spring Boot integration tests against real PostgreSQL through
-Testcontainers (including latch-driven concurrency tests), frontend unit tests, and Playwright
-end-to-end tests. Current counts are under [Development status](#development-status).
-
-Cinéva's design is documented in [`docs/architecture.md`](docs/architecture.md).
-
-## Planned MVP capabilities
-
-The seven-day MVP is [`docs/fairshot-implementation-plan.md`](docs/fairshot-implementation-plan.md).
-
-| Capability | Priority | Status |
-|---|---|---|
-| Randomized admission queue (one per showtime, one entry per customer, draw plus arrival order) | Mandatory | Implemented (Task 05) |
-| Admission-gated one-seat holds; admission consumed in the hold transaction (unprotected showtimes keep the 10-seat limit) | Mandatory | Implemented (Task 05) |
-| Protected release (`RELEASED` seat state) | Mandatory | Implemented (Task 06) |
-| Exclusive, expiring offers of released seats, one seat per offer (`OFFERED` seat state) | Mandatory | Implemented (Task 06) |
-| Correctness tests for every new rule and lock-order conflict | Mandatory | Admission and offer rules tested. C1–C4 and C6–C9 are verified, C5 is measured |
-| Reproducible k6 benchmarks: FCFS versus FairShot | Mandatory | FCFS baseline measured (Task 04). Comparison measured, 40 valid runs (Task 09C) |
-| Minimal queue and offer UI | Optional | Not started |
-| Anti-hoarding cooldowns | Optional | Not started |
-| Redis, microservices, server-sent events, adaptive admission (AIMD), other inventory types, real identity verification, advanced dashboards, AI features | Deferred | Out of scope |
+The visa pages and the original movie pages use the same engine, so code and benchmarks speak of *seats* and *showtimes*. The rules are in the
+[fairness model](docs/fairness-model.md).
 
 ## Architecture
 
-FairShot stays a **modular monolith** on PostgreSQL. Queue and admission state is stored next to
-seat inventory so that consuming an admission and creating a hold are one transaction
-([ADR 0004](docs/decisions/0004-postgresql-admission-and-k6-workloads.md)).
+A modular monolith: Java 21 and Spring Boot 3.5, PostgreSQL 16, React 19 with TypeScript. Everything runs in Docker Compose.
 
 ```mermaid
 flowchart LR
-    B[Browser / k6 virtual users] -->|HTTP| N[nginx]
-    N -->|/api| S
-    subgraph S [Spring Boot backend]
-        A[admission: queue, draw, admissions]
-        K[booking: holds, admission allocator<br/><i>offers not implemented</i>]
-        P[payment: attempts, simulated provider]
+    U["Browser<br/>React app"] --> N["nginx<br/>static files, /api proxy"]
+    N --> API
+    subgraph API["Spring Boot application"]
+        direction TB
+        V["visa, catalog, theater, admin<br/>appointments, movies, schedules"]
+        A["admission<br/>queue, draw, ranks"]
+        B["booking<br/>holds, offers, bookings"]
+        S["allocator, every second<br/>draw, admissions, expiry, offers"]
+        P["payment<br/>simulated provider"]
+        V --> B
+        S --> A
+        S --> B
+        B --> A
+        B --> P
     end
-    S -->|row locks, constraints| DB[(PostgreSQL 16<br/>seats, holds, queue, payments)]
+    API --> DB[("PostgreSQL<br/>seats, queue, offers,<br/>bookings, payments")]
+    K["k6 benchmark<br/>simulated participants"] -.->|"separate benchmark stack"| N
 ```
 
-- **PostgreSQL is authoritative** for seat ownership and for queue and admission state. Offer
-  state is not built yet. No cache or second store holds any of it.
-- **One global lock order:** showtime, queue, queue entries, holds, then seats by `seat_id`,
-  with bounded lock waits. Known ordering conflicts with existing transactions are listed in
-  [`docs/fairness-model.md`](docs/fairness-model.md) §7.3 and are **not yet verified as
-  resolved**.
-- **Payments are unchanged:** the provider is called outside transactions, an expired hold is
-  never converted, and late captures are voided. There is no payment grace period, and scheduled
-  payment reconciliation remains deferred.
-- **Showtimes without a queue** keep Cinéva's first-come-first-served behavior, which is the
-  benchmark baseline. In benchmarks, both policies are driven with one seat per hold so they face
-  identical demand.
+- **PostgreSQL is the only authority** for seats, queue, admissions and offers, so using an admission and creating a hold is one transaction.
+- **One global lock order** (showtime, queue, entries, holds, seats) with bounded waits. All known ordering conflicts are resolved and covered by tests, including
+  the deadlock the benchmarks exposed ([C9](docs/fairness-model.md#73-ordering-conflicts-with-existing-transactions)).
+- **The allocator affects only speed, not correctness.** Expiry is checked again under lock, so a late pass can delay a seat but never give it to two people.
 
-## Benchmark methodology
+### From admission to booking
 
-The method is in [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md). The FCFS
-baseline ([`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md)) and the comparison of both
-policies ([`docs/comparison-results.md`](docs/comparison-results.md)) have been measured. In short, for the tested model
-(scripted humans, snipers and hoarders, one account each): if customers wait up to ten minutes, FairShot sells every seat and
-gives simulated humans and snipers about the same chance (28%, against 19% and 100% under FCFS), but buyers wait minutes
-instead of seconds. If they leave after a minute, it sells almost nothing. No seat or payment invariant was violated, but the
-runs exposed a liveness defect: nine long waits across seven of ten extended FairShot runs.
-The cause is fixed since (Task 09C.3); the results describe the version before that fix.
+```mermaid
+flowchart TB
+    W["Waiting in the queue"] -->|"draw, then rank order"| A["Admitted: choose a seat<br/>within 120 s"]
+    W -->|"a seat comes back"| O["Exclusive offer: accept<br/>within 60 s"]
+    A --> H["Seat held"]
+    O --> H
+    A -->|"time runs out"| L["Turn forfeited"]
+    O -->|"time runs out"| L
+    H -->|"expires or is released"| R["Seat goes to the next in line"]
+    H -->|"pay"| P{"Payment result"}
+    P -->|"declined, can retry"| H
+    P -->|"timeout"| U["Outcome unknown,<br/>looked up later"]
+    U --> P
+    P -->|"charged"| V{"Hold still valid?"}
+    V -->|"yes"| K["Booked"]
+    V -->|"no"| X["Charge voided, no booking"]
+```
 
+A simplified view of one customer's turn. An expired hold never becomes a booking: a late charge is voided. A timeout is never treated as a decline; its outcome is
+looked up when the client asks again. The payment provider is never called inside a database transaction.
 
-- FCFS and FairShot run on **identical synthetic workloads** generated with k6: genuine users,
-  speed bots and hoarders, assigned to network-latency buckets.
-- **Five runs per configuration**, each with a recorded seed, on identical settings, with the
-  same one-seat-per-hold limit for both policies.
-- **Fairness metrics:** booking success rate by latency bucket, genuine-user success rate, bot
-  share of initial and released inventory, hoarded seat-minutes, and false-positive penalties if
-  cooldowns are built.
-- **Performance:** p95 API latency per endpoint.
-- **Correctness, checked after every run:** no double-booking; no duplicate capture for one
-  logical payment; every capture matched to a booking or voided; unresolved payment outcomes
-  listed explicitly.
-- **Primary experiment:** one account per verified person. **A separate offline
-  analysis** of the draw shows what many accounts gain ([results](docs/account-multiplicity-results.md)); it has not been
-  measured on the running system.
+### What happens to a seat that comes back
 
-## Development status
+```mermaid
+stateDiagram-v2
+    [*] --> AVAILABLE
+    AVAILABLE --> HELD : admitted customer
+    HELD --> BOOKED : paid
+    HELD --> RELEASED : hold expires or is released
+    RELEASED --> OFFERED : next eligible customer, 60 s
+    OFFERED --> HELD : offer accepted
+    OFFERED --> RELEASED : offer expires
+    RELEASED --> AVAILABLE : nobody is eligible
+    BOOKED --> [*]
+```
 
-| Area | Status |
+Only the customer who owns the offer can take an `OFFERED` seat. Nobody can take a `RELEASED` seat directly, not even with an admission.
+
+## Results and trade-offs
+
+| Question | Answer from the measurements |
 |---|---|
-| Cinéva booking system | Implemented and tested (inherited) |
-| FairShot specification (fairness model, threat model, benchmark method, ADR 0004, plan) | Written and merged (Task 02) |
-| Environment setup script, isolated benchmark stack, synthetic data, invariant checker | Implemented and tested (Task 03) |
-| Admission queue, draw, allocator, admission-gated holds | Implemented (Task 05) |
-| Protected release and exclusive offers | Implemented (Task 06). A deadlock found by the benchmarks (C9) is fixed (Task 09C.3, [details](docs/comparison-results.md)) |
-| k6 workload simulator, runner and report generator | Implemented (Task 04) |
-| FCFS baseline experiments | Measured: 5 runs each of the opening-drop and released-inventory scenarios ([results](docs/fcfs-baseline-results.md)) |
-| Harness for comparing FCFS and FairShot | Implemented and smoke-tested (Task 09B) |
-| FairShot experiments and comparison | Measured: 40 valid runs, two scenarios under two patience conditions ([results](docs/comparison-results.md)) |
-| Account-multiplicity analysis | Complete: offline simulation of the draw, ranks only ([results](docs/account-multiplicity-results.md)) |
+| Does speed still decide? | With patient customers, hardly: success is 27% to 29% at every tested delay. Under FCFS it falls from 26.2% at 20 ms to 10.5% at 250 ms. |
+| What does it cost customers? | Waiting. The median buyer needs 157 s instead of 5 s, because at most ten are admitted at a time. |
+| What does it cost the system? | 2.3 to 3.1 times as many requests per run in total, because customers poll their place. |
+| When does it fail? | When customers leave. With one minute of patience or less, FairShot sold at most 3 of 500 seats. Absent customers block the admission slots. |
+| What about many accounts? | Not solved. With 100 accounts among 2,000 other customers, one person is about 81 times as likely as another to get one of the first 10 places in the draw. |
 
-**Inherited test results on this repository** (2026-12-14, Linux cloud VM, JDK 21, before any
-FairShot code): backend unit tests **66/66 passed**, backend integration tests (Testcontainers
-PostgreSQL 16) **186/186 passed**, via `cd backend && ./mvnw -B clean verify`; frontend unit
-tests **54/54 passed**, via `cd frontend && npm ci && npm test`; Playwright end-to-end tests
-(Chromium) **12/12 passed** against the Docker Compose stack, via `cd frontend && npx playwright test`.
+**Read the numbers with these limits in mind:**
 
-**Task 05 backend suite** (same machine and JDK, 2026-12-14): `cd backend && ./mvnw -B clean verify`
-exited 0. Surefire **80 tests, 0 failures**. Failsafe **229 tests, 0 failures**.
+- **Simulated participants are not real users.** Humans and bots are scripts with fixed behavior. Nothing here shows how long real applicants would wait or how real bots
+  would adapt.
+- **One account per person is assumed** in the booking results. FairShot does not verify identity. The figure for many accounts comes from an offline simulation of the draw; it
+  describes ranks, not bookings.
+- **The measurements predate a fix.** They exposed a deadlock (C9) that could stall requests for about a second. It is fixed and tested, but the full-scale
+  benchmarks were not repeated, so they describe the version before the fix.
+- **One machine, one demand level.** The benchmarks used a proxy that reuses connections. The regular one does not and is limited to about 470 requests per second.
+- **Fair has more than one meaning.** FairShot gives up strict arrival order on purpose. Whoever came first and loses the draw may disagree.
 
-**Task 06 backend suite** (same machine and JDK, 2026-12-15): `cd backend && ./mvnw -B clean verify`
-exited 0. Surefire **82 tests, 0 failures, 0 errors** (`QueueEntryRulesTest` grew to 8). Failsafe
-**246 tests, 0 failures, 0 errors**, including `OfferAllocationIT` (11), `OfferConcurrencyIT` (6)
-and `ProtectedHoldIT` (11). Frontend and Playwright were not re-run; this task does not change the UI.
+More: [research summary](docs/research-summary.md) · [all results](docs/comparison-results.md) · [many accounts](docs/account-multiplicity-results.md) ·
+[threat model](docs/threat-model.md) · [methodology](docs/benchmark-methodology.md)
 
-**Task 09C, all suites** (2026-12-20, the benchmark Mac): `./run-tests.sh` exited 0. Backend unit tests **83**,
-integration tests **280**, frontend unit tests **119**, Playwright **27**; no failures, none skipped. The Python tests of the
-benchmark tools, run separately: **127**, no failures.
+## Run it locally
 
-**Task 09C.3, all suites** (2026-12-20, the benchmark Mac): `./run-tests.sh` exited 0. Backend unit tests **83**,
-integration tests **295** (15 new in `AllocatorLockOrderIT`), frontend unit tests **119**, Playwright **27**; no failures,
-none skipped. Playwright also passed 27/27 with every seeded showtime cancelled, so it no longer depends on the date or time of day.
-
-### Running the inherited system locally
-
-**Prerequisites:** Docker with the Compose v2 plugin. Running tests on the host also needs
-JDK 21+ and Node 22.18+. On a fresh Ubuntu VM (for example a Cursor Cloud Agent),
-`scripts/setup-dev-env.sh` installs and verifies everything, including k6 and Playwright Chromium
-([`docs/benchmark-environment.md`](docs/benchmark-environment.md)). On macOS, start Docker Desktop
-and run `scripts/setup-macos.sh`, which checks the system tools and installs the project's
-dependencies without `sudo`.
+You need Docker with Compose v2 and, for the demo commands, Node 22.18 or newer.
 
 ```bash
-cp .env.example .env && docker compose up --build -d --wait
+git clone https://github.com/nikhilramakrishna3005/fairshot.git && cd fairshot
+cp .env.example .env
+scripts/visa-demo.sh up                              # build and start on http://localhost:3977
+scripts/visa-demo.sh release --units 1 --window 90   # one interview slot, registration open for 90 s
 ```
 
-Then open <http://localhost:3000>. This main stack is for demos and manual use; automated tests
-never run against it. Its Compose project is `fairshot`; `docker compose down -v` resets that
-project's database, deleting all its bookings. If you ran FairShot before the project was renamed
-from `movie-booking`, your old data is still in the old volume: see
-[`docs/compose-projects.md`](docs/compose-projects.md) before removing anything.
-Application defaults keep FairShot admission TTL at 120s and offer TTL at 60s.
+The last command prints a link. To see the queue at work:
 
-Playwright runs against a separate, isolated stack (Compose project `fairshot-e2e`, database
-`fairshot_e2e`, its own volume, frontend on <http://localhost:3200>, PostgreSQL on 5434) with
-the short-TTL override `docker-compose.e2e.yml` (admission 25s, offer 20s):
+1. Open the link in a normal and in a private window. Sign in as `alice` / `alice-demo-pass` and as `bob` / `bob-demo-pass`.
+2. Click **Join the waiting room** in both. When registration closes, the draw admits one of them.
+3. In the admitted window, reserve the interview slot, then click **Release appointment and go back**.
+4. The other window gets an exclusive offer. Accept it and pay with the simulated card.
+
+`scripts/visa-demo.sh down` removes the demo and its data. The full walkthrough is in [`docs/visa-demo.md`](docs/visa-demo.md).
+
+<details>
+<summary><b>Main stack, demo accounts and troubleshooting</b></summary>
+
+**Main stack** on <http://localhost:3000>, with the movie pages under `/movies`:
 
 ```bash
-scripts/e2e-stack.sh up       # or: reset (fresh volume), down
-cd frontend && npx playwright test --forbid-only
+docker compose up --build -d --wait
+docker compose down        # add -v to delete its database too
 ```
 
-`./run-tests.sh` runs every suite and targets that stack by default (`E2E_BASE_URL` overrides
-it). Visa specs schedule and protect their own appointment slots through the admin API as
-`e2e.visa-admin`, an account that Playwright's global setup creates only in the `fairshot_e2e`
-database (`scripts/sql/visa-test-admin.sql` refuses any other database). Specs never use
-seeded slots, so reruns on the same database keep working. A repeatable visa walkthrough is in
-[`docs/visa-demo.md`](docs/visa-demo.md).
+It also publishes PostgreSQL on port 5432. If that port or 3000 is in use, for example by a local PostgreSQL, change `POSTGRES_HOST_PORT` or
+`FRONTEND_HOST_PORT` in `.env`. The demo, test and benchmark stacks use their own ports and databases ([details](docs/compose-projects.md)).
 
-> **Demo accounts are fictional, intentionally public and for local use only.** They are seeded
-> by Flyway with BCrypt hashes and are never real credentials. Authentication is HTTP Basic over
-> plain HTTP on `127.0.0.1`; any real deployment would need HTTPS and real identity management.
+**Demo accounts** are fictional, public and for local use only:
 
 | Username | Password | Role |
 |---|---|---|
@@ -261,51 +207,66 @@ seeded slots, so reruns on the same database keep working. A repeatable visa wal
 | `admin.dallas` | `dallas-admin-demo` | Theater admin, Starlight Cinemas Downtown |
 | `admin.houston` | `houston-admin-demo` | Theater admin, Bayou Picture House |
 
-Seeded cities, theaters and showtimes are described in [`docs/sample-data.md`](docs/sample-data.md).
-If the stack starts but API calls through port 3000 hang inside a cloud VM, a host firewall
-`FORWARD` policy of `DROP` may be blocking traffic between containers
-(`sudo iptables-legacy -P FORWARD ACCEPT` fixed this in the VM used for Cinéva).
+Sign-in is HTTP Basic over plain HTTP on this computer. A real deployment would need HTTPS and real identity management. Payments are simulated.
 
-The Java package is still `com.moviebooking`, and some files keep Cinéva naming; renaming is not
-part of the MVP.
+**Development setup:** `scripts/setup-macos.sh` (macOS) or `scripts/setup-dev-env.sh` (Ubuntu) prepares the tools for tests and benchmarks. Known problems in cloud VMs are in
+the [development log](docs/development-log.md#6-environment-notes).
 
-## How this was built
+</details>
 
-**Origin.** Cinéva was built as the take-home engineering assessment for the Copart SDET
-Internship.
-FairShot started on 2026-12-14 as a separate repository that preserves Cinéva's complete Git
-history; the original Cinéva repository is unchanged.
+## Screenshots and demo video
 
-**AI-assisted development.** Both projects are **human-directed and AI-assisted**. The repository
-owner defines each task and its acceptance criteria, makes the design decisions (including every
-approved decision in the fairness model), reviews every pull request and is the only person who
-merges to `main`. Cursor AI coding agents draft most of the code, tests and documentation under
-that direction, work only on feature branches, and report the exact commands and results of what
-they ran, labeling anything not run.
+*To be added in Task 10C: screenshots of the running application and a short demo video. None are published yet.*
 
-For Cinéva, the record of human review findings, AI mistakes and how each was caught is kept in
-[`docs/ai-workflow.md`](docs/ai-workflow.md). The FairShot specification in this repository was
-drafted by an AI agent from the owner's approved decisions and is pending the owner's review. The
-working rules for agents are in [`AGENTS.md`](AGENTS.md).
+## Tests
+
+| Suite | Passed | Covers |
+|---|---|---|
+| Backend unit | 83 | Draw, expiry and state rules |
+| Backend integration | 295 | Real PostgreSQL through Testcontainers, including races for one seat, admission or offer |
+| Frontend unit | 119 | API client, payment outcomes, queue states |
+| Playwright | 27 | Browser flows, including queue, offer and checkout |
+| Benchmark tools (Python) | 150 | Metrics, checks, plans and published tables |
+
+Recorded on 2026-12-20, with no failures. All but the Python tests run with one command:
+
+```bash
+scripts/e2e-stack.sh up && ./run-tests.sh      # needs JDK 21+ and Node 22.18+
+```
 
 ## Documentation
 
+| Start here | |
+|---|---|
+| [Research summary](docs/research-summary.md) | Questions, method, results and limitations in one document |
+| [Fairness model](docs/fairness-model.md) | Rules of the queue, seat states, lock order |
+| [Threat model](docs/threat-model.md) | What FairShot protects against, and what it does not |
+| [Benchmark methodology](docs/benchmark-methodology.md) | Metrics, workloads and how both policies are compared |
+
+<details>
+<summary><b>All documents</b></summary>
+
 | Document | Contents |
 |---|---|
-| [`docs/fairness-model.md`](docs/fairness-model.md) | Approved decisions, queue and seat states, global lock order, unresolved lock-order conflicts |
-| [`docs/threat-model.md`](docs/threat-model.md) | Assets, actors, threats, and what FairShot does not protect against |
-| [`docs/benchmark-methodology.md`](docs/benchmark-methodology.md) | Metrics, controls, workloads and the multiple-account experiment |
-| [`docs/comparison-experiment.md`](docs/comparison-experiment.md) | FCFS and FairShot comparison: conditions, fixed settings, metrics, checks, commands, limitations |
-| [`docs/research-summary.md`](docs/research-summary.md) | **Start here for the results:** questions, method, findings and limitations in one document |
-| [`docs/comparison-results.md`](docs/comparison-results.md) | Measured comparison of FCFS and FairShot: findings, trade-offs, contention, limitations |
-| [`docs/account-multiplicity-results.md`](docs/account-multiplicity-results.md) | What one person gains in the draw by using many accounts (offline analysis) |
-| [`docs/benchmark-environment.md`](docs/benchmark-environment.md) | Environment setup, isolated benchmark stack, synthetic data, invariant checker, experiment runner |
-| [`docs/compose-projects.md`](docs/compose-projects.md) | Docker Compose projects, their ports and volumes, and how to handle data from the old project name |
-| [`docs/fcfs-baseline-results.md`](docs/fcfs-baseline-results.md) | Measured FCFS baseline results and their limitations |
-| [`docs/fairshot-implementation-plan.md`](docs/fairshot-implementation-plan.md) | Seven-day plan, acceptance criteria, dependencies and scope cuts |
-| [`docs/decisions/`](docs/decisions/) | ADRs 0001–0003 (Redis, Kafka, Solr deferred) and 0004 (PostgreSQL admission, k6) |
-| [`docs/architecture.md`](docs/architecture.md) | The implemented Cinéva system: locking, payment states, time, auth, outbox |
-| [`docs/data-model.md`](docs/data-model.md), [`docs/api.md`](docs/api.md) | Current schema and REST reference |
-| [`docs/test-strategy.md`](docs/test-strategy.md) | What each inherited suite proves and its recorded results |
-| [`docs/ai-workflow.md`](docs/ai-workflow.md) | How AI assistance was directed and reviewed |
-| [`docs/product-scope.md`](docs/product-scope.md), [`docs/requirements-checklist.md`](docs/requirements-checklist.md), [`docs/deferred-scope.md`](docs/deferred-scope.md), [`docs/implementation-plan.md`](docs/implementation-plan.md) | Cinéva's original assessment scope and plan (historical) |
+| [Comparison results](docs/comparison-results.md) | All measurements, lock contention, the C9 deadlock |
+| [Comparison experiment](docs/comparison-experiment.md) | Conditions, fixed settings, validity checks, commands |
+| [Account multiplicity](docs/account-multiplicity-results.md) | What one person gains in the draw with many accounts |
+| [FCFS baseline](docs/fcfs-baseline-results.md) | The first baseline measurement |
+| [Benchmark environment](docs/benchmark-environment.md) | Isolated stack, synthetic data, invariant checker |
+| [Visa demo](docs/visa-demo.md), [Compose projects](docs/compose-projects.md), [sample data](docs/sample-data.md) | Running the stacks |
+| [Architecture](docs/architecture.md), [data model](docs/data-model.md), [API](docs/api.md), [test strategy](docs/test-strategy.md) | The booking system FairShot builds on, and its interfaces |
+| [Decision records](docs/decisions/) | Why PostgreSQL and k6; why no Redis, Kafka or Solr |
+| [Implementation plan](docs/fairshot-implementation-plan.md), [development log](docs/development-log.md) | Plan, status by task, recorded test runs |
+| [AI workflow](docs/ai-workflow.md), [agent rules](AGENTS.md) | How AI assistance is directed and reviewed |
+| [Product scope](docs/product-scope.md), [requirements](docs/requirements-checklist.md), [deferred scope](docs/deferred-scope.md), [original plan](docs/implementation-plan.md) | Cinéva's original assessment (historical) |
+
+</details>
+
+## Background
+
+FairShot builds on **Cinéva**, a movie booking system written as a take-home assessment for the Copart SDET Internship. Cinéva contributed the safe seat holds, simulated
+payments and the movie pages; FairShot added the queue, protected release, exclusive offers, visa pages and the experiments. Its Git history is preserved here.
+
+The project is **human-directed and AI-assisted**. The owner sets each task, makes the design decisions, reviews every pull request and decides what is merged. AI coding
+agents draft most of the code, tests and documents under [written rules](AGENTS.md) and report what they ran. The [AI workflow](docs/ai-workflow.md) records mistakes and how they
+were caught.
