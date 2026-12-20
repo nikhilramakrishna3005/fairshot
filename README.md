@@ -171,7 +171,7 @@ You need Docker with Compose v2 and, for the demo commands, Node 22.18 or newer.
 git clone https://github.com/nikhilramakrishna3005/fairshot.git && cd fairshot
 cp .env.example .env
 scripts/visa-demo.sh up                              # build and start on http://localhost:3977
-scripts/visa-demo.sh release --units 1 --window 90   # one interview slot, registration open for 90 s
+scripts/visa-demo.sh release --units 1 --window 90   # one slot, 90 s to register
 ```
 
 The last command prints a link. To see the queue at work:
