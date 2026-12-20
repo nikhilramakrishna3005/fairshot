@@ -4,7 +4,7 @@
   MVP parameters approved in two Task 02 review rounds (all 2026-12-14). Task 05 implemented
   the queue, the draw, admissions and admission-gated holds (D1–D6, D14, D16–D19, D21–D29
   for admissions and offers). Task 06 adds `RELEASED` and `OFFERED`, exclusive one-seat offers,
-  and protected release. D30 is a benchmark rule and has not been re-measured. Unprotected
+  and protected release. D30 is a benchmark rule; both policies were measured under it (Task 09C). Unprotected
   showtimes stay first-come-first-served ([`architecture.md`](architecture.md)). Lock-order
   conflicts C1–C4 and C6–C8 in §7.3 are verified by named tests. C5 was measured in Task 09C, which
   also found a new conflict, C9. It is fixed and verified (Task 09C.3).
@@ -401,7 +401,7 @@ Otherwise, in the same transaction: expired holds are marked `EXPIRED`; entries 
 or offer expired are marked `FORFEITED`; `WAITING` entries are marked `CLOSED`; `RELEASED`,
 expired `HELD` and expired `OFFERED` seats are reset to `AVAILABLE` (the showtime is cancelled,
 so they can never be sold); the queue is closed; and the showtime is set `CANCELLED`. Nothing is
-deleted. The lock order for this is conflict C4 (§7.3), which is unverified.
+deleted. The lock order for this is conflict C4 (§7.3), which is verified.
 
 ## 7. Global lock order
 
@@ -416,7 +416,7 @@ From [`architecture.md`](architecture.md) §5.1:
 Every lock wait is bounded by a transaction-local `lock_timeout` (2 s), returning
 `409 SEATS_BUSY`.
 
-### 7.2 Proposed FairShot order
+### 7.2 FairShot order (implemented)
 
 1. `showtime` row (`FOR UPDATE`)
 2. `admission_queue` row of that showtime

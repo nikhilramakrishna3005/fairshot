@@ -7,8 +7,9 @@
 - **Deciders:** human engineering owner
 - **Implementation note (Task 05, 2026-12-14):** queue and admission tables exist
   (`V14__admission_queue.sql`, `V15__protected_hold_admission_link.sql`) and the admission
-  package issues admissions in PostgreSQL. Offer tables do not exist. k6 scripts exist for the
-  FCFS baseline (Task 04); no FairShot workload has been run. ADR 0001 (Redis deferred) remains
+  package issues admissions in PostgreSQL. k6 scripts exist for the
+  FCFS baseline (Task 04). Update (Task 10B): offers are stored in `show_seat` (`V16`, Task 06), and the FairShot workload
+  was measured in Task 09C. ADR 0001 (Redis deferred) remains
   in force.
 
 ## Context
