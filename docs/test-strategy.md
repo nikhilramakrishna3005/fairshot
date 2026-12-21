@@ -10,15 +10,15 @@
 ## Latest recorded runs
 
 Each suite's most recent run, all on 2026-12-20 on the benchmark Mac, with no failures and none
-skipped. Backend code has not changed since Task 09C.3, and frontend code not since Task 10C.1.
+skipped. Backend code has not changed since Task 09C.3.
 
 | Suite | Passed | Run | Command |
 |---|---|---|---|
 | Backend unit (Surefire) | 83 | Task 09C.3 | `./run-tests.sh` |
 | Backend integration (Failsafe, Testcontainers PostgreSQL 16) | 295 | Task 09C.3 | `./run-tests.sh` |
-| Frontend unit (Node test runner) | 126 | Task 10C.1 | `cd frontend && npm test` |
-| Playwright (Chromium, `fairshot-e2e` stack) | 28 | Task 10C.1 | `cd frontend && npx playwright test` |
-| Benchmark tools (Python): `workload` 16, `report` 64, `tests` 39, `analysis` 23, `schedule` 8 | 150 | Final audit | `../.venv/bin/python -m unittest` in each folder |
+| Frontend unit (Node test runner) | 128 | Task 11 | `cd frontend && npm test` |
+| Playwright (Chromium, `fairshot-e2e` stack) | 28 | Task 11 | `cd frontend && npx playwright test` |
+| Benchmark tools (Python): `workload` 16, `report` 64, `tests` 39, `analysis` 26, `schedule` 8 | 153 | Task 11 | `../.venv/bin/python -m unittest` in each folder |
 
 ## Test levels (Cinéva, 2026-11-03)
 

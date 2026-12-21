@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Bell, CalendarCheck, Clapperboard, Film, LogIn, LogOut, Ticket, UserRound } from 'lucide-react';
-import { Link, NavLink, useNavigate } from 'react-router';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { isCinemaPath } from '../features/reservations/navigation.ts';
 import { useAuth } from '../state/AuthContext.tsx';
 import { useCheckoutSessions } from '../state/CheckoutContext.tsx';
 import { Button, buttonClass } from './ui/Button.tsx';
@@ -25,6 +26,7 @@ export function Header() {
   const { user, requestLogin, logout } = useAuth();
   const { clear } = useCheckoutSessions();
   const navigate = useNavigate();
+  const cinema = isCinemaPath(useLocation().pathname);
 
   const signOut = () => {
     logout();
@@ -41,7 +43,7 @@ export function Header() {
           </Link>
           <nav className="flex items-center gap-1" aria-label="Primary">
             <NavItem to="/appointments" testId="nav-appointments" label="Appointments" icon={<CalendarCheck className="size-4 text-teal-500" aria-hidden />} />
-            <NavItem to="/movies" testId="nav-movies" label="Movies" icon={<Film className="size-4 text-teal-500" aria-hidden />} />
+            {cinema && <NavItem to="/movies" testId="nav-movies" label="Movies" icon={<Film className="size-4 text-teal-500" aria-hidden />} />}
           </nav>
         </div>
         <nav className="flex items-center gap-1 border-l border-ink-700 pl-2 sm:gap-2 sm:border-0 sm:pl-0" aria-label="Account">

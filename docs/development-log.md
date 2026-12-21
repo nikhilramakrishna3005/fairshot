@@ -97,6 +97,10 @@ against the unfixed frontend. Backend suites were not re-run; this task does not
 **Final audit, Python tests** (2026-12-20, the benchmark Mac): `../.venv/bin/python -m unittest` in `benchmarks/workload` (16),
 `report` (64), `tests` (39), `analysis` (23) and `schedule` (8): **150/150** passed.
 
+**Task 11, frontend and Python suites** (2026-12-20, the benchmark Mac): `cd frontend && npm test` **128/128** (2 new in
+`navigation.test.ts`); `npx playwright test` against the E2E stack **28/28**; Python **153/153** (3 new in
+`test_headline_chart.py`). Backend suites were not re-run; this task does not change backend code.
+
 ## 5. Origin and use of AI
 
 **Origin.** Cinéva was built as the take-home engineering assessment for the Copart SDET

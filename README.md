@@ -2,17 +2,25 @@
 
 **Fair access to scarce reservations: a randomized admission queue, measured against first come, first served.**
 
-When a few visa interview appointments open and thousands of people want them, a first-come-first-served system gives them to whoever sends a
-request first. That favors scripts and fast connections over people who refresh a page by hand.
+In March 2025 the US Embassy in India cancelled about 2,000 visa appointments that, it said, had been made using bots, and suspended the
+scheduling privileges of the accounts involved. It said it had "zero tolerance for agents and fixers" who break its scheduling rules
+([The News Minute](https://www.thenewsminute.com/news/us-embassy-in-india-cancels-2000-visa-appointments-over-scheduling-fraud),
+[Moneycontrol](https://www.moneycontrol.com/news/india/us-cancels-2000-visa-appointments-in-india-made-by-bots-12977613.html)).
 
-FairShot replaces the race with a **random draw**. Everyone who joins within an opening window has one entry per account and the same chance per entry.
-Customers are then admitted a few at a time, and a slot whose temporary hold expires or is
-released is **offered to the next person in line** instead of the fastest one.
+When scarce appointments go to whoever sends a request first, applicants who pay for automation get an advantage that ordinary applicants
+refreshing a page by hand cannot match. FairShot explores how a booking system can take away the reward for being fastest, so that paying for
+speed does not buy an unfair advantage.
+
+FairShot replaces the race with a **random draw**. Everyone who joins during the opening registration window has one entry per account and the same
+chance per entry; later joiners line up behind them in arrival order. Applicants are then admitted a few at a time, and a slot whose temporary hold
+expires or is released is **offered to the next person in line** instead of the fastest one. FairShot does not detect bots: an automated applicant
+still gets an entry, but joining first during the registration window no longer gives it a head start.
 
 > **This is a research prototype, not a visa booking service.** FairShot is an independent engineering project. It is not affiliated with any government, embassy or
 > scheduling provider, creates no real appointments and is not deployed anywhere. All participants in the experiments are simulated.
 
-In simulated sales with patient customers, 27.7% of simulated humans got a booking instead of 18.8%. The price was a median wait of 157 s instead of 5 s.
+In simulated sales with patient customers, 27.7% of simulated humans got a booking instead of 18.8%. The price was a median wait of 157 s instead of 5 s,
+and when customers leave within a minute, FairShot fails.
 
 | The draw is pending: joining first gives no advantage | A released slot is offered to one person only |
 |---|---|
@@ -23,19 +31,27 @@ fictional accounts.
 
 ### What the experiments show
 
-500 seats, 2,000 simulated participants, 40 accepted benchmark runs. Medians of five runs, when sales open to everyone at once:
+500 seats, 2,000 simulated participants, 40 accepted benchmark runs. Medians of five runs, when sales open to everyone at once (the opening drop):
+
+![Opening drop. Left: with customers who wait up to 10 minutes, 27.7% of simulated humans and 28.5% of simulated sniper bots got a booking under FairShot, against 18.8% and 100% under first come, first served; the equal-chance rate is 27.8%. Right: both policies sold all 500 seats when customers waited, but FairShot sold only 2 of 500 when customers left within a minute](docs/figures/headline-opening-drop.png)
+
+**Close to an equal chance, in this scenario.** If every participant willing to pay had the same chance, 500 of 1,800 would book: **27.8%**. With
+customers who wait up to ten minutes, FairShot's simulated humans booked at **27.7%**, and its simulated snipers at 28.5%. This is one simulated
+scenario, not proof of perfect fairness, and the result does not hold everywhere: **when customers leave within a minute, FairShot sold 2 of 500
+seats**, humans with 20 ms of simulated delay saw no consistent improvement, and a person with many accounts still has many chances.
+
+<sub>Chart drawn by [`benchmarks/analysis/headline_chart.py`](benchmarks/analysis/headline_chart.py) from the per-run values recomputed from the recorded runs ([`headline-numbers.json`](benchmarks/results/research-summary-1/headline-numbers.json)).</sub>
 
 | | First come, first served | FairShot | |
 |---|---|---|---|
 | Simulated humans who got a booking | 18.8% | **27.7%** | +8.9 percentage points (+48% relative) |
 | Simulated sniper bots who got a booking | 100% | **28.5%** | −71.5 percentage points |
-| Humans with a slow connection (250 ms) | 10.5% | **28.9%** | +18.8 percentage points ¹ |
+| Humans with 250 ms of simulated client delay | 10.5% | **28.9%** | +18.8 percentage points ¹ |
 | Median wait until a confirmed booking | **5 s** | 157 s | the price of the queue |
 | Seats sold if customers leave after one minute | **500** | 2 | the queue fails without patience |
 
-The first four rows apply when customers wait up to ten minutes. Both policies then sell all 500 seats.
-
-![Booking success of simulated snipers and humans by network delay, for both policies and both patience conditions](benchmarks/results/comparison-1/figures/2-success-by-delay.png)
+The first four rows apply when customers wait up to ten minutes. Both policies then sell all 500 seats. The delays are added in the simulated client;
+they are not measured network latency. All measurements predate the fix for the C9 deadlock ([limits](#results-and-trade-offs)).
 
 **FairShot reduces the advantage of speed. It does not detect bots, and a person with many accounts still has many chances.** Details:
 [research summary](docs/research-summary.md).
@@ -154,6 +170,8 @@ cancel one, so FairShot does not yet reallocate cancelled appointments.
 
 ## Results and trade-offs
 
+![Booking success of simulated snipers and humans by network delay, for both policies and both patience conditions](benchmarks/results/comparison-1/figures/2-success-by-delay.png)
+
 | Question | Answer from the measurements |
 |---|---|
 | Does speed still decide? | With patient customers, hardly: success is 27% to 29% at every tested delay. Under FCFS it falls from 26.2% at 20 ms to 10.5% at 250 ms. |
@@ -199,7 +217,7 @@ The last command prints a link. To see the queue at work:
 <details>
 <summary><b>Main stack, demo accounts and troubleshooting</b></summary>
 
-**Main stack** on <http://localhost:3000>, with the movie pages under `/movies`:
+**Main stack** on <http://localhost:3000>, with the movie pages under `/movies` (the visa pages do not link to them):
 
 ```bash
 docker compose up --build -d --wait
@@ -233,12 +251,12 @@ the [development log](docs/development-log.md#6-environment-notes).
 |---|---|---|
 | Backend unit | 83 | Draw, expiry and state rules |
 | Backend integration | 295 | Real PostgreSQL through Testcontainers, including races for one seat, admission or offer |
-| Frontend unit | 126 | API client, payment outcomes, queue and reservation states |
+| Frontend unit | 128 | API client, payment outcomes, queue and reservation states |
 | Playwright | 28 | Browser flows, including queue, offer, release and checkout |
-| Benchmark tools (Python) | 150 | Metrics, checks, plans and published tables |
+| Benchmark tools (Python) | 153 | Metrics, checks, plans and published tables |
 
-All recorded on 2026-12-20 with no failures and none skipped, in three runs: backend in Task 09C.3 (the last backend change), frontend and
-Playwright in Task 10C.1, Python in the final audit. Details: [test strategy](docs/test-strategy.md#latest-recorded-runs). All but the Python
+All recorded on 2026-12-20 with no failures and none skipped, in two runs: backend in Task 09C.3 (the last backend change), frontend,
+Playwright and Python in Task 11. Details: [test strategy](docs/test-strategy.md#latest-recorded-runs). All but the Python
 tests run with one command:
 
 ```bash
